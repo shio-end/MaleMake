@@ -1,23 +1,28 @@
 # MaleMake
 
-## [⬇ ดาวน์โหลด MaleMake 0.1.2 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.1.2/MaleMake-0.1.2-debug.apk)
+## [⬇ ดาวน์โหลด MaleMake 0.2.0 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.2.0/MaleMake-0.2.0.apk)
 
-[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.1.2) · รุ่นทดลอง · ประมาณ 112 MB
+[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.2.0) · Android 10 ขึ้นไป · arm64-v8a และ x86_64 · ประมาณ 109 MiB
 
-เปิดลิงก์ด้านบนใน Chrome บนโทรศัพท์ กดดาวน์โหลด แล้วแตะไฟล์ **MaleMake-0.1.2-debug.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกชื่อไฟล์ที่ลงท้ายด้วย **.apk**
+เปิดลิงก์ใน Chrome บนโทรศัพท์ แล้วแตะไฟล์ **MaleMake-0.2.0.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกไฟล์ที่ลงท้ายด้วย **.apk**
 
-**หากใช้รุ่น 0.1.1 จาก GitHub** รุ่น 0.1.2 ใช้ลายเซ็นทดลองคนละชุด จึงติดตั้งทับไม่ได้ ให้สำรองไฟล์สำคัญก่อนถอนแอปเดิมแล้วติดตั้ง APK ใหม่ การถอนแอปจะล้างประวัติและการตั้งค่าในแอป
+**หากใช้รุ่น 0.1.x** ให้สำรองไฟล์สำคัญก่อนถอนแอปเดิมแล้วติดตั้งเวอร์ชันนี้ ลายเซ็นรุ่นเก่าต่างกันจึงติดตั้งทับไม่ได้ การถอนแอปจะล้างการตั้งค่าและอาจทำให้แอปใหม่ไม่มีสิทธิ์เห็นไฟล์เก่า ลองเปิดจากแอปจัดการไฟล์ใน Download/MaleMake ได้
 
-<img src="assets/girl.png" width="96" alt="MaleMake">
+<img src="assets/home.png" width="310" alt="หน้าแรก MaleMake ธีมเอบิจัง">
 
-แอป Android ภาษาไทยสำหรับบันทึกวิดีโอที่มีสิทธิ์ดาวน์โหลด รองรับ Android 10 ขึ้นไป บน arm64-v8a และ x86_64
+## ธีมและการอัปเดต
+
+- เปลี่ยนไอคอนและหน้าแอปเป็นธีมเอบิจัง ปิดแสงใต้น้ำ ฟองอากาศ และฝูงปลาได้ใน **ตั้งค่า → พื้นหลังเคลื่อนไหว**
+- แอปตรวจรุ่นล่าสุดจาก GitHub Releases เมื่อเปิดแอป โดยใช้ผลเดิมได้ 6 ชั่วโมง และตั้งเวลาตรวจทุก 12 ชั่วโมงเมื่อเชื่อมต่อเครือข่าย Android อาจเลื่อนงานเบื้องหลังเพื่อประหยัดแบตเตอรี่
+- ที่ **ตั้งค่า → อัปเดตแอป** ปิดการตรวจอัตโนมัติหรือแตะ **ตรวจสอบตอนนี้** ได้เสมอ หากมีรุ่นใหม่ให้แตะ **ดาวน์โหลดอัปเดต** แอปตรวจขนาดไฟล์ SHA-256 ชื่อแพ็กเกจ รุ่น และลายเซ็นก่อนเปิดตัวติดตั้ง ยืนยันการติดตั้งใน Android จึงจะอัปเดตสำเร็จ
+- เปิดสิทธิ์การแจ้งเตือนเพื่อดูความเร็วและความคืบหน้าระหว่างดาวน์โหลด รวมถึงการเตือนเมื่อมีรุ่นใหม่ ถ้าไม่ทราบขนาดไฟล์ แอปจะแสดงเปอร์เซ็นต์เมื่อประเมินได้ งานที่แยกภาพและเสียงจะแบ่งความคืบหน้าเป็นสองช่วงเท่ากัน
 
 ## วิธีใช้
 
-1. คัดลอกลิงก์ HTTPS ของวิดีโอหนึ่งคลิปแล้วกด **วางลิงก์** หรือแชร์ข้อความจากแอปอื่นมาที่ MaleMake
+1. คัดลอกลิงก์ HTTPS ของวิดีโอหนึ่งคลิปแล้วกด **วางลิงก์และตรวจสอบ** หรือแชร์ข้อความจากแอปอื่นมาที่ MaleMake
 2. เลือกคุณภาพจากรายการที่ตรวจพบ ถ้าแหล่งข้อมูลไม่ระบุความละเอียดจะขึ้นว่า **ต้นฉบับ** ขนาดโดยประมาณมีเครื่องหมาย ≈
 3. แตะ **ดาวน์โหลด** แล้วดูความคืบหน้าหรือยกเลิกได้ในแท็บดาวน์โหลด
-4. เปิดวิดีโอจากแท็บ **ไฟล์** หรือดู 10 รายการล่าสุดในแท็บ **ล่าสุด**
+4. เปิดวิดีโอจากแท็บ **ไฟล์** หรือดู 3 รายการล่าสุดบนหน้าแรก โฟลเดอร์ **Download/MalaMake** จะถูกสร้างเมื่อบันทึกไฟล์แรก
 
 ลองกับ [วิดีโอ CC0 ของ MDN](https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4)
 
@@ -29,12 +34,12 @@
 
 รองรับเฉพาะโครงสร้างตัวเล่นและเซิร์ฟเวอร์ที่ตรวจสอบได้ในรุ่นนี้ ไม่มีการตัดโฆษณาที่ฝังรวมในเนื้อวิดีโอ สตรีมที่มีการเข้ารหัสหรือยังถ่ายทอดสดอยู่ไม่รองรับ ขนาดไฟล์อาจไม่ทราบล่วงหน้า ควรเผื่อพื้นที่สำหรับไฟล์ชั่วคราวและไฟล์ปลายทาง
 
-## ขอบเขตของรุ่นทดลอง
+## ขอบเขตการใช้งาน
 
 - ตรวจลิงก์บนอุปกรณ์ผ่าน yt-dlp รองรับไฟล์ตรงและสตรีมบางชนิดที่ไม่มี DRM รวมภาพและเสียงแยกด้วย FFmpeg เมื่อจำเป็น
 - ต้องใช้ลิงก์คลิปโดยตรง หน้าแรกของเว็บไซต์ เพลย์ลิสต์ ไลฟ์ เนื้อหาที่ต้องเข้าสู่ระบบ และเว็บไซต์ที่จำกัดการเข้าถึงอาจใช้งานไม่ได้ การรองรับขึ้นกับต้นทางและรุ่นของตัวอ่าน
 - เล่นตัวอย่างเมื่อมี MP4 แบบตรงที่ WebView เล่นได้ การดาวน์โหลดทำงานครั้งละหนึ่งงาน ใช้พื้นที่ชั่วคราวก่อนคัดลอกไปยังโฟลเดอร์ปลายทาง หากระบบยุติโปรเซสต้องเริ่มใหม่
-- การตั้งค่าซ่อนภาพตัวอย่างมีผลเฉพาะหน้าจอแอป ไฟล์ใน Download/MaleMake เป็นไฟล์สาธารณะบนเครื่อง ไม่มีการเข้ารหัส
+- การตั้งค่าซ่อนภาพตัวอย่างมีผลเฉพาะหน้าจอแอป ไฟล์ใน Download/MalaMake เป็นไฟล์สาธารณะบนเครื่อง ไม่มีการเข้ารหัส
 - ไม่มีเซิร์ฟเวอร์กลางของแอป เว็บไซต์และผู้ให้บริการสื่อจะได้รับคำขอจากอุปกรณ์โดยตรง ไม่มีการส่งคุกกี้จากเบราว์เซอร์เข้าตัวอ่าน
 
 ## Build
@@ -46,9 +51,20 @@ Use JDK 17, Android SDK platform 35 and Build Tools 35.0.0. The wrapper download
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug builds are for testing. APKs signed by different debug keys cannot update one another in place. To publish a test version, run **Publish tested Android APK** on main with the successful **Android APK** run ID. The workflow checks the artifact digest, APK signature and package name before attaching the APK to a prerelease. Update the download links above after publishing a new version.
+### Publishing an update
+
+Increase both versionCode and versionName, then wait for **Android APK** on main. The emulator installs the release build with a temporary test key. Download the **MaleMake-release** artifact ZIP for the successful commit and check out that exact commit before signing. Use Python 3.11+, apksigcopier 1.1.1, GitHub CLI and Android Build Tools 35.0.0 on PATH. Keep the original private signing directory (release.p12 and password) outside Git and back it up securely.
+
+```sh
+python3 tools/sign_release.py "$RUN_ID" "$ARCHIVE" "$KEY_DIRECTORY" signed.apk > inputs.json
+gh workflow run publish-apk.yml --ref main --json < inputs.json
+```
+
+The workflow receives the public APK signature, offset and SHA-256. It verifies the artifact, reassembles the APK, verifies the signer and exact signed bytes, and publishes a stable release. Update the download links above after publication. The app looks for MaleMake-X.Y.Z.apk at the vX.Y.Z tag in the latest stable release.
 
 ## Components
+
+- Anuphan and Fredoka fonts (SIL Open Font License, bundled in app/src/main/assets)
 
 - [youtubedl-android](https://github.com/yausername/youtubedl-android) library and FFmpeg runtime 0.18.1 (GPL-3.0)
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp/releases/tag/2026.12.12) standalone Python archive, including its bundled dependencies
