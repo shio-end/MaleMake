@@ -1,5 +1,6 @@
 """Drive a real, signed GitHub release through an in-app update on a fresh AVD."""
 import re
+import subprocess
 import sys
 import time
 
@@ -21,7 +22,11 @@ def update(target):
             assert requested and confirmed
             print("Verified in-app update to", target, flush=True)
             return
-        tree = screen()
+        try:
+            tree = screen()
+        except subprocess.CalledProcessError:
+            # A cold start or a switch to Package Installer can briefly have no root.
+            continue
         if wait_for_system_ui(tree):
             continue
         print([n.get("text") for n in tree.iter("node") if n.get("text")][-12:], flush=True)
