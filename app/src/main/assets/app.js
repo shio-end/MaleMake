@@ -239,6 +239,8 @@ function updateState(value) {
   $('check').disabled=value==='checking';
   $('upgrade').hidden=!version || value==='checking';
   $('upgrade').disabled=false;
+  $('upgrade').querySelector('span').textContent='ดาวน์โหลดอัปเดต';
+  $('checkState').classList.toggle('warn',value==='offline');
   $('available').hidden=!version;
   $('alerts').classList.toggle('new',!!version);
   $('available').querySelector('span').textContent='อัปเดตเป็น MaleMake '+version;
@@ -246,17 +248,34 @@ function updateState(value) {
 }
 function installState(value) {
   const downloading=/^[0-9]+$/.test(value);
-  $('check').disabled=downloading || value==='permission';
-  $('upgrade').disabled=downloading;
-  $('checkState').textContent=downloading?'กำลังดาวน์โหลดอัปเดต '+value+'%':({
-    retry:'หากยังไม่ได้ติดตั้ง ให้แตะดาวน์โหลดอีกครั้ง',
+  const working=downloading || value==='preparing';
+  $('check').disabled=working || value==='permission';
+  $('upgrade').disabled=working;
+  const messages={
+    preparing:'กำลังส่งไฟล์ที่ตรวจสอบแล้วให้ Android…',
+    submitted:'ยืนยันอัปเดตในหน้าติดตั้งของ Android หากไม่มีหน้าต่างขึ้น ลองเปิดหน้า GitHub',
+    cancelled:'ยังไม่ได้ติดตั้ง แตะติดตั้งอีกครั้งได้โดยใช้ไฟล์เดิม',
+    blocked:'Android บล็อกการติดตั้ง ตรวจสอบสิทธิ์ติดตั้งแอปจาก MaleMake หรือนโยบายของอุปกรณ์',
+    conflict:'แพ็กเกจขัดแย้งกับแอปในเครื่อง ตรวจสอบว่าใช้ MaleMake รุ่นทางการก่อนติดตั้งทับ',
+    incompatible:'รุ่นนี้ต้องใช้ Android 10 ขึ้นไปและระบบ 64 บิต (arm64 หรือ x86_64)',
     busy:'รอให้ดาวน์โหลดวิดีโอเสร็จก่อนอัปเดต',
-    permission:'เปิดสิทธิ์ติดตั้งแอปจาก MaleMake แล้วกลับมาที่นี่',
-    invalid:'ไฟล์หรือผู้ลงนามไม่ตรงกัน ยกเลิกการติดตั้งแล้ว',
-    error:'ดาวน์โหลดหรือติดตั้งไม่ได้ ลองอีกครั้ง'
-  })[value];
-  $('upgrade').textContent=value==='permission'?'เปิดสิทธิ์ติดตั้ง':'ดาวน์โหลดอัปเดต';
+    permission:'อนุญาตให้ติดตั้งแอปจาก MaleMake แล้วกลับมาที่นี่',
+    size:'ขนาดไฟล์ APK ไม่ตรงกับ GitHub ลองดาวน์โหลดใหม่',
+    digest:'ไฟล์ APK ไม่ผ่านการตรวจ SHA-256 ลบไฟล์แล้ว กรุณาดาวน์โหลดใหม่',
+    archive:'Android อ่านไฟล์ APK ไม่ได้ ลองดาวน์โหลดไฟล์ .apk จาก GitHub',
+    package:'ไฟล์นี้ไม่ใช่แพ็กเกจ MaleMake จึงหยุดการติดตั้ง',
+    version:'รุ่นในไฟล์ APK ไม่ตรงกับรุ่นที่ประกาศหรือเก่ากว่าแอปนี้ แตะตรวจสอบตอนนี้อีกครั้ง',
+    signer:'ลายเซ็นของ APK ต่างจากแอปที่ติดตั้งอยู่ จึงอัปเดตทับไม่ได้ กรุณาตรวจสอบที่มาของแอปเดิมก่อนถอนการติดตั้ง',
+    unverified:'Android ตรวจสอบลายเซ็นไม่ได้ จึงหยุดการติดตั้ง',
+    storage:'พื้นที่สำหรับดาวน์โหลดหรือติดตั้งไม่พอ ลองเพิ่มพื้นที่ว่างแล้วติดตั้งอีกครั้ง',
+    installer:'เปิดตัวติดตั้ง Android ไม่ได้ ลองดาวน์โหลดไฟล์ .apk จาก GitHub',
+    error:'ดาวน์โหลดอัปเดตไม่ได้ ตรวจสอบอินเทอร์เน็ตหรือเปิดหน้า GitHub'
+  };
+  $('checkState').classList.toggle('warn',!working && !['permission','busy','submitted','cancelled'].includes(value));
+  $('checkState').textContent=downloading?(value==='100'?'กำลังตรวจสอบไฟล์ APK…':'กำลังดาวน์โหลดอัปเดต '+value+'%'):(messages[value]||messages.error);
+  $('upgrade').querySelector('span').textContent=value==='permission'?'เปิดสิทธิ์ติดตั้ง':['cancelled','submitted','installer'].includes(value)?'ติดตั้งอีกครั้ง':'ดาวน์โหลดอัปเดต';
 }
+$('releases').onclick=()=>Mobile.releases();
 $('version').textContent='MaleMake '+Mobile.version()+' · GitHub Releases';
 $('auto').checked=Mobile.auto();
 $('auto').onchange=()=>Mobile.setAuto($('auto').checked);

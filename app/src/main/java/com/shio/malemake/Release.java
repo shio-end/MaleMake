@@ -28,13 +28,15 @@ final class Release {
         return false;
     }
 
+    static String filename(String version) { return "MaleMake-"+version+".apk"; }
+
     static Release parse(String raw) throws JSONException, IOException {
         JSONObject r = new JSONObject(raw);
         String tag = r.getString("tag_name");
         if (r.getBoolean("draft") || r.getBoolean("prerelease") || !tag.startsWith("v")
                 || !VERSION.matcher(tag.substring(1)).matches()) throw new IOException();
         String version=tag.substring(1);
-        String apk="MaleMake-"+version+".apk";
+        String apk=filename(version);
         String url="https://github.com/"+REPO+"/releases/download/"+tag+"/"+apk;
         JSONArray assets=r.getJSONArray("assets");
         for (int i=0;i<assets.length();i++) {

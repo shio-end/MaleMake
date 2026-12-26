@@ -5,10 +5,11 @@ android {
     compileSdk 35
     defaultConfig {
         applicationId 'com.shio.malemake'
+        testInstrumentationRunner 'com.shio.malemake.UpdateProbe'
         minSdk 29
         targetSdk 35
-        versionCode 6
-        versionName '0.2.2'
+        versionCode 7
+        versionName '0.2.3'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
     buildFeatures { buildConfig true }
@@ -19,6 +20,13 @@ android {
     packaging {
         jniLibs { useLegacyPackaging = true }
         resources { excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*'] }
+    }
+}
+
+// The emulator can install a lower-code debug fixture before checking the release APK.
+if (providers.gradleProperty("upgradeProbe").isPresent()) {
+    androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
+        variant.outputs.each { it.versionCode.set(1) }
     }
 }
 

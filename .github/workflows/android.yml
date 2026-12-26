@@ -27,7 +27,7 @@ jobs:
         if: ${{ !inputs.update_from }}
       - name: Check and build
         if: ${{ !inputs.update_from }}
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+        run: ./gradlew --no-daemon -PupgradeProbe testDebugUnitTest lintDebug assembleRelease assembleDebug assembleDebugAndroidTest
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.update_from }}
         with:
@@ -89,9 +89,31 @@ jobs:
             exit 0
           fi
           keytool -genkeypair -alias smoke -dname "CN=Emulator" -keyalg RSA -validity 2 -storepass android -keystore "$RUNNER_TEMP/smoke.p12"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$RUNNER_TEMP/smoke.p12" --ks-pass pass:android \
-            --alignment-preserved true --out test.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          adb install test.apk
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          unsigned=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" sign --ks "$RUNNER_TEMP/smoke.p12" --ks-pass pass:android --alignment-preserved true --out wrong.apk "$unsigned"
+          "$signer" sign --ks "$ANDROID_USER_HOME/debug.keystore" --ks-pass pass:android --alignment-preserved true --out candidate.apk "$unsigned"
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          adb install app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          adb shell appops set com.shio.malemake REQUEST_INSTALL_PACKAGES allow
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb push wrong.apk candidate.apk /data/local/tmp/
+          version=$(jq -er '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
+          code=$(jq -er '.elements[0].versionCode' app/build/outputs/apk/release/output-metadata.json)
+          # Replacing the target ends instrumentation. Require the confirmation event
+          # and independently check the installed code before exercising the new APK.
+          adb shell am instrument -w -e version "$version" \
+            -e candidate "$(sha256sum candidate.apk | cut -d' ' -f1)" -e candidateSize "$(stat -c%s candidate.apk)" \
+            -e wrong "$(sha256sum wrong.apk | cut -d' ' -f1)" -e wrongSize "$(stat -c%s wrong.apk)" \
+            com.shio.malemake.test/com.shio.malemake.UpdateProbe | tee probe.log || true
+          if ! grep -q 'result=verified-update' probe.log || ! timeout 45 bash -c "until adb shell dumpsys package com.shio.malemake | grep -q 'versionCode=$code '; do sleep 2; done"; then
+            adb exec-out screencap -p > failure.png
+            adb logcat -d -s AndroidRuntime PackageInstaller ActivityTaskManager | tail -50
+            exit 1
+          fi
+          echo "Rejected wrong key and updated to $version through the Android installer"
+          sleep 3
           python3 tools/device_smoke.py || {
             adb shell uiautomator dump /sdcard/error.xml && adb shell cat /sdcard/error.xml || true
             adb exec-out screencap -p > failure.png

@@ -19,6 +19,9 @@ public final class MainActivity extends Activity {
     private volatile Release available;
     private boolean checking, downloading, resumed;
     private File readyApk;
+    private final SharedPreferences.OnSharedPreferenceChangeListener installListener=(prefs,key) -> {
+        if (InstallResult.KEY.equals(key)) displayInstallResult();
+    };
     private final Set<Long> visibleFiles = ConcurrentHashMap.newKeySet();
     private volatile Clip current;
     private WebView browser;
@@ -33,6 +36,7 @@ public final class MainActivity extends Activity {
         browser = new WebView(this);
         browser.setBackgroundColor(0xff026f86);
         UpdateJob.schedule(this);
+        Updates.prefs(this).registerOnSharedPreferenceChangeListener(installListener);
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.addView(browser);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -113,7 +117,10 @@ public final class MainActivity extends Activity {
     private void checkUpdate(boolean manual) {
         if ((!manual && !Updates.auto(this)) || checking || downloading || readyApk!=null) return;
         checking=true;
-        if (manual) send("update","checking");
+        if (manual) {
+            Updates.prefs(this).edit().remove(InstallResult.KEY).apply();
+            send("update","checking");
+        }
         updater.submit(() -> {
             try {
                 Release r=Updates.check(this,manual);
@@ -122,6 +129,7 @@ public final class MainActivity extends Activity {
                     if (!manual && !Updates.auto(this)) return;
                     available=r;
                     send("update",r==null ? "latest" : r.version);
+                    if (r!=null) displayInstallResult();
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> {
@@ -129,10 +137,18 @@ public final class MainActivity extends Activity {
                     if (!manual && !Updates.auto(this)) return;
                     available=Updates.cached(this);
                     send("update",available==null ? "offline" : available.version);
+                    if (available!=null) displayInstallResult();
                 });
             }
         });
     }
+    private boolean displayInstallResult() {
+        String reason=Updates.prefs(this).getString(InstallResult.KEY,null);
+        if (reason==null || !loaded || !resumed || available==null || downloading) return false;
+        send("install",reason);
+        return true;
+    }
+
     private void install() {
         if (readyApk==null || !resumed) return;
         try {
@@ -142,16 +158,34 @@ public final class MainActivity extends Activity {
                         android.net.Uri.parse("package:"+getPackageName())));
                 return;
             }
-            startActivity(Updates.installer(this,readyApk));
+            File apk=readyApk;
+            Release release=available;
             readyApk=null;
-            send("install","retry");
-        } catch (RuntimeException e) { send("install","error"); }
+            downloading=true;
+            send("install","preparing");
+            updater.submit(() -> {
+                String outcome="submitted";
+                try { Updates.install(this,release,apk); }
+                catch (UpdateFile.Rejected e) { outcome=e.getMessage(); }
+                catch (SecurityException e) { outcome="blocked"; }
+                catch (Exception e) { outcome="installer"; }
+                String message=outcome;
+                runOnUiThread(() -> {
+                    downloading=false;
+                    if (!displayInstallResult()) send("install",message);
+                });
+            });
+        } catch (RuntimeException e) {
+            readyApk=null;
+            send("install","installer");
+        }
     }
     private void downloadUpdate() {
         if (downloading || checking) return;
         if (readyApk!=null) { install(); return; }
         Release r=available;
         if (r==null || Transfer.active()) { send("install","busy"); return; }
+        Updates.prefs(this).edit().remove(InstallResult.KEY).apply();
         downloading=true;
         send("install","0");
         updater.submit(() -> {
@@ -165,7 +199,7 @@ public final class MainActivity extends Activity {
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     downloading=false;
-                    send("install",e instanceof SecurityException ? "invalid" : "error");
+                    send("install",e instanceof UpdateFile.Rejected ? e.getMessage() : "error");
                 });
             }
         });
@@ -183,6 +217,16 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void check() { runOnUiThread(() -> checkUpdate(true)); }
         @JavascriptInterface public void upgrade() { runOnUiThread(MainActivity.this::downloadUpdate); }
+        @JavascriptInterface public void releases() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://github.com/"+Release.REPO+"/releases/latest")));
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this,"ไม่พบเบราว์เซอร์สำหรับเปิด GitHub",Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public int parallel() { return prefs().getInt("parallel",RangeDownload.MAX_WORKERS); }
         @JavascriptInterface public void setParallel(int value) {
             if (value==1 || value==4 || value==RangeDownload.MAX_WORKERS)
@@ -274,13 +318,14 @@ public final class MainActivity extends Activity {
             send("refresh","");
             if (readyApk!=null && getPackageManager().canRequestPackageInstalls()) install();
             else if (readyApk!=null) send("install","permission");
-            else checkUpdate(false);
+            else if (!displayInstallResult()) checkUpdate(false);
         }
     }
     @Override protected void onPause() { resumed=false; browser.onPause(); super.onPause(); }
     @Override protected void onDestroy() {
         reset();
         work.shutdownNow();
+        Updates.prefs(this).unregisterOnSharedPreferenceChangeListener(installListener);
         updater.shutdownNow();
         browser.removeJavascriptInterface("Mobile");
         browser.destroy();

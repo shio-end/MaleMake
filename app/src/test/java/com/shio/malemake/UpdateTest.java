@@ -2,7 +2,9 @@ package com.shio.malemake;
 
 import org.json.*;
 import org.junit.Test;
-import java.io.IOException;
+import java.io.*;
+import java.security.MessageDigest;
+import java.util.*;
 import static org.junit.Assert.*;
 
 public class UpdateTest {
@@ -34,6 +36,47 @@ public class UpdateTest {
             assertThrows(IOException.class,()->Release.parse(r.toString()));
         }
     }
+    private Release file(byte[] bytes) throws Exception {
+        JSONObject r=metadata();
+        byte[] sha=MessageDigest.getInstance("SHA-256").digest(bytes);
+        r.getJSONArray("assets").getJSONObject(0).put("size",bytes.length)
+                .put("digest","sha256:"+HexFormat.of().formatHex(sha));
+        return Release.parse(r.toString());
+    }
+
+    @Test public void preservesExactlyTheVerifiedBytes() throws Exception {
+        byte[] data=new byte[196609];
+        new Random(42).nextBytes(data);
+        ByteArrayOutputStream out=new ByteArrayOutputStream();
+        List<Integer> progress=new ArrayList<>();
+        UpdateFile.check(file(data),new ByteArrayInputStream(data),out,progress::add);
+        assertEquals(List.of(33,66,99,100),progress);
+        assertArrayEquals(data,out.toByteArray());
+        UpdateFile.check(file(data),new ByteArrayInputStream(data),null,p -> {});
+    }
+
+    @Test public void rejectsTruncatedAndOversizeFilesSeparatelyFromCorruption() throws Exception {
+        Release r=file(new byte[]{1,2,3});
+        for (byte[] data:new byte[][]{{1,2},{1,2,3,4},{1,2,0}}) {
+            UpdateFile.Rejected e=assertThrows(UpdateFile.Rejected.class,() ->
+                UpdateFile.check(r,new ByteArrayInputStream(data),null,p -> assertTrue(p<100)));
+            assertEquals(data.length==3?"digest":"size",e.getMessage());
+        }
+    }
+
+    @Test public void requiresSamePackageNewCodeAndAnnouncedVersion() throws Exception {
+        Release r=Release.parse(metadata().toString());
+        String pkg="com.shio.malemake";
+        UpdateFile.verifyIdentity(r,pkg,"0.10.0",7,6);
+        assertEquals("package",assertThrows(UpdateFile.Rejected.class,() ->
+            UpdateFile.verifyIdentity(r,"other.package","0.10.0",7,6)).getMessage());
+        assertEquals("version",assertThrows(UpdateFile.Rejected.class,() ->
+            UpdateFile.verifyIdentity(r,pkg,"0.11.0",7,6)).getMessage());
+        for (long code:new long[]{5,6})
+            assertEquals("version",assertThrows(UpdateFile.Rejected.class,() ->
+                UpdateFile.verifyIdentity(r,pkg,"0.10.0",code,6)).getMessage());
+    }
+
     @Test public void metersBytesAndSpeed() {
         Meter meter=new Meter("720");
         meter.read("MM|250|1000|NA|4500000|NA|NA|downloading",(p,s)->{

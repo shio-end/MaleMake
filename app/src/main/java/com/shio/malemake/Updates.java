@@ -3,12 +3,12 @@ package com.shio.malemake;
 import android.app.*;
 import android.content.*;
 import android.content.pm.*;
-import android.net.Uri;
-import androidx.core.content.FileProvider;
+import android.os.Build;
+import android.os.storage.StorageManager;
 import org.jsoup.Jsoup;
 import java.io.*;
 import java.net.*;
-import java.security.MessageDigest;
+import java.util.HashSet;
 import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 import java.util.function.IntConsumer;
@@ -55,54 +55,110 @@ final class Updates {
         prefs(ctx).edit().putString("notified",r.version).apply();
     }
 
-    // The API supplies a digest. Android signing identity must also match the installed package.
-    static synchronized File download(Context ctx,Release r,IntConsumer report) throws Exception {
+    // Validate bytes and the signing identity independently before creating an install session.
+    static synchronized File download(Context ctx, Release r, IntConsumer report) throws Exception {
         File dir=new File(ctx.getCacheDir(),"updates");
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException();
-        File file=new File(dir,"release.apk");
-        MessageDigest md=MessageDigest.getInstance("SHA-256");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new UpdateFile.Rejected("storage");
+        File file=new File(dir,Release.filename(r.version));
+        File[] existing=dir.listFiles();
+        if (existing!=null) for (File old:existing)
+            if (!old.equals(file) && (old.getName().endsWith(".part") || old.getName().endsWith(".apk")))
+                old.delete();
+        // A previously verified download can survive a permission prompt or a cancelled install.
+        // Always verify it from disk again before use.
+        if (file.isFile() && file.length()==r.size) {
+            try (InputStream in=new FileInputStream(file)) {
+                UpdateFile.check(r,in,null,p -> {});
+            } catch (IOException e) {
+                if (!file.delete()) throw new UpdateFile.Rejected("storage");
+            }
+            if (file.exists()) {
+                verifyArchive(ctx,r,file);
+                return file;
+            }
+        }
+
         HttpsURLConnection conn=(HttpsURLConnection)new URL(r.url).openConnection();
         conn.setConnectTimeout(15000);
         conn.setReadTimeout(30000);
         conn.setRequestProperty("Accept-Encoding","identity");
+        conn.setRequestProperty("User-Agent","MaleMake/"+BuildConfig.VERSION_NAME);
+        try {
+            if (conn.getResponseCode()!=200 || !"https".equals(conn.getURL().getProtocol()))
+                throw new IOException();
+            try (InputStream in=conn.getInputStream()) {
+                return stage(ctx,r,in,report);
+            }
+        } finally { conn.disconnect(); }
+    }
+
+    static File stage(Context ctx, Release r, InputStream in, IntConsumer report) throws Exception {
+        File dir=new File(ctx.getCacheDir(),"updates");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new UpdateFile.Rejected("storage");
+        File file=new File(dir,Release.filename(r.version));
+        StorageManager storage=ctx.getSystemService(StorageManager.class);
+        if (storage.getAllocatableBytes(storage.getUuidForPath(dir))<r.size)
+            throw new UpdateFile.Rejected("storage");
+        File tmp=File.createTempFile("download-", ".part", dir);
         boolean ok=false;
         try {
-            if (conn.getResponseCode()!=200) throw new IOException();
-            long n=0;
-            int last=-1;
-            try (InputStream in=conn.getInputStream(); FileOutputStream out=new FileOutputStream(file)) {
-                byte[] buf=new byte[65536];
-                for (int len; (len=in.read(buf))!=-1;) {
-                    if (Thread.interrupted()) throw new InterruptedException();
-                    n+=len;
-                    if (n>r.size) throw new IOException();
-                    out.write(buf,0,len);
-                    md.update(buf,0,len);
-                    int percent=(int)(n*100/r.size);
-                    if (percent!=last) report.accept(last=percent);
-                }
-            }
-            String hash=new java.math.BigInteger(1,md.digest()).toString(16);
-            if (n!=r.size || !String.format(java.util.Locale.ROOT,"%64s",hash).replace(' ','0').equals(r.sha))
-                throw new SecurityException();
-            PackageManager pm=ctx.getPackageManager();
-            PackageInfo apk=pm.getPackageArchiveInfo(file.getPath(),PackageManager.GET_SIGNING_CERTIFICATES);
-            PackageInfo installed=pm.getPackageInfo(ctx.getPackageName(),PackageManager.GET_SIGNING_CERTIFICATES);
-            if (apk==null || !ctx.getPackageName().equals(apk.packageName) || !r.version.equals(apk.versionName)
-                    || apk.getLongVersionCode()<=installed.getLongVersionCode() || apk.signingInfo==null
-                    || !Arrays.equals(apk.signingInfo.getApkContentsSigners(),installed.signingInfo.getApkContentsSigners()))
-                throw new SecurityException();
+            try (FileOutputStream out=new FileOutputStream(tmp)) {
+                UpdateFile.check(r,in,out,report);
+            } catch (EOFException e) { throw new UpdateFile.Rejected("size"); }
+            if (!tmp.setReadOnly() || !tmp.renameTo(file)) throw new UpdateFile.Rejected("storage");
+            verifyArchive(ctx,r,file);
             ok=true;
             return file;
         } finally {
-            conn.disconnect();
-            if (!ok) file.delete();
+            if (!ok) {
+                tmp.delete();
+                file.delete();
+            }
         }
     }
 
-    static Intent installer(Context ctx,File file) {
-        Uri uri=FileProvider.getUriForFile(ctx,ctx.getPackageName()+".updates",file);
-        return new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive")
-                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    static void verifyArchive(Context ctx,Release r,File file) throws Exception {
+        PackageManager pm=ctx.getPackageManager();
+        PackageInfo apk=pm.getPackageArchiveInfo(file.getAbsolutePath(),PackageManager.GET_SIGNING_CERTIFICATES);
+        if (apk==null) throw new UpdateFile.Rejected("archive");
+        PackageInfo installed=pm.getPackageInfo(ctx.getPackageName(),PackageManager.GET_SIGNING_CERTIFICATES);
+        UpdateFile.verifyIdentity(r,apk.packageName,apk.versionName,apk.getLongVersionCode(),installed.getLongVersionCode());
+        if (apk.signingInfo==null || installed.signingInfo==null) throw new UpdateFile.Rejected("unverified");
+        Signature[] a=apk.signingInfo.getApkContentsSigners();
+        Signature[] b=installed.signingInfo.getApkContentsSigners();
+        if (a==null || b==null || a.length==0 || b.length==0) throw new UpdateFile.Rejected("unverified");
+        if (a.length!=b.length || !new HashSet<>(Arrays.asList(a)).equals(new HashSet<>(Arrays.asList(b))))
+            throw new UpdateFile.Rejected("signer");
+    }
+
+    // Android receives a complete base APK, without a file manager or MIME resolver.
+    static void install(Context ctx,Release r,File file) throws Exception {
+        PackageInstaller installer=ctx.getPackageManager().getPackageInstaller();
+        PackageInstaller.SessionParams params=new PackageInstaller.SessionParams(
+                PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+        params.setAppPackageName(ctx.getPackageName());
+        params.setSize(r.size);
+        if (Build.VERSION.SDK_INT>=31)
+            params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+        int id=installer.createSession(params);
+        boolean submitted=false;
+        try (PackageInstaller.Session session=installer.openSession(id)) {
+            // Permission settings can leave the activity paused. Recheck the actual
+            // bytes copied to the session, including on a retry after cancellation.
+            try (InputStream in=new FileInputStream(file);
+                 OutputStream out=session.openWrite("base.apk",0,r.size)) {
+                UpdateFile.check(r,in,out,p -> {});
+                session.fsync(out);
+            }
+            // PackageInstaller supplies status and the system confirmation Intent.
+            Intent result=new Intent(ctx,InstallResult.class);
+            int flags=PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT>=31) flags|=PendingIntent.FLAG_MUTABLE;
+            PendingIntent callback=PendingIntent.getBroadcast(ctx,id,result,flags);
+            session.commit(callback.getIntentSender());
+            submitted=true;
+        } finally {
+            if (!submitted) installer.abandonSession(id);
+        }
     }
 }

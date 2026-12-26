@@ -24,7 +24,7 @@ button:focus-visible{outline:3px solid #ffb834}
 .home #portrait{display:block}
 #portrait>svg:not(#ebi){position:absolute;bottom:-1px;left:0;width:100%;height:19%;stroke:none}
 .glints i,.stars{position:absolute;left:13%;top:52%;width:12px;height:21px;animation:shine 3.6s ease-in-out infinite;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 59%,50% 100%,39% 59%,0 50%,39% 38%)}
-.glints i:nth-child(2){left:78%;top:25%;animation-delay:-1.8s}
+.glints i:nth-child(2){left:84%;top:34%;animation-delay:-1.8s}
 .glints i:nth-child(3){left:86%;top:66%;animation-delay:-.5s}
 .glints i:nth-child(4){left:19%;top:28%;animation-delay:-2.5s}
 .bubbles i{position:absolute;bottom:-30px;left:7%;width:15px;height:15px;border-radius:50%;border:1px solid #e2ffffad;box-shadow:inset -2px -2px 4px #a3ffff70;background:radial-gradient(circle at 30% 25%,white 7%,transparent 16%);animation:rise 14s linear infinite}
@@ -122,6 +122,10 @@ input:checked{background:#00a496}
 input:checked:before{transform:translateX(19px)}
 #version,#checkState{margin:6px 0}
 #updates .primary svg{color:white}
+#releases{color:#006f80;font-size:14px;width:100%;min-height:44px;margin:7px 0 -8px}
+#releases svg{width:18px}
+#checkState{overflow-wrap:anywhere}
+#checkState.warn{color:#ac3829}
 #available{width:100%;background:#fff1cd;color:var(--ink);border-radius:16px;padding:13px;margin-bottom:14px}
 #available i{margin-left:auto}
 body:not(.home) #available{display:none}
@@ -160,25 +164,25 @@ nav button.busy:after{right:22%;top:4px}
 #parallel{font:600 14px Anuphan,sans-serif;color:#006c80;padding:8px;border:0;border-radius:12px;background:#dcf5f5;margin-left:auto;max-width:48%}
 #ebi{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none}
 #ebi g{transform-box:view-box}
-.feelL{transform-origin:616px 84px;animation:feelLeft 3.8s ease-in-out infinite}
-.feelR{transform-origin:725px 86px;animation:feelRight 4.3s ease-in-out -.6s infinite}
-.lock1{transform-origin:483px 169px;animation:hair 2.8s ease-in-out -.2s infinite}
-.lock2{transform-origin:410px 286px;animation:hair 3.2s ease-in-out -1s infinite}
-.lock3{transform-origin:815px 373px;animation:hair 3.7s ease-in-out -.4s infinite reverse}
+.feelL{transform-origin:493px 112px;animation:feelLeft 3.8s ease-in-out infinite}
+.feelR{transform-origin:938px 78px;animation:feelRight 4.3s ease-in-out -.6s infinite}
+.lock1{transform-origin:466px 284px;animation:hair 2.8s ease-in-out -.2s infinite}
+.lock2{transform-origin:395px 430px;animation:hair 3.2s ease-in-out -1s infinite}
+.lock3{transform-origin:541px 467px;animation:hair 3.7s ease-in-out -.4s infinite reverse}
 .blink,.halfBlink,.joy{opacity:0}
 .blink{animation:eyes 7s steps(1,end) infinite}
 .halfBlink{animation:lids 7s steps(1,end) infinite}
 .joy{animation:smile 7s ease-out infinite}
-.eyeLight{animation:catchlight 2.7s ease-in-out infinite}
-@keyframes feelLeft{0%,100%{transform:rotate(0deg)}43%{transform:rotate(-8deg)}72%{transform:rotate(1.8deg)}}
+.starFlash{opacity:0;animation:catchlight 4.5s ease-in-out -1.4s infinite}\n.eyeLight{opacity:0;animation:catchlight 2.7s ease-in-out infinite}
+@keyframes feelLeft{0%,100%{transform:rotate(0deg)}43%{transform:rotate(-8deg)}72%{transform:rotate(.5deg)}}
 @keyframes feelRight{0%,100%{transform:rotate(7deg)}48%{transform:rotate(-1deg)}72%{transform:rotate(4deg)}}
-@keyframes hair{0%,100%{transform:rotate(-5deg)}46%{transform:rotate(10deg)}72%{transform:rotate(-1deg)}}
+@keyframes hair{0%,100%{transform:rotate(-4deg)}46%{transform:rotate(6deg)}72%{transform:rotate(-1deg)}}
 @keyframes eyes{0%,23%,65%,86%,100%{opacity:0}21%,59%,84%{opacity:1}}
 @keyframes lids{0%,21%,24%,59%,66%,84%,87%,100%{opacity:0}20%,23%,58%,65%,83%,86%{opacity:1}}
 @keyframes smile{0%,58%,66%,100%{opacity:0}59%,63%{opacity:1;transform:translateY(-5px)}}
 @keyframes catchlight{0%,70%,100%{opacity:0}80%{opacity:.94}}
-@media(prefers-reduced-motion:reduce){#ebi g{animation:none}}
-.still #ebi g{animation:none}
+@media(prefers-reduced-motion:reduce){#ebi *{animation:none}}
+.still #ebi *{animation:none}
 
 @media(max-height:500px){#portrait{margin:0 auto}}
 
