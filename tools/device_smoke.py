@@ -114,14 +114,26 @@ def visible(text, tap=False):
     raise RuntimeError("Cannot find " + text)
 
 
+def verify_zoom(expected):
+    # After a display resize AOSP may clip accessibility bounds above the
+    # bottom controls. Read the native scale value, which is not a tap target.
+    for _ in range(5):
+        time.sleep(1)
+        if any(n.get("package") == "com.shio.malemake" and n.get("class") == "android.widget.TextView"
+               and n.get("text") == expected for n in screen().iter("node")):
+            print("Verified zoom", expected, flush=True)
+            return
+    raise RuntimeError("Unexpected zoom, expected " + expected)
+
+
 def test_magnifier():
     visible("ดูไฟล์", tap=True)
     visible("ขยายซับ", tap=True)
     visible("ภาพขยายพร้อมแล้ว")
     visible("เพิ่มการขยาย", tap=True)
-    visible("4×")
+    verify_zoom("4×")
     visible("รีเซ็ตกรอบขยาย", tap=True)
-    visible("3×")
+    verify_zoom("3×")
     print("Verified local playback, frame copy, zoom and reset", flush=True)
 
 
