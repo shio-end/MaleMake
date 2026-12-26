@@ -39,13 +39,14 @@ jobs:
         if: inputs.update_from
         env:
           FROM: ${{ inputs.update_from }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -eu
           [[ "$FROM" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           curl -fsSL --retry 2 "https://github.com/shio-end/MaleMake/releases/download/v$FROM/MaleMake-$FROM.apk" -o previous.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs previous.apk > previous.txt
           grep -Fx 'Signer #1 certificate SHA-256 digest: 9269d8043bea2773fe45baf23d38f5e9a28346d131f7844f5287f407d6ef8bb2' previous.txt
-          latest=$(curl -fsSL https://api.github.com/repos/shio-end/MaleMake/releases/latest | jq -er .tag_name)
+          latest=$(gh api repos/shio-end/MaleMake/releases/latest --jq .tag_name)
           [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$latest" != "v$FROM" ]]
           echo "TARGET_VERSION=${latest#v}" >> "$GITHUB_ENV"
       - name: Run on Android 13
