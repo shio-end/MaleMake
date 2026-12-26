@@ -28,7 +28,11 @@ final class Engine {
     private static YoutubeDLRequest request(Context ctx, String link) throws Exception {
         if (!Clip.web(link)) throw new IllegalArgumentException("url");
         init(ctx);
-        return new YoutubeDLRequest(link)
+        return configure(new YoutubeDLRequest(link));
+    }
+
+    private static YoutubeDLRequest configure(YoutubeDLRequest req) {
+        return req
                 .addOption("--ignore-config").addOption("--no-playlist")
                 .addOption("--playlist-end",1).addOption("--socket-timeout",18)
                 .addOption("--extractor-retries",1).addOption("--retries",2)
@@ -38,6 +42,8 @@ final class Engine {
     static Clip inspect(Context ctx, String link) throws Exception {
         if (!Clip.web(link)) throw new IllegalArgumentException("url");
         if (Clip.landing(link)) throw new IllegalArgumentException("single");
+        String fairy = Fairy.episode(link);
+        if (fairy != null) return Fairy.inspect(fairy, Fairy::read);
         String episode = Aki.episode(link);
         if (episode != null) link = Aki.resolve(episode, Aki::read);
         YoutubeDLRequest req = request(ctx,link).addOption("--simulate").addOption("--dump-single-json");
@@ -48,7 +54,20 @@ final class Engine {
 
     static File save(Context ctx, String link, String selector, File dir, IntConsumer report) throws Exception {
         if (!selector.matches("[a-zA-Z0-9_.-]+(\\+[a-zA-Z0-9_.-]+)?")) throw new IllegalArgumentException();
-        YoutubeDLRequest req = request(ctx,link).addOption("-f",selector)
+        YoutubeDLRequest req;
+        if (Fairy.master(link)) {
+            init(ctx);
+            File input = new File(dir,"stream.json");
+            JSONObject media = Fairy.manifest(link,Fairy::read,selector);
+            try (FileOutputStream out = new FileOutputStream(input)) {
+                out.write(media.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            }
+            req = configure(new YoutubeDLRequest(java.util.Collections.emptyList()))
+                    .addOption("--load-info-json",input.getAbsolutePath()).addOption("--fragment-retries",3);
+        } else {
+            req = request(ctx,link);
+        }
+        req.addOption("-f",selector)
             .addOption("--abort-on-unavailable-fragments").addOption("--newline")
             .addOption("--progress-delta","0.5")
             .addOption("-o",new File(dir, "clip.%(ext)s").getAbsolutePath());
@@ -69,6 +88,7 @@ final class Engine {
 
     static String problem(Exception error) {
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
+        if (msg.equals("fairy")) return "ไม่พบสตรีมหลักของ FairyAnime หรือรูปแบบไม่รองรับ จึงไม่เลือกคลิปโฆษณา";
         if (msg.equals("aki")) return "ไม่พบไฟล์ MP4 ต้นฉบับที่เปิดให้ดาวน์โหลดจากตอนนี้";
         if (msg.equals("single")) return "กรุณาใช้ลิงก์ของวิดีโอหนึ่งคลิป แทนหน้าเว็บรวม เพลย์ลิสต์ หรือไลฟ์";
         if (msg.contains("403") || msg.contains("sign in") || msg.contains("login") || msg.contains("captcha") || msg.contains("bot"))

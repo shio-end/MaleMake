@@ -120,7 +120,7 @@ function details(data) {
   $('intro').hidden=true;
   $('details').hidden=false;
   $('title').textContent=clip.title;
-  $('host').textContent=clip.host;
+  $('host').textContent=clip.host+(!clip.preview && clip.duration ? ' · '+clock(clip.duration) : '');
   $('choices').textContent='';
   let best=0;
   clip.quality.forEach((q,i)=>{
