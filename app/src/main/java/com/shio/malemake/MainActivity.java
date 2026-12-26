@@ -249,6 +249,11 @@ public final class MainActivity extends Activity {
                 } catch (Exception error) { send("fileError","อ่านรายการไฟล์ไม่ได้"); }
             });
         }
+        @JavascriptInterface public void magnify(long id) {
+            if (!visibleFiles.contains(id)) return;
+            runOnUiThread(() -> startActivity(new Intent(MainActivity.this,SubtitleActivity.class)
+                    .setData(Library.open(id).getData())));
+        }
         @JavascriptInterface public void open(long id) {
             if (!visibleFiles.contains(id)) return;
             runOnUiThread(() -> {

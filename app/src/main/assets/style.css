@@ -109,7 +109,7 @@ small{font-size:13px;display:block;font-weight:500;color:#d1fbff}
 .row small{color:var(--muted)}
 .row svg:first-child{width:42px;height:42px;background:#d9f5f6;border-radius:14px;padding:10px;color:var(--teal)}
 .row svg:last-child{color:var(--hot);width:19px}
-.row+.row,.card label+label,.line{border-top:1px solid #dbedf1}
+.entry+.entry,.card label+label,.line{border-top:1px solid #dbedf1}
 #settingsPanel h1{margin:6px 0 16px}
 #settingsPanel .card:first-of-type{padding-block:6px}
 label,.line{width:100%;font-weight:600;min-height:55px;flex-wrap:wrap;padding:8px 0}
@@ -181,3 +181,11 @@ nav button.busy:after{right:22%;top:4px}
 .still #ebi g{animation:none}
 
 @media(max-height:500px){#portrait{margin:0 auto}}
+
+.entry{display:flex;align-items:center;gap:10px}
+.entry .row{min-width:0;flex:1;gap:8px}
+.entry .row>svg:first-child{display:none}
+.entry .row>svg:last-child{order:-1;width:34px;height:34px;padding:8px;border-radius:12px;background:#ffebe4}
+.magnify{color:#006879;background:#d9f5f6;border-radius:13px;min-height:44px;padding:0 10px;gap:4px;font-size:14px}
+.magnify svg{width:18px}
+@media(max-width:355px){.entry .row>svg:last-child{display:none}.entry small{font-size:11px}.magnify{padding:0 7px}}

@@ -52,6 +52,37 @@ def find_button(tree):
     return None
 
 
+def visible(text, tap=False):
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        time.sleep(1)
+        tree = screen()
+        if wait_for_system_ui(tree):
+            continue
+        for node in tree.iter("node"):
+            name = node.get("text", "") + node.get("content-desc", "")
+            if text not in name or (tap and node.get("clickable") != "true"):
+                continue
+            x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+            if right <= x or bottom <= y:
+                continue
+            if tap:
+                shell("input", "tap", str((x + right) // 2), str((y + bottom) // 2))
+            return
+    raise RuntimeError("Cannot find " + text)
+
+
+def test_magnifier():
+    visible("ดูไฟล์", tap=True)
+    visible("ขยายซับ", tap=True)
+    visible("ภาพขยายพร้อมแล้ว")
+    visible("เพิ่มการขยาย", tap=True)
+    visible("4×")
+    visible("รีเซ็ตกรอบขยาย", tap=True)
+    visible("3×")
+    print("Verified local playback, frame copy, zoom and reset", flush=True)
+
+
 def run():
     shell("input", "keyevent", "KEYCODE_WAKEUP")
     shell("wm", "dismiss-keyguard")
@@ -81,6 +112,7 @@ def run():
                               capture_output=True, timeout=30)
         if sha256(clip.stdout).hexdigest() == EXPECTED:
             print("MDN flower.mp4 verified in Download/MalaMake", len(clip.stdout), "bytes")
+            test_magnifier()
             return
     raise RuntimeError("Downloaded file missing or changed")
 

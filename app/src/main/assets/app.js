@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const paths = {
+  zoom:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6',
   bell:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5l-2 3M10 21q2 2 4 0M12 2v1',
   right:'M9 6l6 6-6 6',
   eye:'M3 3l18 18M10 5q7-2 12 7l-2 3M6 6l-4 6q6 10 15 6M9 9a4 4 0 0 0 6 6',
@@ -163,7 +164,16 @@ function files(items) {
     label.append(info);
     row.append(icon('movie'),label,icon('play'));
     row.onclick=()=>Mobile.open(item.id);
-    list.append(row);
+    const entry=document.createElement('div');
+    entry.className='entry';
+    const zoom=document.createElement('button');
+    zoom.className='magnify';
+    zoom.textContent='ขยายซับ';
+    zoom.prepend(icon('zoom'));
+    zoom.setAttribute('aria-label','ขยายซับในภาพ '+item.name);
+    zoom.onclick=()=>Mobile.magnify(item.id);
+    entry.append(row,zoom);
+    list.append(entry);
   });
 }
 function poll() {
