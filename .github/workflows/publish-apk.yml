@@ -1,0 +1,63 @@
+name: Publish tested Android APK
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Android APK workflow run on main
+        type: string
+        required: true
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'shio-end/MaleMake'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - name: Verify build provenance and artifact integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > run.json
+          jq -e --arg repo "$GH_REPO" '.head_repository.full_name == $repo and .head_branch == "main" and .path == ".github/workflows/android.yml" and .conclusion == "success"' run.json
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" > artifacts.json
+          artifact=$(jq -er '[.artifacts[] | select(.name == "MaleMake-debug" and .expired == false)] | if length == 1 then .[0] else error("Missing unique build artifact") end' artifacts.json)
+          id=$(jq -r '.id' <<<"$artifact")
+          digest=$(jq -r '.digest' <<<"$artifact")
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > package.zip
+          echo "${digest#sha256:}  package.zip" | sha256sum -c -
+          unzip -p package.zip app-debug.apk > package.apk
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify package.apk
+          "$tools/aapt" dump badging package.apk > badging.txt
+          grep -q "^package: name='com.shio.malemake'" badging.txt
+      - name: Publish a versioned test download
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" badging.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha=$(jq -er '.head_sha' run.json)
+          apk="MaleMake-$version-debug.apk"
+          mv package.apk "$apk"
+          sha256sum "$apk" | tee "$apk.sha256"
+          cat > notes.md <<NOTES
+          [**ดาวน์โหลด MaleMake สำหรับ Android (.apk)**](https://github.com/$GH_REPO/releases/download/v$version/$apk)
+
+          รุ่นทดลองสำหรับ Android 10 ขึ้นไป รองรับ arm64-v8a และ x86_64
+
+          เปิดลิงก์ใน Chrome บนโทรศัพท์แล้วแตะไฟล์ APK ที่ดาวน์โหลดเสร็จเพื่อติดตั้ง หากเลือกจาก Assets ให้เลือกไฟล์ที่ลงท้ายด้วย .apk
+
+          รุ่นนี้ใช้ลายเซ็น Debug ถ้าเคยติดตั้งจากแหล่งอื่น ลายเซ็นอาจต่างกันและอัปเดตทับไม่ได้
+
+          [ดูผลทดสอบ](https://github.com/$GH_REPO/actions/runs/$RUN_ID)
+          NOTES
+          gh release create "v$version" "$apk" "$apk.sha256" --target "$sha" --prerelease \
+            --title "MaleMake $version สำหรับ Android • รุ่นทดลอง" --notes-file notes.md
