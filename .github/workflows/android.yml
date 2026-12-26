@@ -19,7 +19,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Check and build
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: MaleMake-release
@@ -56,7 +56,8 @@ jobs:
           adb shell wm size 720x1440
           adb shell wm density 280
           sleep 12
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+          keytool -genkeypair -alias smoke -dname "CN=Emulator" -keyalg RSA -validity 2 -storepass android -keystore "$RUNNER_TEMP/smoke.p12"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$RUNNER_TEMP/smoke.p12" --ks-pass pass:android \
             --alignment-preserved true --out test.apk app/build/outputs/apk/release/app-release-unsigned.apk
           adb install test.apk
           python3 tools/device_smoke.py || {
