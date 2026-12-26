@@ -1,10 +1,12 @@
 # MaleMake
 
-## [⬇ ดาวน์โหลด MaleMake 0.1.1 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.1.1/MaleMake-0.1.1-debug.apk)
+## [⬇ ดาวน์โหลด MaleMake 0.1.2 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.1.2/MaleMake-0.1.2-debug.apk)
 
-[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.1.1) · รุ่นทดลอง · ประมาณ 112 MB
+[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.1.2) · รุ่นทดลอง · ประมาณ 112 MB
 
-เปิดลิงก์ด้านบนใน Chrome บนโทรศัพท์ กดดาวน์โหลด แล้วแตะไฟล์ **MaleMake-0.1.1-debug.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกชื่อไฟล์ที่ลงท้ายด้วย **.apk**
+เปิดลิงก์ด้านบนใน Chrome บนโทรศัพท์ กดดาวน์โหลด แล้วแตะไฟล์ **MaleMake-0.1.2-debug.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกชื่อไฟล์ที่ลงท้ายด้วย **.apk**
+
+**หากใช้รุ่น 0.1.1 จาก GitHub** รุ่น 0.1.2 ใช้ลายเซ็นทดลองคนละชุด จึงติดตั้งทับไม่ได้ ให้สำรองไฟล์สำคัญก่อนถอนแอปเดิมแล้วติดตั้ง APK ใหม่ การถอนแอปจะล้างประวัติและการตั้งค่าในแอป
 
 <img src="assets/girl.png" width="96" alt="MaleMake">
 
