@@ -99,9 +99,7 @@ jobs:
           sign_fixture "$unsigned" candidate.apk
           sign_fixture app/build/outputs/apk/debug/app-debug.apk fixture.apk
           sign_fixture app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk probe.apk
-          adb install fixture.apk
-          adb install probe.apk
-          adb shell appops set com.shio.malemake REQUEST_INSTALL_PACKAGES allow
+          adb install --no-incremental fixture.apk
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
           python3 tools/device_site.py || {
@@ -110,6 +108,13 @@ jobs:
             adb logcat -d -s AndroidRuntime chromium | tail -50
             exit 1
           }
+          # Isolate the upgrade test from the temporary browser process, WebView
+          # storage and active task on this job's freshly created emulator.
+          test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          adb shell am force-stop com.shio.malemake
+          adb shell pm clear com.shio.malemake
+          adb install --no-incremental probe.apk
+          adb shell appops set com.shio.malemake REQUEST_INSTALL_PACKAGES allow
           adb push wrong.apk candidate.apk /data/local/tmp/
           version=$(jq -er '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
           code=$(jq -er '.elements[0].versionCode' app/build/outputs/apk/release/output-metadata.json)
@@ -121,7 +126,9 @@ jobs:
             com.shio.malemake.test/com.shio.malemake.UpdateProbe | tee probe.log || true
           if ! grep -q 'result=verified-update' probe.log || ! timeout 45 bash -c "until adb shell dumpsys package com.shio.malemake | grep -q 'versionCode=$code '; do sleep 2; done"; then
             adb exec-out screencap -p > failure.png
-            adb logcat -d -s AndroidRuntime PackageInstaller ActivityTaskManager | tail -50
+            adb logcat -b crash -d | tail -50
+            adb logcat -d -s AndroidRuntime PackageInstaller ActivityTaskManager ActivityManager chromium | tail -100
+            adb shell dumpsys activity exit-info com.shio.malemake | head -60
             exit 1
           fi
           echo "Rejected wrong key and updated to $version through the Android installer"
