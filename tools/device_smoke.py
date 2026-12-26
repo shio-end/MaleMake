@@ -94,28 +94,6 @@ def test_magnifier():
     print("Verified local playback, frame copy, zoom and reset", flush=True)
 
 
-def rotate_with_clip():
-    """The workflow's 720x1440 phone must place the selected format in the right pane."""
-    shell("wm", "user-rotation", "lock", "1")
-    try:
-        deadline = time.monotonic() + 40
-        while time.monotonic() < deadline:
-            time.sleep(2)
-            tree = screen()
-            if wait_for_system_ui(tree):
-                continue
-            for node in tree.iter("node"):
-                name = node.get("text", "") + node.get("content-desc", "")
-                if "MP4" in name or "ต้นฉบับ" in name:
-                    left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
-                    if right > left >= 720 and bottom > top:
-                        print("Verified landscape clip controls in the right pane", flush=True)
-                        return
-        raise RuntimeError("No landscape format in the right pane")
-    finally:
-        shell("wm", "user-rotation", "lock", "0")
-
-
 def run():
     shell("input", "keyevent", "KEYCODE_WAKEUP")
     shell("wm", "dismiss-keyguard")
@@ -126,7 +104,6 @@ def run():
     shell("pm", "grant", "com.shio.malemake", "android.permission.POST_NOTIFICATIONS")
     print(shell("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain",
                 "--es", "android.intent.extra.TEXT", URL, "-n", "com.shio.malemake/.MainActivity"))
-    rotated = False
     deadline = time.monotonic() + 65
     while time.monotonic() < deadline:
         time.sleep(2)
@@ -135,11 +112,6 @@ def run():
             continue
         button = find_button(tree)
         if button:
-            if not rotated:
-                rotate_with_clip()
-                rotated = True
-                deadline = time.monotonic() + 45
-                continue
             shell("input", "tap", *map(str, button))
             break
     else:

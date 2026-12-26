@@ -49,7 +49,10 @@ public final class UpdateProbe extends Instrumentation {
             File good=stage("candidate");
             File cached=Updates.download(ctx,metadata("candidate"),p -> {});
             if (!good.equals(cached)) throw new AssertionError("cache");
-            startActivitySync(new Intent(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Activity activity=startActivitySync(new Intent(ctx,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            new LayoutProbe(this,activity).run();
+            result.putString("result","verified-phone-tablet-rotation");
+            sendStatus(1,result);
             Updates.install(ctx,metadata("candidate"),cached);
             long start=SystemClock.elapsedRealtime();
             while (SystemClock.elapsedRealtime()-start<60000) {
