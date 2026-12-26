@@ -81,10 +81,13 @@ jobs:
           adb shell wm density 280
           sleep 12
           if [ -n "${TARGET_VERSION:-}" ]; then
-            adb install previous.apk
+            adb install --no-incremental previous.apk
+            sleep 5
             python3 tools/device_update.py "$TARGET_VERSION" || {
               adb exec-out screencap -p > failure.png
-              adb logcat -d -s AndroidRuntime PackageInstaller PackageManager PackageParser | tail -50
+              adb logcat -b crash -d | tail -50
+              adb shell dumpsys activity exit-info com.shio.malemake | head -50
+              adb logcat -d -s ActivityTaskManager PackageInstaller PackageManager PackageParser | tail -50
               exit 1
             }
             exit 0
