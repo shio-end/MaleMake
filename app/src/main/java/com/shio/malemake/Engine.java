@@ -55,6 +55,8 @@ final class Engine {
     static File save(Context ctx, String link, String selector, String direct, File dir, Meter.Listener report) throws Exception {
         if (!selector.matches("[a-zA-Z0-9_.-]+(\\+[a-zA-Z0-9_.-]+)?")) throw new IllegalArgumentException();
         int parallel=ctx.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("parallel",RangeDownload.MAX_WORKERS);
+        if (SiteVideo.id(link)!=null)
+            return SiteDownload.save(link,selector,direct,dir,parallel,report);
         File accelerated=RangeDownload.tryMp4(direct,dir,parallel,report);
         if (accelerated!=null) return accelerated;
         if (Thread.interrupted()) throw new InterruptedException();
@@ -95,6 +97,8 @@ final class Engine {
     static String problem(Exception error) {
         if (error instanceof RangeDownload.RateLimited) return "ต้นทางขอให้พักการดาวน์โหลด ลองใหม่ภายหลัง";
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
+        if (msg.equals("sitedenied")) return "เว็บปฏิเสธไฟล์หรือลิงก์หมดอายุ แตะเปิดเว็บไซต์อีกครั้งเพื่อตรวจใหม่";
+        if (msg.equals("sitemedia")) return "ไม่ได้รับไฟล์ MP4 ที่สมบูรณ์ ลองเปิดเว็บไซต์อีกครั้ง";
         if (msg.equals("fairy")) return "ไม่พบสตรีมหลักของ FairyAnime หรือรูปแบบไม่รองรับ จึงไม่เลือกคลิปโฆษณา";
         if (msg.equals("aki")) return "ไม่พบไฟล์ MP4 ต้นฉบับที่เปิดให้ดาวน์โหลดจากตอนนี้";
         if (msg.equals("single")) return "กรุณาใช้ลิงก์ของวิดีโอหนึ่งคลิป แทนหน้าเว็บรวม เพลย์ลิสต์ หรือไลฟ์";

@@ -193,3 +193,10 @@ nav button.busy:after{right:22%;top:4px}
 .magnify{color:#006879;background:#d9f5f6;border-radius:13px;min-height:44px;padding:0 10px;gap:4px;font-size:14px}
 .magnify svg{width:18px}
 @media(max-width:355px){.entry .row>svg:last-child{display:none}.entry small{font-size:11px}.magnify{padding:0 7px}}
+
+#sitePanel{padding:15px;border:1px solid #c3e6e8;background:#edfafa;border-radius:18px;margin:0 0 13px}
+.siteTitle{display:flex;align-items:center;gap:7px;color:#006778;font-size:16px;line-height:1.4}
+.siteTitle span{margin-left:auto;font:600 14px Fredoka,sans-serif;padding:4px 7px;border-radius:11px;color:#a63228;background:#ffe6dd}
+#siteDomain{display:block;font-size:14px;margin-top:6px}
+#sitePanel p{margin:6px 0 10px;color:#294f61}
+#sitePanel small{display:block;border-top:1px solid #c3e6e8;padding-top:9px;color:#416777;font-size:12px}

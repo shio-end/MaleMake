@@ -26,6 +26,8 @@ public final class MainActivity extends Activity {
     private volatile Clip current;
     private WebView browser;
     private Future<?> pending;
+    private static final int SITE_REQUEST=210;
+    private String sitePage;
     private int attempt;
     private boolean loaded;
 
@@ -112,6 +114,7 @@ public final class MainActivity extends Activity {
         attempt++;
         if (pending != null) pending.cancel(true);
         current=null;
+        sitePage=null;
     }
 
     private void checkUpdate(boolean manual) {
@@ -205,6 +208,21 @@ public final class MainActivity extends Activity {
         });
     }
 
+    @Override protected void onActivityResult(int request,int code,Intent data) {
+        super.onActivityResult(request,code,data);
+        if (request!=SITE_REQUEST || sitePage==null || !loaded) return;
+        if (code!=RESULT_OK || data==null) {
+            send("siteClosed","");
+            return;
+        }
+        try {
+            current=SiteVideo.parse(sitePage,data.getStringExtra("result"));
+            send("clip",current.view.toString());
+        } catch (Exception e) {
+            send("error","ตรวจคลิปนี้ไม่ได้ กรุณาเปิดหน้าเว็บอีกครั้ง");
+        }
+    }
+
     private final class Bridge {
         @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
         @JavascriptInterface public boolean auto() { return Updates.auto(MainActivity.this); }
@@ -250,11 +268,27 @@ public final class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void clear() { runOnUiThread(MainActivity.this::reset); }
+        @JavascriptInterface public void openSite() {
+            runOnUiThread(() -> {
+                if (!resumed || SiteVideo.id(sitePage)==null) return;
+                try {
+                    startActivityForResult(new Intent(MainActivity.this,SiteActivity.class)
+                            .putExtra("link",sitePage),SITE_REQUEST);
+                } catch (ActivityNotFoundException e) {
+                    send("error","เปิดเบราว์เซอร์ในแอปไม่ได้");
+                }
+            });
+        }
         @JavascriptInterface public void inspect(String input) {
             runOnUiThread(() -> {
                 reset();
                 String link = Clip.firstLink(input);
                 if (link.isEmpty()) { send("error","กรุณาวางลิงก์ https:// ของคลิป"); return; }
+                if (SiteVideo.id(link)!=null) {
+                    sitePage=link;
+                    send("site",android.net.Uri.parse(link).getHost());
+                    return;
+                }
                 int token = attempt;
                 pending = work.submit(() -> {
                     try {

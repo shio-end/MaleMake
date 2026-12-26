@@ -33,7 +33,7 @@ function icon(key) {
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)));
 const nav=document.querySelectorAll('nav button');
-let clip=null, selected=0, page=0, reading=false, state={}, previous='', hidden=Mobile.hidden();
+let site=false, clip=null, selected=0, page=0, reading=false, state={}, previous='', hidden=Mobile.hidden();
 const bytes=n=>n<=0?'ไม่ทราบขนาด':n>=1073741824?(n/1073741824).toFixed(2)+' GB':
   n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
 function clock(seconds) {
@@ -48,10 +48,12 @@ function controls() {
   const busy=state.phase==='active';
   const hasLink=$('url').value.trim().length>0;
   $('clear').hidden=!hasLink;
+  $('sitePanel').hidden=!site || !!clip;
+  $('reopen').hidden=!site || !clip || busy;
   $('action').disabled=reading || (busy && !!clip);
   $('action').textContent=reading?'กำลังตรวจสอบลิงก์…':clip?(busy?'กำลังดาวน์โหลด':'ดาวน์โหลด'):
-    hasLink?'ตรวจสอบลิงก์':'วางลิงก์และตรวจสอบ';
-  $('action').prepend(icon(clip?'down':hasLink?'arrow':'down'));
+    site?'เปิดเว็บเพื่อยืนยันอายุ':hasLink?'ตรวจสอบลิงก์':'วางลิงก์และตรวจสอบ';
+  $('action').prepend(icon(clip?'down':site?'shield':hasLink?'arrow':'down'));
   $('job').hidden=page!==1 || !state.phase;
   $('speed').hidden=!busy;
   $('speed').querySelector('b').textContent=state.speed || 'กำลังวัดความเร็ว';
@@ -102,6 +104,7 @@ function visual() {
 }
 function reset(){
   Mobile.clear();
+  site=false;
   clip=null;
   reading=false;
   $('intro').hidden=false;
@@ -196,6 +199,13 @@ function receive(event,payload) {
       show(1);
       if(payload) inspect(); else error('ไม่พบลิงก์ https:// ในข้อความ');
       break;
+    case 'site':
+      site=true;
+      reading=false;
+      $('siteDomain').textContent=payload;
+      controls();
+      break;
+    case 'siteClosed': controls();break;
     case 'error': reading=false; error(payload); controls(); break;
     case 'clip': details(JSON.parse(payload)); break;
     case 'refresh': poll(); if(page!==1 && page!==4) show(page); break;
@@ -207,7 +217,9 @@ $('url').oninput=reset;
 $('clear').onclick=()=>{ $('url').value=''; reset(); $('url').focus(); };
 $('paste').onclick=()=>Mobile.paste();
 $('form').onsubmit=e=>{ e.preventDefault(); $('url').blur(); if(!clip) inspect(); };
+$('reopen').onclick=()=>{error();Mobile.openSite();};
 $('action').onclick=()=>{
+  if(site && !clip) {error();Mobile.openSite();return;}
   if(!clip) { inspect(); return; }
   show(1);
   $('player').pause();

@@ -104,6 +104,12 @@ jobs:
           adb shell appops set com.shio.malemake REQUEST_INSTALL_PACKAGES allow
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
+          python3 tools/device_site.py || {
+            adb shell uiautomator dump /sdcard/error.xml && adb shell cat /sdcard/error.xml || true
+            adb exec-out screencap -p > failure.png
+            adb logcat -d -s AndroidRuntime chromium | tail -50
+            exit 1
+          }
           adb push wrong.apk candidate.apk /data/local/tmp/
           version=$(jq -er '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
           code=$(jq -er '.elements[0].versionCode' app/build/outputs/apk/release/output-metadata.json)

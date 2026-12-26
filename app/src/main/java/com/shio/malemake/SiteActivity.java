@@ -1,0 +1,252 @@
+package com.shio.malemake;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.*;
+import android.webkit.*;
+import android.widget.*;
+import org.json.JSONObject;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+
+/** A separate WebView process and storage directory. Never register Mobile here. */
+public final class SiteActivity extends Activity {
+    private static boolean configured;
+    private String link, script;
+    private WebView page;
+    private TextView domain, message;
+    private Button check;
+    private ProgressBar progress;
+    private int navigation;
+    private boolean failed;
+
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        link=getIntent().getStringExtra("link");
+        if (SiteVideo.id(link)==null || !android.app.Application.getProcessName().equals(getPackageName()+":site")) {
+            finish();
+            return;
+        }
+        if (!configured) {
+            WebView.setDataDirectorySuffix("site");
+            configured=true;
+        }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        try (InputStream input=getAssets().open("verify-player.js");
+             BufferedReader reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))) {
+            StringBuilder source=new StringBuilder();
+            for (String line; (line=reader.readLine())!=null;) source.append(line).append('\n');
+            script=source.toString();
+        } catch (IOException e) {
+            finish();
+            return;
+        }
+        page=new WebView(this);
+        layout();
+        WebSettings settings=page.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setMediaPlaybackRequiresUserGesture(true);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        settings.setSaveFormData(false);
+        page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        page.setWebChromeClient(new WebChromeClient());
+        page.setDownloadListener((url,agent,disposition,mime,size) ->
+                hint("แตะตรวจคลิปนี้เพื่อกลับไปเลือกความละเอียดใน MaleMake"));
+        page.setWebViewClient(new SiteClient());
+        CookieManager cookies=CookieManager.getInstance();
+        cookies.setAcceptCookie(true);
+        cookies.setAcceptThirdPartyCookies(page,false);
+        // Also clear a previous session interrupted by Android killing this process.
+        WebStorage.getInstance().deleteAllData();
+        cookies.removeAllCookies(ignored -> {
+            if (page!=null && !isFinishing()) page.loadUrl(link);
+        });
+    }
+
+    private int dp(int n) { return Math.round(n*getResources().getDisplayMetrics().density); }
+    private Button button(String title,int color) {
+        Button b=new Button(this);
+        b.setText(title);
+        b.setTextSize(15);
+        b.setTextColor(color);
+        b.setAllCaps(false);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        b.setBackgroundColor(0x00000000);
+        b.setPadding(dp(10),0,dp(10),0);
+        return b;
+    }
+    private void layout() {
+        LinearLayout root=new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(0xff026f86);
+        root.setOnApplyWindowInsetsListener((v,i) -> {
+            v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),
+                    i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());
+            return i.consumeSystemWindowInsets();
+        });
+        LinearLayout bar=new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        Button close=button("ปิด",0xffffffff);
+        close.setOnClickListener(v -> finish());
+        bar.addView(close,dp(56),dp(52));
+        domain=new TextView(this);
+        domain.setTextSize(15);
+        domain.setGravity(Gravity.CENTER);
+        domain.setTypeface(Typeface.DEFAULT_BOLD);
+        domain.setTextColor(0xffffffff);
+        domain.setText(Uri.parse(link).getHost());
+        bar.addView(domain,new LinearLayout.LayoutParams(0,-2,1));
+        Button refresh=button("โหลดใหม่",0xffffffff);
+        refresh.setOnClickListener(v -> page.loadUrl(link));
+        bar.addView(refresh,-2,dp(52));
+        root.addView(bar,-1,-2);
+        progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
+        progress.setIndeterminate(true);
+        root.addView(progress,-1,dp(3));
+        root.addView(page,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout panel=new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setBackgroundColor(0xfff9ffff);
+        panel.setPadding(dp(15),dp(10),dp(15),dp(12));
+        message=new TextView(this);
+        message.setTextColor(0xff103e58);
+        message.setTextSize(14);
+        message.setGravity(Gravity.CENTER);
+        message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        message.setPadding(0,0,0,dp(8));
+        panel.addView(message,-1,-2);
+        check=button("ตรวจคลิปนี้",0xffffffff);
+        check.setTypeface(Typeface.DEFAULT_BOLD);
+        check.setTextSize(17);
+        GradientDrawable bg=new GradientDrawable();
+        bg.setCornerRadius(dp(16));
+        bg.setColor(0xffe74032);
+        check.setBackground(bg);
+        enable(false);
+        check.setOnClickListener(v -> inspect());
+        panel.addView(check,-1,dp(50));
+        root.addView(panel,-1,-2);
+        setContentView(root);
+        hint("กำลังเปิดหน้าเว็บ…");
+    }
+
+    private void enable(boolean active) {
+        check.setEnabled(active);
+        check.setAlpha(active?1f:.55f);
+    }
+    private void hint(String text) { message.setText(text); }
+
+    private final class SiteClient extends WebViewClient {
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            String url=r.getUrl().toString();
+            if (!r.isForMainFrame()) return !SiteVideo.resource(url);
+            if (SiteVideo.sameClip(link,url)) return false;
+            hint("เปิดได้เฉพาะคลิปเดิม หากต้องการเปลี่ยนคลิป ให้ปิดแล้ววางลิงก์ใหม่");
+            return true;
+        }
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r) {
+            String url=r.getUrl().toString();
+            // Compiled out of release builds. The emulator uses a fully offline test page.
+            if (BuildConfig.SITE_FIXTURE && url.equals("https://th.spankbang.com/z/video/malemake-fixture")) {
+                try {
+                    return new WebResourceResponse("text/html","UTF-8",getAssets().open("fixture.html"));
+                } catch (IOException missing) {
+                    return new WebResourceResponse("text/plain","UTF-8",null);
+                }
+            }
+            if (r.isForMainFrame()?SiteVideo.sameClip(link,url):SiteVideo.resource(url)) return null;
+            return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
+        }
+        @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon) {
+            navigation++;
+            failed=false;
+            enable(false);
+            if (!SiteVideo.sameClip(link,url)) {
+                v.stopLoading();
+                fail("เว็บไซต์เปลี่ยนไปหน้าอื่น จึงตรวจคลิปเดิมไม่ได้");
+                return;
+            }
+            domain.setText(Uri.parse(url).getHost());
+            progress.setVisibility(View.VISIBLE);
+            hint("กำลังเปิดหน้าเว็บ…");
+        }
+        @Override public void onPageFinished(WebView v,String url) {
+            if (failed || !SiteVideo.sameClip(link,url) || !SiteVideo.sameClip(link,v.getUrl())) return;
+            progress.setVisibility(View.INVISIBLE);
+            enable(true);
+            hint("ยืนยันอายุบนเว็บด้วยตนเอง แล้วกดเล่นคลิปหลักก่อนแตะตรวจคลิปนี้");
+        }
+        private void fail(String text) {
+            failed=true;
+            enable(false);
+            progress.setVisibility(View.INVISIBLE);
+            hint(text);
+        }
+        @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e) {
+            if (r.isForMainFrame()) fail("เปิดหน้าเว็บไม่ได้ ลองโหลดใหม่หรือปิดเพื่อกลับไปที่แอป");
+        }
+        @Override public void onReceivedHttpError(WebView v,WebResourceRequest r,WebResourceResponse response) {
+            if (r.isForMainFrame()) fail("เว็บไซต์ไม่เปิดหน้านี้ (HTTP "+response.getStatusCode()+")");
+        }
+    }
+
+    private void inspect() {
+        if (failed || !SiteVideo.sameClip(link,page.getUrl())) return;
+        int token=navigation;
+        enable(false);
+        page.evaluateJavascript(script,raw -> {
+            if (page==null || isFinishing() || token!=navigation || failed ||
+                    !SiteVideo.sameClip(link,page.getUrl())) return;
+            enable(true);
+            try {
+                if (raw==null || raw.length()>SiteVideo.MAX_RESULT) throw new IllegalArgumentException();
+                switch (new JSONObject(raw).optString("error")) {
+                    case "gate" -> { hint("ยังมีหน้าต่างยืนยันอายุอยู่ โปรดดำเนินการบนเว็บไซต์เองก่อน"); return; }
+                    case "play" -> { hint("ยังไม่พบการเล่นคลิปหลัก รอให้คลิปเริ่มเล่นแล้วลองอีกครั้ง"); return; }
+                    case "protected" -> { hint("ไม่รองรับวิดีโอที่มี DRM"); return; }
+                }
+                SiteVideo.parse(link,raw);
+                setResult(RESULT_OK,new Intent().putExtra("result",raw));
+                finish();
+            } catch (Exception invalid) {
+                hint("ไม่พบไฟล์ MP4 ที่รองรับของคลิปนี้ ลองอีกครั้งเมื่อวิดีโอหลักเริ่มเล่น");
+            }
+        });
+    }
+    @Override protected void onPause() {
+        if (page!=null) page.onPause();
+        super.onPause();
+    }
+    @Override protected void onResume() {
+        super.onResume();
+        if (page!=null) page.onResume();
+    }
+    @Override protected void onDestroy() {
+        if (page!=null) {
+            page.stopLoading();
+            page.setWebViewClient(null);
+            page.setWebChromeClient(null);
+            page.clearHistory();
+            page.clearCache(true);
+            ((ViewGroup)page.getParent()).removeView(page);
+            page.destroy();
+            page=null;
+            WebStorage.getInstance().deleteAllData();
+            CookieManager.getInstance().removeAllCookies(null);
+        }
+        super.onDestroy();
+    }
+}

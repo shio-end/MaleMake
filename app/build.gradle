@@ -8,8 +8,9 @@ android {
         testInstrumentationRunner 'com.shio.malemake.UpdateProbe'
         minSdk 29
         targetSdk 35
-        versionCode 7
-        versionName '0.2.3'
+        buildConfigField "boolean", "SITE_FIXTURE", "false"
+        versionCode 8
+        versionName '0.2.4'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
     buildFeatures { buildConfig true }
@@ -25,6 +26,8 @@ android {
 
 // The emulator can install a lower-code debug fixture before checking the release APK.
 if (providers.gradleProperty("upgradeProbe").isPresent()) {
+    android.sourceSets.debug.assets.srcDir("src/probe/assets")
+    android.buildTypes.debug.buildConfigField "boolean", "SITE_FIXTURE", "true"
     androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
         variant.outputs.each { it.versionCode.set(1) }
     }

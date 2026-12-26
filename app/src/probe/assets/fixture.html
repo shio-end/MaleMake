@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<style>body{margin:20px;font:16px sans-serif}button{padding:14px}video{display:block;width:160px;height:90px}</style>
+<h1>Browser fixture</h1>
+<button id="start">Start test player</button>
+<video id="main_video_player" muted playsinline loop></video>
+<p id="status"></p>
+<script>
+const player = document.querySelector("video");
+const statusText = document.querySelector("#status");
+const bytes = Uint8Array.from(atob('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAQFEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggPv7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAr0AAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WIXOgxnutWMy2cgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgaC6gVqagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WIXOgxnutWMy1nyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA0LjAwMDAwMDAwMAAfQ7Z1QkbngQCj1YEAAIDwBQCdASqgAFoAAEcIhYWIhYSIAgICdaoD+AIGmhak569GXiOevRl4jnr0ZeI569GXiOevRl4jlAD++2iX/z0zXmD/Jz/9uR/tyP9uR/+2wgCjmIEAyAARAgABEBAAGAAYWC/0AAiAgQAAAKOYgQGQABECAAEQEAAYABhYL/QACICBAAAAo5iBAlgAEQIAARAQABgAGFgv9AAIgIEAAACjmIEDIAARAgABEBAAGAAYWC/0AAiAgQAAAKOYgQPoABECAAEQEAAYABhYL/QACICBAAAAo5iBBLAAEQIAARAQABgAGFgv9AAIgIEAAACjl4EFeADxAQABEBAUYABhYL/QACICBAAAo5iBBkAAEQIAARAQABgAGFgv9AAIgIEAAACjmIEHCAARAgABEBAAGAAYWC/0AAiAgQAAAKOYgQfQABECAAEQEAAYABhYL/QACICBAAAAo5iBCJgAEQIAARAQABgAGFgv9AAIgIEAAACjmIEJYAARAgABEBAAGAAYWC/0AAiAgQAAAKOYgQooABECAAEQEAAYABhYL/QACICBAAAAo5iBCvAAEQIAARAQABgAGFgv9AAIgIEAAACjmIELuAARAgABEBAAGAAYWC/0AAiAgQAAAKOYgQyAABECAAEQEAAYABhYL/QACICBAAAAo5iBDUgAEQIAARAQABgAGFgv9AAIgIEAAACjl4EOEADxAQABEBAUYABhYL/QACICBAAAo5iBDtgAEQIAARAQABgAGFgv9AAIgIEAAAAcU7trkbuPs4EAt4r3gQHxggGj8IED'), c => c.charCodeAt(0));
+player.src = URL.createObjectURL(new Blob([bytes], {type:"video/webm"}));
+window.stream_data = {"720p":["https://vdownload-0.sb-cd.com/8/9/35-720p.mp4"]};
+if (typeof window.Mobile !== 'undefined' || document.cookie || localStorage.length) {
+  document.querySelector("#start").remove();
+  statusText.textContent="Unexpected bridge or retained state";
+} else {
+  document.cookie="fixture=one; Secure; Path=/";
+  localStorage.setItem('fixture','one');
+  document.querySelector("#start").onclick=()=>player.play();
+  player.onplaying=()=>statusText.textContent="Fixture is playing";
+}
+</script>
