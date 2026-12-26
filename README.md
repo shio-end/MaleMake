@@ -1,18 +1,30 @@
 # MaleMake
 
-## [⬇ ดาวน์โหลด MaleMake 0.2.4 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.2.4/MaleMake-0.2.4.apk)
+## [⬇ ดาวน์โหลด MaleMake 0.2.5 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.2.5/MaleMake-0.2.5.apk)
 
-[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.2.4) · Android 10 ขึ้นไป · arm64-v8a และ x86_64 · ประมาณ 109 MiB
+[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.2.5) · Android 10 ขึ้นไป · arm64-v8a และ x86_64 · ประมาณ 109 MiB
 
-เปิดลิงก์ใน Chrome บนโทรศัพท์ แล้วแตะไฟล์ **MaleMake-0.2.4.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกไฟล์ที่ลงท้ายด้วย **.apk**
+เปิดลิงก์ใน Chrome บนโทรศัพท์ แล้วแตะไฟล์ **MaleMake-0.2.5.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกไฟล์ที่ลงท้ายด้วย **.apk**
 
-**หากใช้รุ่นทางการ 0.2.0–0.2.3 แล้วดาวน์โหลดในแอปเสร็จแต่ติดตั้งไม่ได้** ให้เปิด APK ด้านบนจากเบราว์เซอร์และเลือก **อัปเดต** โดยไม่ต้องถอนแอป หาก Android ถามสิทธิ์ติดตั้ง ให้ตรวจสอบว่าไฟล์มาจาก GitHub ของโครงการนี้ก่อนอนุญาตให้เบราว์เซอร์ที่ใช้ติดตั้งแอปได้
+**หากใช้รุ่นทางการ 0.2.0–0.2.4 แล้วดาวน์โหลดในแอปเสร็จแต่ติดตั้งไม่ได้** ให้เปิด APK ด้านบนจากเบราว์เซอร์และเลือก **อัปเดต** โดยไม่ต้องถอนแอป หาก Android ถามสิทธิ์ติดตั้ง ให้ตรวจสอบว่าไฟล์มาจาก GitHub ของโครงการนี้ก่อนอนุญาตให้เบราว์เซอร์ที่ใช้ติดตั้งแอปได้
 
 หาก Android แจ้งว่าแพ็กเกจขัดแย้งกัน ให้ตรวจสอบรุ่นและแหล่งที่มาของแอปเดิมก่อน ไฟล์ APK ที่ลงนามด้วยกุญแจคนละชุดกันติดตั้งทับไม่ได้ การเปลี่ยนนามสกุลไฟล์ไม่ช่วยแก้ปัญหานี้
 
 **หากใช้รุ่น 0.1.x** ให้สำรองไฟล์สำคัญก่อนถอนแอปเดิมแล้วติดตั้งเวอร์ชันนี้ ลายเซ็นรุ่นเก่าต่างกันจึงติดตั้งทับไม่ได้ การถอนแอปจะล้างการตั้งค่าและอาจทำให้แอปใหม่ไม่มีสิทธิ์เห็นไฟล์เก่า ลองเปิดจากแอปจัดการไฟล์ใน Download/MaleMake ได้
 
-<img src="assets/home.png" width="310" alt="หน้าแรก MaleMake ธีมเอบิจัง">
+## หน้าจอมือถือและแท็บเล็ต
+
+แอปจัดหน้าให้ตามพื้นที่หน้าต่างโดยอัตโนมัติ ใช้ APK เดียวกันได้ทั้งมือถือและแท็บเล็ต หมุนจอระหว่างเลือกคลิปได้โดยยังใช้ลิงก์และความละเอียดเดิม
+
+- **มือถือแนวตั้ง** จัดภาพเอบิจัง ช่องวางลิงก์ และรายการล่าสุดในคอลัมน์เดียว เมนูอยู่ด้านล่าง
+- **แท็บเล็ตแนวตั้ง** เมื่อมีพื้นที่กว้างตั้งแต่ 600 พิกเซลใน WebView จะแสดงช่องดาวน์โหลดคู่กับรายการล่าสุด หน้าตั้งค่าแสดงตัวเลือกและการอัปเดตคู่กัน
+- **แนวนอน** เมื่อมีพื้นที่กว้างตั้งแต่ 480 พิกเซลใน WebView ภาพเอบิจังหรือวิดีโอตัวอย่างกับเมนูจะอยู่ด้านซ้าย เลื่อนดูตัวเลือกและรายการไฟล์ทางขวาได้
+
+<img src="assets/tablet.png" width="740" alt="แท็บเล็ตแนวนอน แสดงภาพเอบิจังและเมนูทางซ้าย ช่องดาวน์โหลดและรายการล่าสุดทางขวา">
+
+[มือถือแนวตั้ง](assets/home.png) · [มือถือแนวนอน](assets/landscape.png) · [แท็บเล็ตแนวตั้ง](assets/tablet-portrait.png) · [แท็บเล็ตแนวนอน](assets/tablet.png)
+
+<img src="assets/home.png" width="235" alt="มือถือแนวตั้ง"> <img src="assets/tablet-portrait.png" width="370" alt="แท็บเล็ตแนวตั้ง">
 
 ## ยืนยันอายุบนหน้าเว็บ SpankBang
 
@@ -106,4 +118,4 @@ The workflow receives the public APK signature, offset and SHA-256. It verifies 
 
 Review component licenses and corresponding source obligations before redistribution.
 
-CI first installs a lower-version debug fixture on an Android 13 emulator. A synthetic local page exercises opening, closing, storage isolation, playback and selection without accessing any adult website. The test page is excluded from release APKs. The instrumentation test rejects an APK signed with another key, verifies a cached APK, and confirms the matching upgrade in Android's package installer. CI checks the new version code and then exercises the share-to-download flow. Set the optional `update_from` workflow input (for example, `0.2.2`) to test an older official release against the latest GitHub release on a disposable emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
+CI first installs a lower-version debug fixture on an Android 13 emulator. A synthetic local page exercises opening, closing, storage isolation, playback and selection without accessing any adult website. The test page is excluded from release APKs. The instrumentation test rejects an APK signed with another key, verifies a cached APK, and confirms the matching upgrade in Android's package installer. CI checks the new version code and exercises the share-to-download flow. Before the upgrade, the test APK checks the phone and tablet layouts on the same WebView, including keeping the URL and the selected 720p quality while rotating. Set the optional `update_from` workflow input (for example, `0.2.2`) to test an older official release against the latest GitHub release on a disposable emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
