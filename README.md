@@ -1,12 +1,14 @@
 # MaleMake
 
-## [⬇ ดาวน์โหลด MaleMake 0.2.2 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.2.2/MaleMake-0.2.2.apk)
+## [⬇ ดาวน์โหลด MaleMake 0.2.3 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.2.3/MaleMake-0.2.3.apk)
 
-[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.2.2) · Android 10 ขึ้นไป · arm64-v8a และ x86_64 · ประมาณ 109 MiB
+[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.2.3) · Android 10 ขึ้นไป · arm64-v8a และ x86_64 · ประมาณ 109 MiB
 
-เปิดลิงก์ใน Chrome บนโทรศัพท์ แล้วแตะไฟล์ **MaleMake-0.2.2.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกไฟล์ที่ลงท้ายด้วย **.apk**
+เปิดลิงก์ใน Chrome บนโทรศัพท์ แล้วแตะไฟล์ **MaleMake-0.2.3.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกไฟล์ที่ลงท้ายด้วย **.apk**
 
-**หากใช้รุ่น 0.2.0 หรือ 0.2.1** ให้ไปที่ **ตั้งค่า → อัปเดตแอป → ตรวจสอบตอนนี้** หรือดาวน์โหลด APK ด้านบนเพื่อติดตั้งทับได้เลย
+**หากใช้รุ่นทางการ 0.2.0–0.2.2 แล้วดาวน์โหลดในแอปเสร็จแต่ติดตั้งไม่ได้** ให้เปิด APK ด้านบนจากเบราว์เซอร์และเลือก **อัปเดต** โดยไม่ต้องถอนแอป หาก Android ถามสิทธิ์ติดตั้ง ให้ตรวจสอบว่าไฟล์มาจาก GitHub ของโครงการนี้ก่อนอนุญาตให้เบราว์เซอร์ที่ใช้ติดตั้งแอปได้ การอัปเดตผ่านแอปแบบใหม่จะเริ่มทำงานเมื่อใช้ 0.2.3 อัปเดตไปรุ่นถัดไป
+
+หาก Android แจ้งว่าแพ็กเกจขัดแย้งกัน ให้ตรวจสอบรุ่นและแหล่งที่มาของแอปเดิมก่อน ไฟล์ APK ที่ลงนามด้วยกุญแจคนละชุดกันติดตั้งทับไม่ได้ การเปลี่ยนนามสกุลไฟล์ไม่ช่วยแก้ปัญหานี้
 
 **หากใช้รุ่น 0.1.x** ให้สำรองไฟล์สำคัญก่อนถอนแอปเดิมแล้วติดตั้งเวอร์ชันนี้ ลายเซ็นรุ่นเก่าต่างกันจึงติดตั้งทับไม่ได้ การถอนแอปจะล้างการตั้งค่าและอาจทำให้แอปใหม่ไม่มีสิทธิ์เห็นไฟล์เก่า ลองเปิดจากแอปจัดการไฟล์ใน Download/MaleMake ได้
 
@@ -30,9 +32,10 @@
 
 ## ธีมและการอัปเดต
 
-- เอบิจังลายเส้นดินสอสีกะพริบตาและยิ้มได้ ผมกับหนวดกุ้งพลิ้วไปตามลม ปิดการเคลื่อนไหวทั้งตัวละครและฉากทะเลได้ใน **ตั้งค่า → พื้นหลังเคลื่อนไหว**
+- เอบิจังเวอร์ชันสีน้ำกับกุ้งตัวเล็กบนไหล่ กะพริบตา ยิ้ม และมีผมกับหนวดกุ้งที่พลิ้วตามลม ปิดการเคลื่อนไหวทั้งตัวละครและฉากทะเลได้ใน **ตั้งค่า → พื้นหลังเคลื่อนไหว**
 - แอปตรวจรุ่นล่าสุดจาก GitHub Releases เมื่อเปิดแอป โดยใช้ผลเดิมได้ 6 ชั่วโมง และตั้งเวลาตรวจทุก 12 ชั่วโมงเมื่อเชื่อมต่อเครือข่าย Android อาจเลื่อนงานเบื้องหลังเพื่อประหยัดแบตเตอรี่
-- ที่ **ตั้งค่า → อัปเดตแอป** ปิดการตรวจอัตโนมัติหรือแตะ **ตรวจสอบตอนนี้** ได้เสมอ หากมีรุ่นใหม่ให้แตะ **ดาวน์โหลดอัปเดต** แอปตรวจขนาดไฟล์ SHA-256 ชื่อแพ็กเกจ รุ่น และลายเซ็นก่อนเปิดตัวติดตั้ง ยืนยันการติดตั้งใน Android จึงจะอัปเดตสำเร็จ
+- ที่ **ตั้งค่า → อัปเดตแอป** ปิดการตรวจอัตโนมัติหรือแตะ **ตรวจสอบตอนนี้** ได้เสมอ หากมีรุ่นใหม่ให้แตะ **ดาวน์โหลดอัปเดต** แอปตรวจขนาดไฟล์ SHA-256 ชื่อแพ็กเกจ รุ่น และลายเซ็นก่อนเปิดตัวติดตั้ง จากนั้นส่งไฟล์ตรงให้ตัวติดตั้งของ Android เมื่อขึ้นหน้าต่างยืนยัน ให้แตะ **อัปเดต**
+- ถ้ายกเลิกกลางทาง ให้แตะ **ติดตั้งอีกครั้ง** แอปจะตรวจสอบไฟล์ที่เก็บไว้ก่อนนำกลับมาใช้ ถ้า Android ล้างแคชไปแล้ว แอปจะดาวน์โหลดใหม่ หาก Android ปฏิเสธการติดตั้ง ให้ดูข้อความในหน้าอัปเดต หรือแตะ **เปิดหน้าอัปเดตบน GitHub** เพื่อดูไฟล์ทางการ
 - เปิดสิทธิ์การแจ้งเตือนเพื่อดูความเร็วและความคืบหน้าระหว่างดาวน์โหลด รวมถึงการเตือนเมื่อมีรุ่นใหม่ ถ้าไม่ทราบขนาดไฟล์ แอปจะแสดงเปอร์เซ็นต์เมื่อประเมินได้ งานที่แยกภาพและเสียงจะแบ่งความคืบหน้าเป็นสองช่วงเท่ากัน
 
 ## วิธีใช้
@@ -90,4 +93,4 @@ The workflow receives the public APK signature, offset and SHA-256. It verifies 
 
 Review component licenses and corresponding source obligations before redistribution.
 
-CI also checks the share-to-download flow on a clean Android 13 emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
+CI first installs a lower-version debug fixture on an Android 13 emulator. The instrumentation test rejects an APK signed with another key, verifies a cached APK, and confirms the matching upgrade in Android's package installer. CI checks the new version code and then exercises the share-to-download flow. Set the optional `update_from` workflow input (for example, `0.2.2`) to test an older official release against the latest GitHub release on a disposable emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
