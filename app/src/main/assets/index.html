@@ -10,7 +10,27 @@
 <script src="app.js" defer></script>
 </head>
 <body>
-<div class="sea" aria-hidden="true"><div class="rays"></div><div class="fish"><b></b><b></b><b></b><b></b></div></div>
+<div class="sea" aria-hidden="true">
+<svg class="surface" viewBox="0 0 1200 165" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="shallows" x2="0" y2="1">
+   <stop stop-color="#69f0dc" stop-opacity=".8"/><stop offset="1" stop-color="#56dde6" stop-opacity="0"/>
+  </linearGradient>
+ </defs>
+ <path fill="url(#shallows)" d="M0 0H1200V165H0Z"/>
+ <path fill="#d3fff6" opacity=".26" d="M0 0H1200V28Q1100 13 1030 28T880 36T670 18T460 25T295 31T115 26Q63 38 0 31Z"/>
+ <path fill="#cefffa" opacity=".36" d="M0 14Q68 39 164 14Q67 53 0 22M177 16Q226 9 267 24Q202 14 177 16M282 29Q340 45 419 29Q399 39 364 40Q328 44 282 29M535 21Q638 2 717 24Q631 12 535 21M848 31Q936 55 1021 29Q962 55 848 31M1030 24Q1094 10 1144 21Q1070 20 1030 24"/>
+ <g fill="#efffff" opacity=".58">
+  <ellipse cx="55" cy="55" rx="19" ry="1.8"/><ellipse cx="91" cy="53" rx="6" ry="1.4"/>
+  <ellipse cx="476" cy="34" rx="26" ry="1.6"/><ellipse cx="442" cy="36" rx="6" ry="1.7"/>
+  <ellipse cx="813" cy="49" rx="18" ry="1.6"/><ellipse cx="1085" cy="43" rx="11" ry="1.7"/>
+ </g>
+</svg>
+<div class="rays"></div><div class="fish"><b></b><b></b><b></b><b></b></div></div>
+<div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="spread">
+<aside>
+<div class="mast">
 <div id="portrait" aria-hidden="true">
 <svg id="ebi" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
  <image href="reef.jpg" width="1536" height="1024"/>
@@ -86,13 +106,26 @@
 <svg viewBox="0 0 400 60" preserveAspectRatio="none">
 <path fill="#ffffffaa" d="M0 12 Q46 1 111 25T255 28T400 5V60H0Z"/>
 <path fill="#36d7d9" d="M0 19 Q42 7 106 30T251 34T400 10V60H0Z"/>
-<path fill="#00acc4" d="M0 33 Q48 21 110 38T240 42T400 22V60H0Z"/>
+<path class="surf" fill="#00acc4" d="M0 33 Q48 21 110 38T240 42T400 22V60H0Z"/>
 </svg></div>
-<div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <header>
  <strong>Male<span>Make</span></strong>
  <button id="alerts" data-icon="bell" aria-label="การแจ้งเตือนและอัปเดต"></button>
 </header>
+</div>
+ <div class="visual" id="visual" hidden>
+  <img id="cover" alt="">
+  <video id="player" playsinline controls hidden></video>
+  <button id="play" aria-label="เล่นตัวอย่าง" data-icon="play" hidden></button>
+  <span id="duration" hidden></span>
+ </div>
+<nav aria-label="เมนูหลัก">
+ <button data-icon="home">หน้าแรก</button>
+ <button data-icon="down">ดาวน์โหลด</button>
+ <button data-icon="folder">ไฟล์</button>
+ <button data-icon="gear" id="settings">ตั้งค่า</button>
+</nav>
+</aside>
 <main>
 <button id="available" hidden data-icon="refresh"><span></span><i data-icon="arrow"></i></button>
 <section id="settingsPanel" hidden>
@@ -122,19 +155,23 @@
  <button id="cancel">ยกเลิก</button><button id="viewFiles">ดูไฟล์</button></div>
 </section>
 <section id="editor" class="card">
- <h1 id="intro">ดาวน์โหลดวิดีโอ <span class="stars" aria-hidden="true">✦</span></h1>
+ <h1 id="intro">ดาวน์โหลดวิดีโอ
+  <svg class="shell" viewBox="0 0 68 42" aria-hidden="true">
+   <g fill="#ffb42f" stroke="none"><path d="M9 10Q10 19 16 20Q10 21 9 30Q8 21 2 20Q8 19 9 10M54 2Q55 9 60 10Q55 11 54 18Q53 11 48 10Q53 9 54 2"/><circle cx="19" cy="8" r="2"/></g>
+   <g transform="rotate(16 36 24)" stroke="#d9543f" stroke-width="1.6">
+    <path d="M31 31L28 37Q36 35 44 37L42 30" fill="#ff8561"/>
+    <path d="M33 34Q9 26 20 18Q20 11 27 12Q30 6 36 9Q43 6 46 12Q53 12 53 18Q63 26 40 34Z" fill="#ffad85"/>
+    <path d="M34 30Q25 22 23 19M35 29L30 14M37 29V12M39 29L43 14M40 30L50 19" stroke="#fff0cd" stroke-width="2.3"/>
+   </g>
+   <circle cx="62" cy="27" r="3" stroke="#48b8c2" fill="#c7f5f4"/>
+  </svg>
+ </h1>
  <form id="form" novalidate>
   <i data-icon="link"></i>
   <input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="วางลิงก์วิดีโอที่นี่" aria-label="ลิงก์วิดีโอ">
   <button id="clear" aria-label="ล้าง" type="button" data-icon="x" hidden></button>
   <button id="paste" aria-label="วางลิงก์" type="button" data-icon="paste">วาง</button>
  </form>
- <div class="visual" id="visual" hidden>
-  <img id="cover" alt="">
-  <video id="player" playsinline controls hidden></video>
-  <button id="play" aria-label="เล่นตัวอย่าง" data-icon="play" hidden></button>
-  <span id="duration" hidden></span>
- </div>
  <div id="details" hidden>
   <h2 id="title"></h2>
   <p id="host"></p>
@@ -159,10 +196,5 @@
  <div id="empty" hidden><img src="prawn.svg" width="85" height="72" alt=""><div><b>ยังไม่มีวิดีโอ</b><small>คลิปที่บันทึกแล้วจะแสดงที่นี่</small></div></div>
 </section>
 </main>
-<nav>
- <button data-icon="home">หน้าแรก</button>
- <button data-icon="down">ดาวน์โหลด</button>
- <button data-icon="folder">ไฟล์</button>
- <button data-icon="gear" id="settings">ตั้งค่า</button>
-</nav>
+</div>
 </body></html>

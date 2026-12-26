@@ -72,10 +72,15 @@ function controls() {
 function show(index) {
   page=index;
   document.body.classList.toggle('home',page===0);
-  nav.forEach((el,i)=>el.classList.toggle('active',i===page));
+  nav.forEach((el,i)=>{
+    const active=i===(page===4?3:page);
+    el.classList.toggle('active',active);
+    if(active) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current');
+  });
   $('settingsPanel').hidden=page!==4;
   if (page===4) refreshAlerts();
   $('editor').hidden=page>=2;
+  document.body.classList.toggle('workspace',page<2);
   $('files').hidden=page===1||page===4;
   $('player').pause();
   if (!$('files').hidden) {
@@ -89,13 +94,18 @@ function show(index) {
   controls();
   window.scrollTo(0,0);
 }
+// Keep one player and one form mounted while Android changes the viewport.
+function previewVisible(visible) {
+  $('visual').hidden=!visible;
+  document.body.classList.toggle('preview',visible);
+}
 function visual() {
   const player=$('player');
   player.pause();
   player.hidden=true;
   player.removeAttribute('src');
   player.load();
-  $('visual').hidden=!clip || hidden || (!clip.cover&&!clip.preview);
+  previewVisible(!!clip && !hidden && !!(clip.cover || clip.preview));
   $('cover').hidden=!!clip && (hidden || !clip.cover);
   if (clip && !hidden && clip.cover) $('cover').src=clip.cover; else $('cover').removeAttribute('src');
   $('play').hidden=!clip || !clip.preview || hidden;
@@ -131,6 +141,18 @@ function choose(index) {
   $('type').textContent=q.ext.toUpperCase()+(q.muted?' · ไม่มีเสียง':'');
   $('size').textContent=(q.estimate && q.size?'≈ ':'')+bytes(q.size);
 }
+function revealQuality() {
+  const choices=$('choices');
+  const active=choices.children[selected];
+  if (!active || !choices.clientWidth) return;
+  const left=active.offsetLeft;
+  if (left<choices.scrollLeft || left+active.offsetWidth>choices.scrollLeft+choices.clientWidth) {
+    choices.scrollLeft=left-(choices.clientWidth-active.offsetWidth)/2;
+  }
+}
+// Reposition the strip after a resize without jumping the page or refocusing the form.
+if ('ResizeObserver' in window) new ResizeObserver(revealQuality).observe($('choices'));
+else window.addEventListener('resize',revealQuality);
 function details(data) {
   clip=data;
   reading=false;
@@ -150,8 +172,7 @@ function details(data) {
   visual();
   choose(best);
   controls();
-  const active=$('choices').children[best];
-  $('choices').scrollLeft=active.offsetLeft-$('choices').offsetLeft-35;
+  revealQuality();
 }
 function files(items) {
   const list=$('list');
@@ -227,7 +248,7 @@ $('action').onclick=()=>{
   Mobile.download(selected);
   setTimeout(()=>{poll(); $('job').scrollIntoView({block:'center'});},250);
 };
-$('cover').onerror=()=>{ $('cover').hidden=true; if(clip&&!clip.preview) $('visual').hidden=true; };
+$('cover').onerror=()=>{ $('cover').hidden=true; if(clip&&!clip.preview) previewVisible(false); };
 $('play').onclick=()=>{
   const player=$('player');
   player.hidden=false;
