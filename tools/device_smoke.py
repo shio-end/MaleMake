@@ -14,8 +14,17 @@ def shell(*args):
 
 
 def screen():
-    shell("uiautomator", "dump", "/sdcard/screen.xml")
-    return ET.fromstring(shell("cat", "/sdcard/screen.xml"))
+    # UiAutomator can return exit code 0 with no XML on cold startup or
+    # during a window transition. Don't read the previous window's dump.
+    path = "/sdcard/screen.xml"
+    for _ in range(5):
+        try:
+            if path in shell("uiautomator", "dump", path):
+                return ET.fromstring(shell("cat", path))
+        except (subprocess.CalledProcessError, ET.ParseError):
+            pass
+        time.sleep(2)
+    raise RuntimeError("Android view hierarchy unavailable")
 
 
 def wait_for_system_ui(tree):
@@ -67,6 +76,7 @@ def visible(text, tap=False):
             if right <= x or bottom <= y:
                 continue
             if tap:
+                print("Tapped", text, flush=True)
                 shell("input", "tap", str((x + right) // 2), str((y + bottom) // 2))
             return
     raise RuntimeError("Cannot find " + text)
