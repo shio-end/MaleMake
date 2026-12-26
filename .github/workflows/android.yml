@@ -57,11 +57,12 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           command -v sdkmanager
           command -v avdmanager
-          sdkmanager 'platform-tools' 'emulator' 'system-images;android-33;google_apis;x86_64'
+          # AOSP avoids Google Play Services restarting its font provider and killing WebViews during boot.
+          sdkmanager 'platform-tools' 'emulator' 'system-images;android-33;default;x86_64'
           export ANDROID_USER_HOME="$HOME/.android"
           export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          echo no | avdmanager create avd --name mm --path "$ANDROID_AVD_HOME/mm.avd" --package 'system-images;android-33;google_apis;x86_64' --device pixel_5
+          echo no | avdmanager create avd --name mm --path "$ANDROID_AVD_HOME/mm.avd" --package 'system-images;android-33;default;x86_64' --device pixel_5
           test -s "$ANDROID_AVD_HOME/mm.avd/config.ini"
           printf 'avd.ini.encoding=UTF-8\npath=%s/mm.avd\ntarget=android-33\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/mm.ini"
           "$ANDROID_HOME/emulator/emulator" -list-avds | grep -Fx mm
