@@ -1,6 +1,7 @@
 """Test the Android share flow on a fresh emulator with the MDN CC0 sample."""
 from hashlib import sha256
 import re
+import struct
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -61,6 +62,24 @@ def find_button(tree):
     return None
 
 
+def rendered_button(frame, color):
+    """Locate a single filled button on the workflow's portrait AVD, in raw screencap RGBA."""
+    width, height, fmt = struct.unpack_from("<III", frame)
+    if (width, height, fmt) != (720, 1440, 1) or len(frame) - width * height * 4 not in (12, 16):
+        return None
+    pixels = frame[-width * height * 4:]
+    # The button backgrounds are distinct from the input, paste and navigation colors.
+    points = [divmod(m.start() // 4, width) for m in re.finditer(re.escape(color), pixels)
+              if m.start() % 4 == 0]
+    if len(points) < 3500:
+        return None
+    ys, xs = zip(*points)
+    left, right, top, bottom = min(xs), max(xs), min(ys), max(ys)
+    if left > width / 2 and 80 <= right-left <= 205 and 55 <= bottom-top <= 90:
+        return str((left+right)//2), str((top+bottom)//2)
+    return None
+
+
 def visible(text, tap=False):
     deadline = time.monotonic() + 45
     while time.monotonic() < deadline:
@@ -80,6 +99,18 @@ def visible(text, tap=False):
                 print("Tapped", text, flush=True)
                 shell("input", "tap", *center)
             return center
+        # AOSP 13 sometimes returns only the root WebView after a new UiAutomator
+        # session attaches. Only use this fallback for the two post-download buttons.
+        colors = {"ดูไฟล์": bytes.fromhex("dcf5f5ff"), "ขยายซับ": bytes.fromhex("d9f5f6ff")}
+        if tap and text in colors and any(
+                n.get("package") == "com.shio.malemake" and n.get("class") == "android.webkit.WebView"
+                and n.get("text") == "MaleMake" and not len(n) for n in tree.iter("node")):
+            frame = subprocess.check_output(["adb", "exec-out", "screencap"], timeout=20)
+            center = rendered_button(frame, colors[text])
+            if center:
+                print("Tapped rendered button", text, center, flush=True)
+                shell("input", "tap", *center)
+                return center
     raise RuntimeError("Cannot find " + text)
 
 
