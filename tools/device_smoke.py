@@ -1,0 +1,68 @@
+"""Test the Android share flow on a fresh emulator with the MDN CC0 sample."""
+from hashlib import sha256
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+URL = "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+EXPECTED = "0cd83d944a6ca7822b4a8306cecc60a36e859b041f6702c6a1ad9ead78924451"
+
+
+def shell(*args):
+    return subprocess.check_output(["adb", "shell", *args], timeout=40).decode().strip()
+
+
+def screen():
+    shell("uiautomator", "dump", "/sdcard/screen.xml")
+    return ET.fromstring(shell("cat", "/sdcard/screen.xml"))
+
+
+def find_button(tree):
+    # The bottom navigation also contains ดาวน์โหลด. Require the format row
+    # and select the wide action button rather than a navigation tab.
+    nodes = list(tree.iter("node"))
+    def label(node):
+        return node.get("text", "") + node.get("content-desc", "")
+
+    if not any("ต้นฉบับ" in label(n) or "MP4" in label(n) for n in nodes):
+        return None
+    width = max(int(re.findall(r"\d+", n.get("bounds"))[2]) for n in nodes)
+    for node in nodes:
+        if "ดาวน์โหลด" not in label(node) or node.get("clickable") != "true":
+            continue
+        x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+        if right - x > width / 2 and bottom > y:
+            return (x + right) // 2, (y + bottom) // 2
+    return None
+
+
+def run():
+    shell("input", "keyevent", "KEYCODE_WAKEUP")
+    shell("wm", "dismiss-keyguard")
+    shell("pm", "grant", "com.shio.malemake", "android.permission.POST_NOTIFICATIONS")
+    print(shell("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain",
+                "--es", "android.intent.extra.TEXT", URL, "-n", "com.shio.malemake/.MainActivity"))
+    deadline = time.monotonic() + 100
+    while time.monotonic() < deadline:
+        time.sleep(2)
+        tree = screen()
+        button = find_button(tree)
+        if button:
+            shell("input", "tap", *map(str, button))
+            break
+    else:
+        raise RuntimeError("No download button and format found")
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        time.sleep(2)
+        clip = subprocess.run(["adb", "exec-out", "cat", "/sdcard/Download/MaleMake/flower.mp4"],
+                              capture_output=True, timeout=30)
+        if sha256(clip.stdout).hexdigest() == EXPECTED:
+            print("MDN flower.mp4 verified in Download/MaleMake", len(clip.stdout), "bytes")
+            return
+    raise RuntimeError("Downloaded file missing or changed")
+
+
+if __name__ == "__main__":
+    run()

@@ -39,3 +39,5 @@ Debug builds are for testing. APKs signed by different debug keys cannot update 
 - [FFmpeg](https://ffmpeg.org/legal.html) for supported stream merges
 
 Review component licenses and corresponding source obligations before redistribution.
+
+CI also checks the share-to-download flow on a clean Android 13 emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.

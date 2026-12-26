@@ -26,3 +26,27 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Test the share and save flow on Android 13
+        timeout-minutes: 12
+        run: |
+          set -eu
+          sdkmanager 'platform-tools' 'emulator' 'system-images;android-33;google_apis;x86_64'
+          echo no | avdmanager create avd --name mm --package 'system-images;android-33;google_apis;x86_64' --device pixel_5
+          if [ ! -w /dev/kvm ]; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          fi
+          "$ANDROID_HOME/emulator/emulator" -avd mm -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > /tmp/boot.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 5; done' || { tail -40 /tmp/boot.log; exit 1; }
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          python3 tools/device_smoke.py || {
+            adb exec-out screencap -p > failure.png
+            adb logcat -d -s AndroidRuntime chromium | tail -60
+            exit 1
+          }
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: Android-test-screen
+          path: failure.png
+          if-no-files-found: ignore
