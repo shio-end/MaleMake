@@ -1,5 +1,11 @@
 # MaleMake
 
+## [⬇ ดาวน์โหลด MaleMake 0.1.1 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.1.1/MaleMake-0.1.1-debug.apk)
+
+[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.1.1) · รุ่นทดลอง · ประมาณ 112 MB
+
+เปิดลิงก์ด้านบนใน Chrome บนโทรศัพท์ กดดาวน์โหลด แล้วแตะไฟล์ **MaleMake-0.1.1-debug.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกชื่อไฟล์ที่ลงท้ายด้วย **.apk**
+
 <img src="assets/girl.png" width="96" alt="MaleMake">
 
 แอป Android ภาษาไทยสำหรับบันทึกวิดีโอที่มีสิทธิ์ดาวน์โหลด รองรับ Android 10 ขึ้นไป บน arm64-v8a และ x86_64
@@ -32,7 +38,7 @@ Use JDK 17, Android SDK platform 35 and Build Tools 35.0.0. The wrapper download
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug builds are for testing. APKs signed by different debug keys cannot update one another in place. CI uploads the APK as a workflow artifact, not a production release.
+Debug builds are for testing. APKs signed by different debug keys cannot update one another in place. To publish a test version, run **Publish tested Android APK** on main with the successful **Android APK** run ID. The workflow checks the artifact digest, APK signature and package name before attaching the APK to a prerelease. Update the download links above after publishing a new version.
 
 ## Components
 
