@@ -6,21 +6,28 @@ shell("am","start","-W","-a","android.intent.action.SEND","-t","text/plain",
       "--es","android.intent.extra.TEXT","https://th.spankbang.com/z/video/malemake-fixture",
       "-n","com.shio.malemake/.MainActivity")
 time.sleep(5)
-visible("เปิดเว็บเพื่อยืนยันอายุ",tap=True)
+open_button=visible("เปิดเว็บเพื่อยืนยันอายุ",tap=True)
 visible("Start test player")
 visible("ตรวจคลิปนี้",tap=True)
 visible("ยังไม่พบการเล่นคลิปหลัก")
 visible("ปิด",tap=True)
-# Let Android destroy the previous process window and finish the exit transition.
-visible("เปิดเว็บเพื่อยืนยันอายุ")
+# Android 13's AOSP WebView sometimes exposes only its root accessibility node
+# after an activity transition. The layout is unchanged on returning from cancel.
 time.sleep(4)
-visible("เปิดเว็บเพื่อยืนยันอายุ",tap=True)
+if "com.shio.malemake/.MainActivity" not in shell("dumpsys","activity","top"):
+    raise RuntimeError("Did not return to the main activity")
+shell("input","tap",*open_button)
 visible("Start test player")
 visible("ยืนยันอายุบนเว็บด้วยตนเอง")
 visible("Start test player",tap=True)
 visible("Fixture is playing")
 visible("ตรวจคลิปนี้",tap=True)
-visible("Browser fixture")
-visible("720p")
-visible("เปิดเว็บไซต์อีกครั้ง")
+# Check the rendered DOM in the instrumented build instead of depending on
+# accessibility descendants being repopulated by this WebView version.
+for _ in range(15):
+    time.sleep(1)
+    if "returned-720p" in shell("logcat","-d","-s","SiteProbe:I"):
+        break
+else:
+    raise RuntimeError("Missing returned 720p choice")
 print("Verified isolated page, no early selection, close, fresh session, playback and 720p return",flush=True)

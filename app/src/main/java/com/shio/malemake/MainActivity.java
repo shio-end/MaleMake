@@ -220,6 +220,14 @@ public final class MainActivity extends Activity {
         try {
             current=SiteVideo.parse(sitePage,data.getStringExtra("result"));
             send("clip",current.view.toString());
+            if (BuildConfig.SITE_FIXTURE) {
+                // Check the test page's actual rendered controls. No URLs or page content in logs.
+                browser.evaluateJavascript("document.getElementById('title').textContent==='Browser fixture'"
+                        +" && document.querySelector('#choices .chosen')?.textContent==='720p'"
+                        +" && !document.getElementById('reopen').hidden", ok -> {
+                    if ("true".equals(ok)) android.util.Log.i("SiteProbe","returned-720p");
+                });
+            }
         } catch (Exception e) {
             send("error","ตรวจคลิปนี้ไม่ได้ กรุณาเปิดหน้าเว็บอีกครั้ง");
         }

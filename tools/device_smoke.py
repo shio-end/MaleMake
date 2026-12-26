@@ -75,10 +75,11 @@ def visible(text, tap=False):
             x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
             if right <= x or bottom <= y:
                 continue
+            center = (str((x + right) // 2), str((y + bottom) // 2))
             if tap:
                 print("Tapped", text, flush=True)
-                shell("input", "tap", str((x + right) // 2), str((y + bottom) // 2))
-            return
+                shell("input", "tap", *center)
+            return center
     raise RuntimeError("Cannot find " + text)
 
 
