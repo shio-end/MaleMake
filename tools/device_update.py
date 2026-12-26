@@ -4,7 +4,7 @@ import subprocess
 import sys
 import time
 
-from device_smoke import shell, screen, wait_for_system_ui
+from device_smoke import shell, screen, visible, wait_for_system_ui
 
 PACKAGE = "com.shio.malemake"
 
@@ -13,15 +13,12 @@ def update(target):
     shell("input", "keyevent", "KEYCODE_WAKEUP")
     shell("wm", "dismiss-keyguard")
     shell("appops", "set", PACKAGE, "REQUEST_INSTALL_PACKAGES", "allow")
-    # A newly provisioned launcher can take focus while the app is starting.
-    # Reopen settings only before requesting an update, never during installation.
-    def open_settings():
-        print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity",
-                    "-a", PACKAGE + ".UPDATE"), flush=True)
-        time.sleep(4)
-
-    open_settings()
-    starts=1
+    # Open the public launcher and tap the actual bell. The notification action
+    # is internal and Android need not accept it from the adb shell UID.
+    print(shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity",
+                "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER"), flush=True)
+    time.sleep(5)
+    visible("การแจ้งเตือนและอัปเดต", tap=True)
     deadline = time.monotonic() + 160
     requested = confirmed = scrolled = False
     while time.monotonic() < deadline:
@@ -36,12 +33,6 @@ def update(target):
             # A cold start or a switch to Package Installer can briefly have no root.
             continue
         if wait_for_system_ui(tree):
-            continue
-        if not requested and not any(n.get("package") == PACKAGE for n in tree.iter("node")):
-            if starts>=4:
-                raise RuntimeError("MaleMake did not reach the foreground")
-            starts+=1
-            open_settings()
             continue
         print([n.get("text") for n in tree.iter("node") if n.get("text")][-12:], flush=True)
         for n in tree.iter("node"):
