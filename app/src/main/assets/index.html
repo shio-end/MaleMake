@@ -3,66 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' https:; media-src https:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; script-src 'self'; img-src 'self' https:; media-src https:; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>MaleMake</title>
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 </head>
 <body>
-<header><img src="girl.png" width="41" height="41" alt=""><strong>MaleMake</strong>
-<button id="settings" aria-label="ตั้งค่า" data-icon="gear"></button></header>
+<div class="sea" aria-hidden="true"><div class="rays"></div><div class="fish"><b></b><b></b><b></b><b></b></div></div>
+<div id="portrait" aria-hidden="true"><div class="glints"><i></i><i></i><i></i><i></i></div>
+<svg viewBox="0 0 400 60" preserveAspectRatio="none">
+<path fill="#ffffffaa" d="M0 12 Q46 1 111 25T255 28T400 5V60H0Z"/>
+<path fill="#36d7d9" d="M0 19 Q42 7 106 30T251 34T400 10V60H0Z"/>
+<path fill="#00acc4" d="M0 33 Q48 21 110 38T240 42T400 22V60H0Z"/>
+</svg></div>
+<div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<header>
+ <strong>Male<span>Make</span></strong>
+ <button id="alerts" data-icon="bell" aria-label="การแจ้งเตือนและอัปเดต"></button>
+</header>
 <main>
+<button id="available" hidden data-icon="refresh"><span></span><i data-icon="arrow"></i></button>
 <section id="settingsPanel" hidden>
- <h2>ตั้งค่า</h2>
- <label>ซ่อนภาพตัวอย่าง<input id="hide" type="checkbox"></label>
- <p>บันทึกไฟล์ใน Download/MaleMake ทุกแอปที่มีสิทธิ์เข้าถึงโฟลเดอร์นี้อาจเห็นไฟล์ได้</p>
- <p>MaleMake 0.1.2 · yt-dlp · FFmpeg</p>
+ <h1>ตั้งค่า</h1>
+ <div class="card">
+  <label><i data-icon="waves"></i>พื้นหลังเคลื่อนไหว<input id="motion" type="checkbox"></label>
+  <label><i data-icon="eye"></i>ซ่อนภาพตัวอย่าง<input id="hide" type="checkbox"></label>
+  <button class="line" id="alertsSetting" data-icon="bell">การแจ้งเตือน<span></span><i data-icon="right"></i></button>
+  <div class="line"><i data-icon="folder"></i>โฟลเดอร์บันทึก<span>Download/MalaMake</span></div>
+ </div>
+ <div class="card" id="updates">
+  <h2 data-icon="refresh">อัปเดตแอป</h2>
+  <p id="version"></p>
+  <label>ตรวจอัปเดตอัตโนมัติ<input id="auto" type="checkbox"></label>
+  <p id="checkState" role="status"></p>
+  <button id="upgrade" class="primary" data-icon="down" hidden>ดาวน์โหลดอัปเดต</button>
+  <button id="check" class="secondary">ตรวจสอบตอนนี้</button>
+ </div>
+ <p class="foot">MaleMake · yt-dlp · FFmpeg</p>
 </section>
-<section id="editor">
+<section id="job" class="card" aria-live="polite" hidden>
+ <div class="between"><h2 id="message"></h2><b id="percent"></b></div>
+ <progress max="100"></progress>
+ <div class="between"><span id="speed" data-icon="gauge"><b></b></span>
+ <button id="cancel">ยกเลิก</button><button id="viewFiles">ดูไฟล์</button></div>
+</section>
+<section id="editor" class="card">
+ <h1 id="intro">ดาวน์โหลดวิดีโอ <span class="stars" aria-hidden="true">✦</span></h1>
  <form id="form" novalidate>
   <i data-icon="link"></i>
-  <input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="https://  วางลิงก์คลิป" aria-label="ลิงก์วิดีโอ">
+  <input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="วางลิงก์วิดีโอที่นี่" aria-label="ลิงก์วิดีโอ">
   <button id="clear" aria-label="ล้าง" type="button" data-icon="x" hidden></button>
-  <button id="paste" aria-label="วางลิงก์" type="button" data-icon="paste"></button>
+  <button id="paste" aria-label="วางลิงก์" type="button" data-icon="paste">วาง</button>
  </form>
- <div class="visual" id="visual">
-  <img id="cover" alt="" src="alpine.jpg">
+ <div class="visual" id="visual" hidden>
+  <img id="cover" alt="">
   <video id="player" playsinline controls hidden></video>
   <button id="play" aria-label="เล่นตัวอย่าง" data-icon="play" hidden></button>
   <span id="duration" hidden></span>
-  <div id="hero"><small>MALEMAKE &nbsp; / &nbsp; CINEMA</small><h1>ดาวน์โหลดวิดีโอ</h1></div>
- </div>
- <div id="intro">
-  <h2>เริ่มจากลิงก์ของคลิป</h2>
-  <p>คัดลอกลิงก์จากหน้าเล่นวิดีโอแล้ววางที่นี่ หรือกดแชร์จากแอปอื่นมาที่ MaleMake</p>
  </div>
  <div id="details" hidden>
-  <h1 id="title"></h1>
+  <h2 id="title"></h2>
   <p id="host"></p>
   <div id="quality"><span>คุณภาพ</span><div id="choices"></div></div>
   <div id="facts"><i data-icon="movie"></i><b id="type"></b><i data-icon="storage"></i><b id="size"></b></div>
  </div>
  <p id="error" role="alert" hidden></p>
  <button id="action" class="primary"></button>
- <p class="hint" id="note">ใช้กับวิดีโอที่คุณมีสิทธิ์ดาวน์โหลด</p>
-</section>
-<section id="job" aria-live="polite" hidden>
- <div><span id="message"></span><b id="percent"></b></div>
- <progress max="100"></progress>
- <button id="cancel">ยกเลิก</button>
- <button id="viewFiles">ดูไฟล์</button>
+ <p class="hint" id="note" data-icon="shield">ใช้กับวิดีโอที่คุณมีสิทธิ์ดาวน์โหลด</p>
 </section>
 <section id="files" hidden>
- <div class="between"><h2 id="listTitle">ไฟล์</h2><button id="refresh" aria-label="รีเฟรช" data-icon="refresh"></button></div>
- <p id="location">Download/MaleMake</p>
- <div id="list"></div>
+ <div class="between"><h2 id="listTitle"></h2><button id="all">ดูทั้งหมด<i data-icon="right"></i></button><button id="refresh" aria-label="รีเฟรช" data-icon="refresh"></button></div>
+ <p id="location" data-icon="folder">Download/MalaMake</p>
+ <div class="card" id="list"></div>
+ <div id="empty" hidden><img src="prawn.svg" width="85" height="72" alt=""><div><b>ยังไม่มีวิดีโอ</b><small>คลิปที่บันทึกแล้วจะแสดงที่นี่</small></div></div>
 </section>
 </main>
 <nav>
  <button data-icon="home">หน้าแรก</button>
  <button data-icon="down">ดาวน์โหลด</button>
  <button data-icon="folder">ไฟล์</button>
- <button data-icon="recent">ล่าสุด</button>
+ <button data-icon="gear" id="settings">ตั้งค่า</button>
 </nav>
 </body></html>

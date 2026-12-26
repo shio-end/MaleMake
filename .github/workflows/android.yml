@@ -19,11 +19,11 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Check and build
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: MaleMake-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: MaleMake-release
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 14
       - name: Test the share and save flow on Android 13
@@ -56,7 +56,9 @@ jobs:
           adb shell wm size 720x1440
           adb shell wm density 280
           sleep 12
-          adb install app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$HOME/.android/debug.keystore" --ks-pass pass:android \
+            --alignment-preserved true --out test.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          adb install test.apk
           python3 tools/device_smoke.py || {
             adb shell uiautomator dump /sdcard/error.xml && adb shell cat /sdcard/error.xml || true
             adb exec-out screencap -p > failure.png

@@ -7,10 +7,11 @@ android {
         applicationId 'com.shio.malemake'
         minSdk 29
         targetSdk 35
-        versionCode 3
-        versionName '0.1.2'
+        versionCode 4
+        versionName '0.2.0'
         ndk { abiFilters 'arm64-v8a', 'x86_64' }
     }
+    buildFeatures { buildConfig true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -22,6 +23,7 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.core:core:1.8.0'
     implementation 'org.jsoup:jsoup:1.21.2'
     implementation 'io.github.junkfood02.youtubedl-android:library:0.18.1'
     implementation 'io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1'
@@ -40,18 +42,22 @@ def resourcesTask = tasks.register('prepareMediaResources') {
     outputs.dir(generated)
     doLast {
         def res = generated.get().asFile
-        copy {
-            from rootProject.file('assets/girl.png')
-            into new File(res, 'drawable-nodpi')
-        }
+        new File(res, "raw/profile.png").delete()
         def engine = new File(res, 'raw/ytdlp')
         engine.parentFile.mkdirs()
-        def sourceIcon = javax.imageio.ImageIO.read(rootProject.file("assets/girl.png"))
-        def small = new java.awt.image.BufferedImage(144, 144, java.awt.image.BufferedImage.TYPE_INT_RGB)
-        def canvas = small.createGraphics()
-        canvas.drawImage(sourceIcon.getScaledInstance(144,144,java.awt.Image.SCALE_AREA_AVERAGING),0,0,null)
-        canvas.dispose()
-        javax.imageio.ImageIO.write(small, "png", new File(res, "raw/profile.png"))
+        def art = javax.imageio.ImageIO.read(rootProject.file("assets/girl.png"))
+        def icon = art.getSubimage((art.width-art.height).intdiv(2),0,art.height,art.height)
+        def iconDir = new File(res, 'drawable-nodpi')
+        iconDir.mkdirs()
+        def draw = { src, w, h, format, file ->
+            def image = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB)
+            def canvas = image.createGraphics()
+            canvas.drawImage(src.getScaledInstance(w,h,java.awt.Image.SCALE_AREA_AVERAGING),0,0,null)
+            canvas.dispose()
+            javax.imageio.ImageIO.write(image,format,file)
+        }
+        draw(icon,512,512,'png',new File(iconDir,'girl.png'))
+        draw(art,1200,800,'jpg',new File(res,'raw/reef.jpg'))
         def digest = { byte[] data -> java.security.MessageDigest.getInstance('SHA-256').digest(data).encodeHex().toString() }
         if (!engine.exists() || digest(engine.bytes) != expected) {
             def source = new URI("https://github.com/yt-dlp/yt-dlp/releases/download/${versionYt}/yt-dlp")

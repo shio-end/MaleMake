@@ -15,6 +15,10 @@ import java.util.concurrent.*;
 public final class MainActivity extends Activity {
     private static final String ORIGIN = "https://appassets.androidplatform.net/";
     private final ExecutorService work = Executors.newSingleThreadExecutor();
+    private final ExecutorService updater = Executors.newSingleThreadExecutor();
+    private volatile Release available;
+    private boolean checking, downloading, resumed;
+    private File readyApk;
     private final Set<Long> visibleFiles = ConcurrentHashMap.newKeySet();
     private volatile Clip current;
     private WebView browser;
@@ -27,7 +31,8 @@ public final class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         browser = new WebView(this);
-        browser.setBackgroundColor(0xff101115);
+        browser.setBackgroundColor(0xff026f86);
+        UpdateJob.schedule(this);
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.addView(browser);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -50,10 +55,11 @@ public final class MainActivity extends Activity {
                 if (url.startsWith(ORIGIN)) {
                     String path = url.substring(ORIGIN.length());
                     try {
-                        if (path.equals("girl.png")) return new WebResourceResponse("image/png",null,
-                                getResources().openRawResource(R.raw.profile));
+                        if (path.equals("reef.jpg")) return new WebResourceResponse("image/jpeg",null,
+                                getResources().openRawResource(R.raw.reef));
                         String type = switch (path) {
-                            case "alpine.jpg" -> "image/jpeg";
+                            case "thai.ttf","fredoka.ttf" -> "font/ttf";
+                            case "ocean.svg","prawn.svg" -> "image/svg+xml";
                             case "index.html" -> "text/html";
                             case "app.js" -> "application/javascript";
                             case "style.css" -> "text/css";
@@ -68,7 +74,7 @@ public final class MainActivity extends Activity {
                 return new WebResourceResponse("text/plain","UTF-8",null);
             }
             @Override public void onPageFinished(WebView v,String url) {
-                if (url.equals(ORIGIN+"index.html")) { loaded=true; receive(getIntent()); }
+                if (url.equals(ORIGIN+"index.html")) { loaded=true; receive(getIntent()); checkUpdate(false); }
             }
         });
         browser.addJavascriptInterface(new Bridge(),"Mobile");
@@ -78,12 +84,15 @@ public final class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (Intent.ACTION_SEND.equals(intent.getAction())) {
+        if (Intent.ACTION_SEND.equals(intent.getAction()) || Updates.ACTION.equals(intent.getAction())
+                || "com.shio.malemake.TRANSFER".equals(intent.getAction())) {
             setIntent(intent);
             if (loaded) receive(intent);
         }
     }
     private void receive(Intent intent) {
+        if (Updates.ACTION.equals(intent.getAction())) send("settings","");
+        if ("com.shio.malemake.TRANSFER".equals(intent.getAction())) send("transfer","");
         if (!Intent.ACTION_SEND.equals(intent.getAction())) return;
         CharSequence share = intent.getCharSequenceExtra(Intent.EXTRA_TEXT);
         if (share != null) send("shared",Clip.firstLink(share.toString()));
@@ -101,7 +110,88 @@ public final class MainActivity extends Activity {
         current=null;
     }
 
+    private void checkUpdate(boolean manual) {
+        if ((!manual && !Updates.auto(this)) || checking || downloading || readyApk!=null) return;
+        checking=true;
+        if (manual) send("update","checking");
+        updater.submit(() -> {
+            try {
+                Release r=Updates.check(this,manual);
+                runOnUiThread(() -> {
+                    checking=false;
+                    if (!manual && !Updates.auto(this)) return;
+                    available=r;
+                    send("update",r==null ? "latest" : r.version);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    checking=false;
+                    if (!manual && !Updates.auto(this)) return;
+                    available=Updates.cached(this);
+                    send("update",available==null ? "offline" : available.version);
+                });
+            }
+        });
+    }
+    private void install() {
+        if (readyApk==null || !resumed) return;
+        try {
+            if (!getPackageManager().canRequestPackageInstalls()) {
+                send("install","permission");
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        android.net.Uri.parse("package:"+getPackageName())));
+                return;
+            }
+            startActivity(Updates.installer(this,readyApk));
+            readyApk=null;
+            send("install","retry");
+        } catch (RuntimeException e) { send("install","error"); }
+    }
+    private void downloadUpdate() {
+        if (downloading || checking) return;
+        if (readyApk!=null) { install(); return; }
+        Release r=available;
+        if (r==null || Transfer.active()) { send("install","busy"); return; }
+        downloading=true;
+        send("install","0");
+        updater.submit(() -> {
+            try {
+                File apk=Updates.download(this,r,p -> send("install",String.valueOf(p)));
+                runOnUiThread(() -> {
+                    downloading=false;
+                    readyApk=apk;
+                    install();
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    downloading=false;
+                    send("install",e instanceof SecurityException ? "invalid" : "error");
+                });
+            }
+        });
+    }
+
     private final class Bridge {
+        @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME; }
+        @JavascriptInterface public boolean auto() { return Updates.auto(MainActivity.this); }
+        @JavascriptInterface public void setAuto(boolean enabled) {
+            Updates.prefs(MainActivity.this).edit().putBoolean("auto",enabled).apply();
+            runOnUiThread(() -> {
+                UpdateJob.schedule(MainActivity.this);
+                if (enabled) checkUpdate(true);
+            });
+        }
+        @JavascriptInterface public void check() { runOnUiThread(() -> checkUpdate(true)); }
+        @JavascriptInterface public void upgrade() { runOnUiThread(MainActivity.this::downloadUpdate); }
+        @JavascriptInterface public boolean motion() { return prefs().getBoolean("motion",true); }
+        @JavascriptInterface public void animate(boolean enabled) { prefs().edit().putBoolean("motion",enabled).apply(); }
+        @JavascriptInterface public boolean alerts() {
+            return getSystemService(android.app.NotificationManager.class).areNotificationsEnabled();
+        }
+        @JavascriptInterface public void notifications() {
+            runOnUiThread(() -> startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName())));
+        }
         @JavascriptInterface public void paste() {
             runOnUiThread(() -> {
                 ClipboardManager clipboard = getSystemService(ClipboardManager.class);
@@ -166,11 +256,22 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void hide(boolean hide) { prefs().edit().putBoolean("hide",hide).apply(); }
     }
 
-    @Override protected void onResume() { super.onResume(); browser.onResume(); if (loaded) send("refresh",""); }
-    @Override protected void onPause() { browser.onPause(); super.onPause(); }
+    @Override protected void onResume() {
+        super.onResume();
+        resumed=true;
+        browser.onResume();
+        if (loaded) {
+            send("refresh","");
+            if (readyApk!=null && getPackageManager().canRequestPackageInstalls()) install();
+            else if (readyApk!=null) send("install","permission");
+            else checkUpdate(false);
+        }
+    }
+    @Override protected void onPause() { resumed=false; browser.onPause(); super.onPause(); }
     @Override protected void onDestroy() {
         reset();
         work.shutdownNow();
+        updater.shutdownNow();
         browser.removeJavascriptInterface("Mobile");
         browser.destroy();
         browser=null;

@@ -1,11 +1,17 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const paths = {
+  bell:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5l-2 3M10 21q2 2 4 0M12 2v1',
+  right:'M9 6l6 6-6 6',
+  eye:'M3 3l18 18M10 5q7-2 12 7l-2 3M6 6l-4 6q6 10 15 6M9 9a4 4 0 0 0 6 6',
+  waves:'M2 6q3-3 7 0t7 0q3-3 6 0M2 12q3-3 7 0t7 0q3-3 6 0M2 18q3-3 7 0t7 0q3-3 6 0',
+  gauge:'M3 18a10 10 0 1 1 18 0H3zM12 15l5-7',
+  shield:'M12 2l8 3v7q-1 6-8 10-7-4-8-10V5zM8 12l3 3 5-6',
   gear:'M9 3l1-2h4l1 2 2 1 2-.3 2 3.5-1.3 1.6.5 2 2 1v3l-2 1-1 1.8.4 2-3.5 2-1.6-1.3-2 .5-1 2H9l-1-2-2-1-2 .3-2-3.5 1.3-1.6-.5-2L1 12V9l2-1 1-2-.3-1.8L7.2 2 9 3ZM16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
-  paste:'M8 5H5v17h14V5h-3M8 3h8v4H8z',
+  paste:'M8 5H6Q4 5 4 7v13q0 2 2 2h12q2 0 2-2V7q0-2-2-2h-2M8 3h8v4H8zM8 12h8M8 16h5',
   home:'M3 10l9-8 9 8v11h-6v-7H9v7H3z',
   link:'M10 14l4-4M8 11l-4 4a4 4 0 0 0 6 6l4-4M10 7l4-4a4 4 0 0 1 6 6l-4 4',
-  down:'M12 3v13m-6-6 6 6 6-6M4 21h16',
+  down:'M12 3v12m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
   folder:'M2 5h8l2 3h10v12H2z',
   recent:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
   x:'M5 5l14 14M5 19L19 5',
@@ -43,9 +49,13 @@ function controls() {
   $('clear').hidden=!hasLink;
   $('action').disabled=reading || (busy && !!clip);
   $('action').textContent=reading?'กำลังตรวจสอบลิงก์…':clip?(busy?'กำลังดาวน์โหลด':'ดาวน์โหลด'):
-    hasLink?'ตรวจสอบลิงก์':'วางลิงก์';
-  $('action').prepend(icon(clip?'down':hasLink?'arrow':'paste'));
+    hasLink?'ตรวจสอบลิงก์':'วางลิงก์และตรวจสอบ';
+  $('action').prepend(icon(clip?'down':hasLink?'arrow':'down'));
   $('job').hidden=page!==1 || !state.phase;
+  $('speed').hidden=!busy;
+  $('speed').querySelector('b').textContent=state.speed || 'กำลังวัดความเร็ว';
+  if (busy && state.progress===99 && !state.speed) $('speed').hidden=true;
+  nav[1].classList.toggle('busy',busy);
   $('message').textContent=state.message||'';
   $('job').classList.toggle('error',state.phase==='error');
   $('cancel').hidden=!busy;
@@ -58,14 +68,18 @@ function controls() {
 }
 function show(index) {
   page=index;
+  document.body.classList.toggle('home',page===0);
   nav.forEach((el,i)=>el.classList.toggle('active',i===page));
   $('settingsPanel').hidden=page!==4;
-  $('settings').classList.toggle('active',page===4);
+  if (page===4) refreshAlerts();
   $('editor').hidden=page>=2;
   $('files').hidden=page===1||page===4;
   $('player').pause();
   if (!$('files').hidden) {
     $('listTitle').textContent=page===2?'ไฟล์ทั้งหมด':'ดาวน์โหลดล่าสุด';
+    $('listTitle').prepend(icon(page===2?'folder':'recent'));
+    $('all').hidden=page!==0;
+    $('refresh').hidden=page===0;
     $('location').hidden=page===0;
     Mobile.files();
   }
@@ -78,10 +92,9 @@ function visual() {
   player.hidden=true;
   player.removeAttribute('src');
   player.load();
-  $('visual').hidden=!!clip && (hidden || (!clip.cover&&!clip.preview));
-  $('hero').hidden=!!clip;
+  $('visual').hidden=!clip || hidden || (!clip.cover&&!clip.preview);
   $('cover').hidden=!!clip && (hidden || !clip.cover);
-  $('cover').src=clip && !hidden && clip.cover?clip.cover:'alpine.jpg';
+  if (clip && !hidden && clip.cover) $('cover').src=clip.cover; else $('cover').removeAttribute('src');
   $('play').hidden=!clip || !clip.preview || hidden;
   $('duration').hidden=!clip || !clip.duration;
   $('duration').textContent=clip?clock(clip.duration):'';
@@ -139,13 +152,9 @@ function details(data) {
 function files(items) {
   const list=$('list');
   list.textContent='';
-  if(page===0 && items.length===0) { $('files').hidden=true; return; }
-  if(!items.length) {
-    const p=document.createElement('p');
-    p.textContent='ยังไม่มีวิดีโอที่บันทึกไว้';
-    list.append(p);
-  }
-  items.slice(0,page===0?3:page===3?10:items.length).forEach(item=>{
+  $('empty').hidden=items.length>0;
+  list.hidden=items.length===0;
+  items.slice(0,page===0?3:items.length).forEach(item=>{
     const row=document.createElement('button');
     row.className='row';
     const label=document.createElement('span'), info=document.createElement('small');
@@ -167,6 +176,10 @@ function poll() {
 }
 function receive(event,payload) {
   switch(event) {
+    case 'transfer': poll();show(1);break;
+    case 'settings': show(4);break;
+    case 'update': updateState(payload);break;
+    case 'install': installState(payload);break;
     case 'shared':
       $('url').value=payload;
       reset();
@@ -177,7 +190,7 @@ function receive(event,payload) {
     case 'clip': details(JSON.parse(payload)); break;
     case 'refresh': poll(); if(page!==1 && page!==4) show(page); break;
     case 'files': files(JSON.parse(payload)); break;
-    case 'fileError': $('list').textContent=payload; break;
+    case 'fileError': $('empty').hidden=true; $('list').hidden=false; $('list').textContent=payload; break;
   }
 }
 $('url').oninput=reset;
@@ -187,6 +200,8 @@ $('form').onsubmit=e=>{ e.preventDefault(); $('url').blur(); if(!clip) inspect()
 $('action').onclick=()=>{
   if(!clip) { inspect(); return; }
   show(1);
+  $('player').pause();
+  $('player').hidden=true;
   Mobile.download(selected);
   setTimeout(()=>{poll(); $('job').scrollIntoView({block:'center'});},250);
 };
@@ -204,8 +219,50 @@ $('viewFiles').onclick=()=>show(2);
 $('refresh').onclick=()=>Mobile.files();
 $('hide').checked=hidden;
 $('hide').onchange=()=>{ hidden=$('hide').checked; Mobile.hide(hidden); visual(); };
-$('settings').onclick=()=>show(page===4?0:4);
-nav.forEach((btn,i)=>btn.onclick=()=>show(i));
+let version='';
+function refreshAlerts() {
+  $('alertsSetting').querySelector('span').textContent=Mobile.alerts()?'เปิดอยู่':'ปิดอยู่';
+}
+function updateState(value) {
+  const status={checking:'กำลังตรวจสอบ…',latest:'คุณใช้เวอร์ชันล่าสุดอยู่',offline:'เชื่อมต่อ GitHub ไม่ได้ ลองอีกครั้งภายหลัง'};
+  if(value!=='checking') version=status[value]?'':value;
+  $('check').disabled=value==='checking';
+  $('upgrade').hidden=!version || value==='checking';
+  $('upgrade').disabled=false;
+  $('available').hidden=!version;
+  $('alerts').classList.toggle('new',!!version);
+  $('available').querySelector('span').textContent='อัปเดตเป็น MaleMake '+version;
+  $('checkState').textContent=status[value]||'เวอร์ชัน '+version+' พร้อมให้ดาวน์โหลด';
+}
+function installState(value) {
+  const downloading=/^[0-9]+$/.test(value);
+  $('check').disabled=downloading || value==='permission';
+  $('upgrade').disabled=downloading;
+  $('checkState').textContent=downloading?'กำลังดาวน์โหลดอัปเดต '+value+'%':({
+    retry:'หากยังไม่ได้ติดตั้ง ให้แตะดาวน์โหลดอีกครั้ง',
+    busy:'รอให้ดาวน์โหลดวิดีโอเสร็จก่อนอัปเดต',
+    permission:'เปิดสิทธิ์ติดตั้งแอปจาก MaleMake แล้วกลับมาที่นี่',
+    invalid:'ไฟล์หรือผู้ลงนามไม่ตรงกัน ยกเลิกการติดตั้งแล้ว',
+    error:'ดาวน์โหลดหรือติดตั้งไม่ได้ ลองอีกครั้ง'
+  })[value];
+  $('upgrade').textContent=value==='permission'?'เปิดสิทธิ์ติดตั้ง':'ดาวน์โหลดอัปเดต';
+}
+$('version').textContent='MaleMake '+Mobile.version()+' · GitHub Releases';
+$('auto').checked=Mobile.auto();
+$('auto').onchange=()=>Mobile.setAuto($('auto').checked);
+$('check').onclick=()=>Mobile.check();
+$('upgrade').onclick=()=>Mobile.upgrade();
+$('alertsSetting').onclick=()=>Mobile.notifications();
+$('motion').checked=Mobile.motion();
+function motion() {
+  document.body.classList.toggle('still',!$('motion').checked || document.hidden);
+}
+motion();
+document.addEventListener('visibilitychange',motion);
+$('motion').onchange=()=>{ Mobile.animate($('motion').checked);motion(); };
+$('alerts').onclick=$('available').onclick=()=>{show(4);$('updates').scrollIntoView({block:'center'});};
+$('all').onclick=()=>show(2);
+nav.forEach((btn,i)=>btn.onclick=()=>show(i===3?4:i));
 poll();
-show(state.phase?1:0);
+show(state.phase==='active'?1:0);
 setInterval(poll,600);

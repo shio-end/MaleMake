@@ -6,6 +6,18 @@ on:
         description: Successful Android APK workflow run on main
         type: string
         required: true
+      signature:
+        description: Public APK signature block (base64)
+        type: string
+        required: true
+      offset:
+        description: Signature block offset
+        type: string
+        required: true
+      sha256:
+        description: Expected signed APK SHA-256
+        type: string
+        required: true
 permissions:
   actions: read
   contents: write
@@ -19,45 +31,62 @@ jobs:
       GH_REPO: ${{ github.repository }}
       RUN_ID: ${{ inputs.run_id }}
     steps:
+      - name: Install APK signature packaging tool
+        run: |
+          echo 'apksigcopier==1.1.1 --hash=sha256:0834bb7d6f3607bb0994cf8cd2e26b8f0c9d481e13b75872e0fa9cec052e519b' > requirements.txt
+          python3 -m pip install --only-binary=:all: --require-hashes --no-deps -r requirements.txt
       - name: Verify build provenance and artifact integrity
         shell: bash
+        env:
+          SIGNATURE: ${{ inputs.signature }}
+          OFFSET: ${{ inputs.offset }}
+          SHA256: ${{ inputs.sha256 }}
         run: |
           set -euo pipefail
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > run.json
           jq -e --arg repo "$GH_REPO" '.head_repository.full_name == $repo and .head_branch == "main" and .path == ".github/workflows/android.yml" and .conclusion == "success"' run.json
           gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" > artifacts.json
-          artifact=$(jq -er '[.artifacts[] | select(.name == "MaleMake-debug" and .expired == false)] | if length == 1 then .[0] else error("Missing unique build artifact") end' artifacts.json)
+          artifact=$(jq -er '[.artifacts[] | select(.name == "MaleMake-release" and .expired == false)] | if length == 1 then .[0] else error("Missing unique build artifact") end' artifacts.json)
           id=$(jq -r '.id' <<<"$artifact")
           digest=$(jq -r '.digest' <<<"$artifact")
           [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > package.zip
           echo "${digest#sha256:}  package.zip" | sha256sum -c -
-          unzip -p package.zip app-debug.apk > package.apk
+          unzip -p package.zip app-release-unsigned.apk > unsigned.apk
+          [[ "$OFFSET" =~ ^[1-9][0-9]{0,8}$ && "$SHA256" =~ ^[a-f0-9]{64}$ ]]
+          mkdir sig
+          printf %s "$OFFSET" > sig/APKSigningBlockOffset
+          printf %s "$SIGNATURE" | base64 -d > sig/APKSigningBlock
+          python3 -c 'import apksigcopier as asc; asc.do_patch("sig","unsigned.apk","package.apk")'
+          echo "$SHA256  package.apk" | sha256sum -c -
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/apksigner" verify package.apk
+          "$tools/apksigner" verify --print-certs package.apk > certs.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 9269d8043bea2773fe45baf23d38f5e9a28346d131f7844f5287f407d6ef8bb2' certs.txt
           "$tools/aapt" dump badging package.apk > badging.txt
           grep -q "^package: name='com.shio.malemake'" badging.txt
-      - name: Publish a versioned test download
+      - name: Publish a signed release
         shell: bash
         run: |
           set -euo pipefail
           version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" badging.txt)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           sha=$(jq -er '.head_sha' run.json)
-          apk="MaleMake-$version-debug.apk"
+          apk="MaleMake-$version.apk"
           mv package.apk "$apk"
           sha256sum "$apk" | tee "$apk.sha256"
           cat > notes.md <<NOTES
           [**ดาวน์โหลด MaleMake สำหรับ Android (.apk)**](https://github.com/$GH_REPO/releases/download/v$version/$apk)
 
-          รุ่นทดลองสำหรับ Android 10 ขึ้นไป รองรับ arm64-v8a และ x86_64
+          สำหรับ Android 10 ขึ้นไป รองรับ arm64-v8a และ x86_64
 
           เปิดลิงก์ใน Chrome บนโทรศัพท์แล้วแตะไฟล์ APK ที่ดาวน์โหลดเสร็จเพื่อติดตั้ง หากเลือกจาก Assets ให้เลือกไฟล์ที่ลงท้ายด้วย .apk
 
-          รุ่นนี้ใช้ลายเซ็น Debug ถ้าเคยติดตั้งจากแหล่งอื่น ลายเซ็นอาจต่างกันและอัปเดตทับไม่ได้
+          ธีมเอบิจังพร้อมพื้นหลังเคลื่อนไหว ตรวจอัปเดตจาก GitHub อัตโนมัติ และแสดงเปอร์เซ็นต์กับความเร็วขณะดาวน์โหลด บันทึกใน Download/MalaMake
+
+          หากใช้รุ่นทดลอง 0.1.x ให้สำรองไฟล์สำคัญแล้วถอนแอปเก่าก่อนติดตั้ง เนื่องจากลายเซ็นเปลี่ยน
 
           [ดูผลทดสอบ](https://github.com/$GH_REPO/actions/runs/$RUN_ID)
           NOTES
-          gh release create "v$version" "$apk" "$apk.sha256" --target "$sha" --prerelease \
-            --title "MaleMake $version สำหรับ Android • รุ่นทดลอง" --notes-file notes.md
+          gh release create "v$version" "$apk" "$apk.sha256" --target "$sha" --latest \
+            --title "MaleMake $version สำหรับ Android" --notes-file notes.md

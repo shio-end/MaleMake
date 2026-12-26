@@ -6,7 +6,7 @@ import com.yausername.youtubedl_android.*;
 import org.json.JSONObject;
 import java.io.*;
 import java.util.Locale;
-import java.util.function.IntConsumer;
+
 import kotlin.Unit;
 
 final class Engine {
@@ -52,7 +52,7 @@ final class Engine {
         return episode == null ? new Clip(link,data) : Aki.original(link,data);
     }
 
-    static File save(Context ctx, String link, String selector, File dir, IntConsumer report) throws Exception {
+    static File save(Context ctx, String link, String selector, File dir, Meter.Listener report) throws Exception {
         if (!selector.matches("[a-zA-Z0-9_.-]+(\\+[a-zA-Z0-9_.-]+)?")) throw new IllegalArgumentException();
         YoutubeDLRequest req;
         if (Fairy.master(link)) {
@@ -69,10 +69,11 @@ final class Engine {
         }
         req.addOption("-f",selector)
             .addOption("--abort-on-unavailable-fragments").addOption("--newline")
-            .addOption("--progress-delta","0.5")
+            .addOption("--progress-delta","0.5").addOption("--progress-template",Meter.TEMPLATE)
             .addOption("-o",new File(dir, "clip.%(ext)s").getAbsolutePath());
+        Meter meter = new Meter(selector);
         YoutubeDL.getInstance().execute(req, null, false, (percent,eta,line) -> {
-            report.accept(Math.min(99,percent.intValue()));
+            meter.read(line,report);
             return Unit.INSTANCE;
         });
         File[] files = dir.listFiles(f -> f.getName().matches("clip\\.(mp4|mkv|webm|mov|m4v)") && f.length()>12);

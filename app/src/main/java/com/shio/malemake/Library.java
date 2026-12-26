@@ -11,7 +11,7 @@ import java.io.*;
 import static android.provider.MediaStore.MediaColumns.*;
 
 final class Library {
-    private static final String FOLDER = "Download/MaleMake/";
+    private static final String FOLDER = "Download/MalaMake/";
     private static final Uri DIR = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
 
     static void publish(Context ctx, File file, String title) throws IOException, InterruptedException {
@@ -48,8 +48,8 @@ final class Library {
         JSONArray entries = new JSONArray();
         String[] columns = {_ID,DISPLAY_NAME,SIZE,DATE_ADDED};
         try (Cursor c = ctx.getContentResolver().query(DIR,columns,
-                RELATIVE_PATH+"=? AND "+OWNER_PACKAGE_NAME+"=? AND "+IS_PENDING+"=0",
-                new String[]{FOLDER,ctx.getPackageName()}, DATE_ADDED+" DESC, "+_ID+" DESC")) {
+                RELATIVE_PATH+" IN (?,?) AND "+OWNER_PACKAGE_NAME+"=? AND "+IS_PENDING+"=0",
+                new String[]{FOLDER,"Download/MaleMake/",ctx.getPackageName()}, DATE_ADDED+" DESC, "+_ID+" DESC")) {
             if (c == null) throw new IOException();
             while(c.moveToNext()) entries.put(new JSONObject().put("id", c.getLong(0))
                     .put("name", c.getString(1)).put("size",c.getLong(2)).put("date",c.getLong(3)));

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 250">
+<defs>
+<path id="fern" d="M0 4C-15 -25 18 -45 5 -83C35 -53 5 -40 6 -5Q15 -37 36 -45Q19 -25 13 7M-3 5Q-31 -38 -30 -62Q-8 -44 -3 5"/>
+<path id="coral" d="M0 0Q-3 -15 -5 -43M-3 -24Q-30 -26 -27 -44M-4 -32Q15 -38 14 -59M-4 -40Q-15 -52 -9 -67M-12 -52Q-24 -54 -20 -65M10 -46Q26 -42 29 -55M-16 -27Q-11 -38 -17 -41" fill="none" stroke-linecap="round" stroke-width="7"/>
+</defs>
+<path fill="#0085ab" d="M0 70Q13 68 19 83T49 112Q65 126 81 123T119 142Q168 168 211 156Q282 164 315 128Q331 116 349 115Q384 111 385 70L420 55V260H0Z"/>
+<g fill="#04789b"><use href="#fern" transform="translate(36 155) scale(.8)"/><use href="#fern" transform="translate(366 158) scale(-.8 .9)"/><use href="#fern" transform="translate(292 183) scale(-.6 .65)"/></g>
+<path fill="#02668c" d="M0 104Q44 142 114 165T254 178Q355 161 420 95V260H0Z"/>
+<g stroke="#0198aa"><use href="#coral" transform="translate(57 183) scale(.9)"/><use href="#coral" transform="translate(391 129) scale(-1.25 1.25)"/></g>
+<g fill="#005473"><use href="#fern" transform="translate(0 192) scale(1.4 1.6)"/><use href="#fern" transform="translate(414 186) scale(-1.2 1.6)"/></g>
+<path fill="#005473" d="M0 143Q8 135 26 155T82 180T166 197Q263 208 337 169Q392 156 420 115V260H0Z"/>
+<g stroke="#ff8772"><use href="#coral" transform="translate(18 175) scale(.95 1)"/><use href="#coral" transform="translate(402 171) scale(-.7 .8)"/></g>
+<g fill="#19c1b7"><use href="#fern" transform="translate(47 204) scale(.65 .9)"/><use href="#fern" transform="translate(369 193) scale(-.72 .8)"/></g>
+<path fill="#074363" d="M0 181Q29 158 79 202T195 232T330 211T420 165V260H0Z"/>
+<g fill="#18a3b6"><circle cx="96" cy="175" r="3"/><circle cx="89" cy="170" r="2"/><circle cx="300" cy="185" r="3"/><circle cx="309" cy="181" r="2"/></g>
+</svg>

@@ -77,10 +77,10 @@ def run():
     deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         time.sleep(2)
-        clip = subprocess.run(["adb", "exec-out", "cat", "/sdcard/Download/MaleMake/flower.mp4"],
+        clip = subprocess.run(["adb", "exec-out", "cat", "/sdcard/Download/MalaMake/flower.mp4"],
                               capture_output=True, timeout=30)
         if sha256(clip.stdout).hexdigest() == EXPECTED:
-            print("MDN flower.mp4 verified in Download/MaleMake", len(clip.stdout), "bytes")
+            print("MDN flower.mp4 verified in Download/MalaMake", len(clip.stdout), "bytes")
             return
     raise RuntimeError("Downloaded file missing or changed")
 

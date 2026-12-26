@@ -1,10 +1,10 @@
 <resources>
-    <color name="icon_blue">#0744eb</color>
-    <style name="Cinema" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#101115</item>
-        <item name="android:navigationBarColor">#101115</item>
-        <item name="android:statusBarColor">#101115</item>
-        <item name="android:colorAccent">#FF790F</item>
+    <color name="icon_blue">#00ABBE</color>
+    <style name="Reef" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#026F86</item>
+        <item name="android:navigationBarColor">#026F86</item>
+        <item name="android:statusBarColor">#026F86</item>
+        <item name="android:colorAccent">#FF563F</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
