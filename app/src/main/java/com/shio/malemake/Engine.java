@@ -38,9 +38,12 @@ final class Engine {
     static Clip inspect(Context ctx, String link) throws Exception {
         if (!Clip.web(link)) throw new IllegalArgumentException("url");
         if (Clip.landing(link)) throw new IllegalArgumentException("single");
+        String episode = Aki.episode(link);
+        if (episode != null) link = Aki.resolve(episode, Aki::read);
         YoutubeDLRequest req = request(ctx,link).addOption("--simulate").addOption("--dump-single-json");
         String json = YoutubeDL.getInstance().execute(req).getOut();
-        return new Clip(link, new JSONObject(json));
+        JSONObject data = new JSONObject(json);
+        return episode == null ? new Clip(link,data) : Aki.original(link,data);
     }
 
     static File save(Context ctx, String link, String selector, File dir, IntConsumer report) throws Exception {
@@ -66,6 +69,7 @@ final class Engine {
 
     static String problem(Exception error) {
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
+        if (msg.equals("aki")) return "ไม่พบไฟล์ MP4 ต้นฉบับที่เปิดให้ดาวน์โหลดจากตอนนี้";
         if (msg.equals("single")) return "กรุณาใช้ลิงก์ของวิดีโอหนึ่งคลิป แทนหน้าเว็บรวม เพลย์ลิสต์ หรือไลฟ์";
         if (msg.contains("403") || msg.contains("sign in") || msg.contains("login") || msg.contains("captcha") || msg.contains("bot"))
             return "เว็บไซต์จำกัดการเข้าถึงหรือขอให้เข้าสู่ระบบ";
