@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' https:; media-src https:; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>MaleMake</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><img src="girl.png" width="41" height="41" alt=""><strong>MaleMake</strong>
+<button id="settings" aria-label="ตั้งค่า" data-icon="gear"></button></header>
+<main>
+<section id="settingsPanel" hidden>
+ <h2>ตั้งค่า</h2>
+ <label>ซ่อนภาพตัวอย่าง<input id="hide" type="checkbox"></label>
+ <p>บันทึกไฟล์ใน Download/MaleMake ทุกแอปที่มีสิทธิ์เข้าถึงโฟลเดอร์นี้อาจเห็นไฟล์ได้</p>
+ <p>MaleMake 0.1.0 · yt-dlp · FFmpeg</p>
+</section>
+<section id="editor">
+ <form id="form" novalidate>
+  <i data-icon="link"></i>
+  <input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="https://  วางลิงก์คลิป" aria-label="ลิงก์วิดีโอ">
+  <button id="clear" aria-label="ล้าง" type="button" data-icon="x" hidden></button>
+  <button id="paste" aria-label="วางลิงก์" type="button" data-icon="paste"></button>
+ </form>
+ <div class="visual" id="visual">
+  <img id="cover" alt="" src="alpine.jpg">
+  <video id="player" playsinline controls hidden></video>
+  <button id="play" aria-label="เล่นตัวอย่าง" data-icon="play" hidden></button>
+  <span id="duration" hidden></span>
+  <div id="hero"><small>MALEMAKE &nbsp; / &nbsp; CINEMA</small><h1>ดาวน์โหลดวิดีโอ</h1></div>
+ </div>
+ <div id="intro">
+  <h2>เริ่มจากลิงก์ของคลิป</h2>
+  <p>คัดลอกลิงก์จากหน้าเล่นวิดีโอแล้ววางที่นี่ หรือกดแชร์จากแอปอื่นมาที่ MaleMake</p>
+ </div>
+ <div id="details" hidden>
+  <h1 id="title"></h1>
+  <p id="host"></p>
+  <div id="quality"><span>คุณภาพ</span><div id="choices"></div></div>
+  <div id="facts"><i data-icon="movie"></i><b id="type"></b><i data-icon="storage"></i><b id="size"></b></div>
+ </div>
+ <p id="error" role="alert" hidden></p>
+ <button id="action" class="primary"></button>
+ <p class="hint" id="note">ใช้กับวิดีโอที่คุณมีสิทธิ์ดาวน์โหลด</p>
+</section>
+<section id="job" aria-live="polite" hidden>
+ <div><span id="message"></span><b id="percent"></b></div>
+ <progress max="100"></progress>
+ <button id="cancel">ยกเลิก</button>
+ <button id="viewFiles">ดูไฟล์</button>
+</section>
+<section id="files" hidden>
+ <div class="between"><h2 id="listTitle">ไฟล์</h2><button id="refresh" aria-label="รีเฟรช" data-icon="refresh"></button></div>
+ <p id="location">Download/MaleMake</p>
+ <div id="list"></div>
+</section>
+</main>
+<nav>
+ <button data-icon="home">หน้าแรก</button>
+ <button data-icon="down">ดาวน์โหลด</button>
+ <button data-icon="folder">ไฟล์</button>
+ <button data-icon="recent">ล่าสุด</button>
+</nav>
+</body></html>
