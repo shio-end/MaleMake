@@ -18,6 +18,21 @@ def screen():
     return ET.fromstring(shell("cat", "/sdcard/screen.xml"))
 
 
+def wait_for_system_ui(tree):
+    # A cold emulator can briefly stall System UI. Never dismiss a MaleMake ANR.
+    nodes = list(tree.iter("node"))
+    title = next((n.get("text") for n in nodes if n.get("resource-id") == "android:id/alertTitle"), "")
+    if "System UI" not in title:
+        return False
+    for node in nodes:
+        if node.get("resource-id") == "android:id/aerr_wait":
+            x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+            shell("input", "tap", str((x + right) // 2), str((y + bottom) // 2))
+            print("Waiting for emulator System UI", flush=True)
+            return True
+    return False
+
+
 def find_button(tree):
     # The bottom navigation also contains ดาวน์โหลด. Require the format row
     # and select the wide action button rather than a navigation tab.
@@ -40,13 +55,19 @@ def find_button(tree):
 def run():
     shell("input", "keyevent", "KEYCODE_WAKEUP")
     shell("wm", "dismiss-keyguard")
+    for _ in range(4):
+        if not wait_for_system_ui(screen()):
+            break
+        time.sleep(4)
     shell("pm", "grant", "com.shio.malemake", "android.permission.POST_NOTIFICATIONS")
     print(shell("am", "start", "-W", "-a", "android.intent.action.SEND", "-t", "text/plain",
                 "--es", "android.intent.extra.TEXT", URL, "-n", "com.shio.malemake/.MainActivity"))
-    deadline = time.monotonic() + 100
+    deadline = time.monotonic() + 65
     while time.monotonic() < deadline:
         time.sleep(2)
         tree = screen()
+        if wait_for_system_ui(tree):
+            continue
         button = find_button(tree)
         if button:
             shell("input", "tap", *map(str, button))
