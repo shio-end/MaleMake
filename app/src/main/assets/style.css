@@ -52,7 +52,7 @@ button:focus-visible{outline:3px solid #ffb834}
 header,main{position:relative;max-width:530px;margin:0 auto;padding:0 var(--gap)}
 header{height:72px;display:flex;justify-content:space-between;align-items:center}
 .home header{height:calc(var(--art) - 32px);align-items:flex-start;padding-top:15px}
-header strong{font:650 30px/40px Fredoka,sans-serif;letter-spacing:-1px;paint-order:stroke fill;-webkit-text-stroke:5px #075472;text-shadow:0 4px 0 #075472;transform:rotate(-3deg)}
+header strong{font:650 30px/40px Fredoka,sans-serif;letter-spacing:-1px;text-shadow:0 -2px #075472,2px -2px #075472,3px 0 #075472,2px 2px #075472,0 4px #075472,-2px 2px #075472,-3px 0 #075472,-2px -2px #075472;transform:rotate(-3deg)}
 header strong span{color:#ffe4a4}
 #alerts{height:42px;width:42px;border-radius:50%;color:#085470;background:#ffffffed;position:relative;box-shadow:0 3px 10px #00567736}
 .new:after,nav .busy:after{content:'';position:absolute;background:#ff6146;border:2px solid white;border-radius:50%;width:9px;height:9px;right:3px;top:1px}

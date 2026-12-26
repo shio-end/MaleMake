@@ -212,7 +212,9 @@ public final class MainActivity extends Activity {
         super.onActivityResult(request,code,data);
         if (request!=SITE_REQUEST || sitePage==null || !loaded) return;
         if (code!=RESULT_OK || data==null) {
-            send("siteClosed","");
+            if (data!=null && data.getBooleanExtra("interrupted",false))
+                send("error","หน้าต่างเว็บไซต์หยุดทำงาน กรุณาเปิดอีกครั้ง");
+            else send("siteClosed","");
             return;
         }
         try {

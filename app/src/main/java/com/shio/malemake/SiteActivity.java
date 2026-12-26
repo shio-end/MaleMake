@@ -110,7 +110,7 @@ public final class SiteActivity extends Activity {
         domain.setText(Uri.parse(link).getHost());
         bar.addView(domain,new LinearLayout.LayoutParams(0,-2,1));
         Button refresh=button("โหลดใหม่",0xffffffff);
-        refresh.setOnClickListener(v -> page.loadUrl(link));
+        refresh.setOnClickListener(v -> { if (page!=null) page.loadUrl(link); });
         bar.addView(refresh,-2,dp(52));
         root.addView(bar,-1,-2);
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
@@ -195,6 +195,18 @@ public final class SiteActivity extends Activity {
             progress.setVisibility(View.INVISIBLE);
             hint(text);
         }
+        @Override public boolean onRenderProcessGone(WebView v,RenderProcessGoneDetail detail) {
+            // A dead renderer must be discarded. Never repeat a user's web actions.
+            if (v==page) {
+                navigation++;
+                ((ViewGroup)v.getParent()).removeView(v);
+                v.destroy();
+                page=null;
+                setResult(RESULT_CANCELED,new Intent().putExtra("interrupted",true));
+                finish();
+            }
+            return true;
+        }
         @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e) {
             if (r.isForMainFrame()) fail("เปิดหน้าเว็บไม่ได้ ลองโหลดใหม่หรือปิดเพื่อกลับไปที่แอป");
         }
@@ -204,7 +216,7 @@ public final class SiteActivity extends Activity {
     }
 
     private void inspect() {
-        if (failed || !SiteVideo.sameClip(link,page.getUrl())) return;
+        if (page==null || failed || !SiteVideo.sameClip(link,page.getUrl())) return;
         int token=navigation;
         enable(false);
         page.evaluateJavascript(script,raw -> {
@@ -244,6 +256,8 @@ public final class SiteActivity extends Activity {
             ((ViewGroup)page.getParent()).removeView(page);
             page.destroy();
             page=null;
+        }
+        if (configured) {
             WebStorage.getInstance().deleteAllData();
             CookieManager.getInstance().removeAllCookies(null);
         }

@@ -69,7 +69,7 @@ jobs:
             sudo chgrp "$(id -gn)" /dev/kvm
             sudo chmod g+rw /dev/kvm
           fi
-          "$ANDROID_HOME/emulator/emulator" -avd mm -cores 2 -memory 3072 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > /tmp/boot.log 2>&1 &
+          "$ANDROID_HOME/emulator/emulator" -avd mm -cores 2 -memory 4096 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -no-metrics > /tmp/boot.log 2>&1 &
           export EMULATOR_PID=$!
           trap 'adb emu kill || true' EXIT
           timeout 300 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do kill -0 "$EMULATOR_PID" || exit 1; sleep 5; done' || { tail -40 /tmp/boot.log; exit 1; }
@@ -103,6 +103,9 @@ jobs:
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
           python3 tools/device_site.py || {
+            adb logcat -b crash -d | tail -50
+            adb shell dumpsys activity exit-info com.shio.malemake | head -80
+            adb logcat -d -s ActivityManager ActivityTaskManager chromium | grep -E 'malemake|renderer|WebView' | tail -80
             adb shell uiautomator dump /sdcard/error.xml && adb shell cat /sdcard/error.xml || true
             adb exec-out screencap -p > failure.png
             adb logcat -d -s AndroidRuntime chromium | tail -50
@@ -110,7 +113,7 @@ jobs:
           }
           # Isolate the upgrade test from the temporary browser process, WebView
           # storage and active task on this job's freshly created emulator.
-          test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
+          [[ "$(adb get-serialno)" == emulator-* ]]
           adb shell am force-stop com.shio.malemake
           adb shell pm clear com.shio.malemake
           adb install --no-incremental probe.apk
