@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_from:
+        description: Optional published version to update to latest on a disposable emulator
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
@@ -14,19 +19,36 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-java@v4
+        if: ${{ !inputs.update_from }}
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        if: ${{ !inputs.update_from }}
       - name: Check and build
+        if: ${{ !inputs.update_from }}
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
       - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.update_from }}
         with:
           name: MaleMake-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
           retention-days: 14
-      - name: Test the share and save flow on Android 13
+      - name: Prepare previous signed APK
+        if: inputs.update_from
+        env:
+          FROM: ${{ inputs.update_from }}
+        run: |
+          set -eu
+          [[ "$FROM" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          curl -fsSL --retry 2 "https://github.com/shio-end/MaleMake/releases/download/v$FROM/MaleMake-$FROM.apk" -o previous.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs previous.apk > previous.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 9269d8043bea2773fe45baf23d38f5e9a28346d131f7844f5287f407d6ef8bb2' previous.txt
+          latest=$(curl -fsSL https://api.github.com/repos/shio-end/MaleMake/releases/latest | jq -er .tag_name)
+          [[ "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$latest" != "v$FROM" ]]
+          echo "TARGET_VERSION=${latest#v}" >> "$GITHUB_ENV"
+      - name: Run on Android 13
         timeout-minutes: 12
         run: |
           set -eu
@@ -56,6 +78,15 @@ jobs:
           adb shell wm size 720x1440
           adb shell wm density 280
           sleep 12
+          if [ -n "${TARGET_VERSION:-}" ]; then
+            adb install previous.apk
+            python3 tools/device_update.py "$TARGET_VERSION" || {
+              adb exec-out screencap -p > failure.png
+              adb logcat -d -s AndroidRuntime PackageInstaller PackageManager PackageParser | tail -50
+              exit 1
+            }
+            exit 0
+          fi
           keytool -genkeypair -alias smoke -dname "CN=Emulator" -keyalg RSA -validity 2 -storepass android -keystore "$RUNNER_TEMP/smoke.p12"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign --ks "$RUNNER_TEMP/smoke.p12" --ks-pass pass:android \
             --alignment-preserved true --out test.apk app/build/outputs/apk/release/app-release-unsigned.apk
