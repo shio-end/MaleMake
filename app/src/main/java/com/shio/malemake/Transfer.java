@@ -35,6 +35,7 @@ public final class Transfer extends Service {
         update("active","กำลังเริ่มดาวน์โหลด",-1);
         try {
             ctx.startForegroundService(new Intent(ctx,Transfer.class).putExtra("link",clip.link)
+                    .putExtra("direct",clip.direct.get(index))
                     .putExtra("title",clip.title).putExtra("selector",clip.selectors.get(index)));
         } catch (RuntimeException e) {
             update("error","เริ่มดาวน์โหลดไม่ได้ กรุณาเปิดแอปแล้วลองใหม่",-1);
@@ -75,7 +76,8 @@ public final class Transfer extends Service {
             try {
                 clean(root);
                 if (!dir.mkdirs()) throw new IOException();
-                File result = Engine.save(this,intent.getStringExtra("link"),intent.getStringExtra("selector"),dir,(p,speed) -> {
+                File result = Engine.save(this,intent.getStringExtra("link"),intent.getStringExtra("selector"),
+                        intent.getStringExtra("direct"),dir,(p,speed) -> {
                     update("active","กำลังดาวน์โหลด",p,speed);
                     if (android.os.SystemClock.elapsedRealtime()-lastNotify>850 || (!sentSpeed && !speed.isEmpty())) {
                         post(ID,"กำลังดาวน์โหลด",p,speed,true);

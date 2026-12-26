@@ -11,6 +11,7 @@ import java.util.regex.*;
 final class Clip {
     final String link, title;
     final JSONObject view;
+    final List<String> direct = new ArrayList<>();
     final List<String> selectors = new ArrayList<>();
 
     static String firstLink(String text) {
@@ -105,6 +106,11 @@ final class Clip {
                 muted = false;
             }
             selectors.add(selector);
+            // Keep the selected download URL separate from the optional preview.
+            boolean mp4=ext.equals("mp4") && "https".equals(f.optString("protocol"))
+                    && !selector.contains("+") && f.isNull("fragments") && f.isNull("manifest_url")
+                    && (estimate || bytes>=RangeDownload.MIN_SIZE);
+            direct.add(mp4 ? f.getString("url") : null);
             quality.put(new JSONObject().put("height",item.getKey()).put("ext",ext)
                     .put("size",bytes).put("estimate",estimate).put("muted",muted));
         }

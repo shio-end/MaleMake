@@ -11,7 +11,61 @@
 </head>
 <body>
 <div class="sea" aria-hidden="true"><div class="rays"></div><div class="fish"><b></b><b></b><b></b><b></b></div></div>
-<div id="portrait" aria-hidden="true"><div class="glints"><i></i><i></i><i></i><i></i></div>
+<div id="portrait" aria-hidden="true">
+<svg id="ebi" viewBox="0 0 1536 1024" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+ <image href="reef.jpg" width="1536" height="1024"/>
+ <defs>
+  <linearGradient id="skin" x2=".18" y2="1"><stop stop-color="#f2af80"/><stop offset=".53" stop-color="#ffd09e"/><stop offset="1" stop-color="#ffc18e"/></linearGradient>
+  <linearGradient id="peach"><stop stop-color="#fff0c9"/><stop offset=".62" stop-color="#ffad79"/><stop offset="1" stop-color="#ed714d"/></linearGradient>
+ </defs>
+ <!-- Long overlapping flyaways, pinned at the hairline. -->
+ <g id="locks" fill="url(#peach)" stroke="#643426" stroke-width="3">
+  <g class="lock1">
+   <path d="M495 172 C401 161 333 196 312 149 C296 112 324 87 350 90 C303 99 313 152 368 150 C410 149 449 168 495 172"/>
+   <path d="M470 168 Q385 152 352 115 Q384 147 470 168" stroke-width="2"/>
+   <path d="M345 153 Q373 161 420 160" fill="none" stroke="#ffe3b3" stroke-width="3"/>
+  </g>
+  <g class="lock2">
+   <path d="M430 291 C300 255 216 322 208 249 Q194 301 279 293 Q323 282 355 282 Q388 284 430 291"/>
+   <path d="M411 292 C264 262 295 373 222 353 C293 392 295 277 411 292"/>
+   <path d="M236 355 Q254 359 269 349" stroke="#fff1d4" fill="none"/>
+  </g>
+  <g class="lock3">
+   <path d="M808 366 Q858 408 904 381 Q956 357 962 390 C927 362 926 396 877 401 Q837 405 808 366"/>
+   <path d="M847 390 Q900 406 936 366" stroke-width="2" fill="none"/>
+  </g>
+ </g>
+ <!-- Antennae share a common base with the hood and move on offset beats. -->
+ <g stroke="#642c25" fill="#fc5326" stroke-width="4">
+  <g class="feelL">
+   <path d="M625 84 C530 -54 226 73 178 250 C154 338 251 356 263 298 C268 273 242 256 229 274 C251 264 260 293 247 307 C206 352 152 276 216 199 C312 78 514 10 606 89Z"/>
+   <path d="M611 80 C531 -31 249 69 184 249" fill="none" stroke="#ffbb75" stroke-width="5"/>
+  </g>
+  <g class="feelR">
+   <path d="M715 81 C830 -64 1185 83 1199 218 C1206 292 1125 306 1114 254 C1110 231 1135 216 1152 231 C1112 220 1114 287 1161 270 C1251 234 1101 85 926 53 C817 34 764 50 732 92Z"/>
+   <path d="M727 80 C812 -24 1128 69 1190 201" stroke-width="5" stroke="#ffd599" fill="none"/>
+  </g>
+ </g>
+ <g class="eyeLight" fill="#fffbe1">
+  <path d="M573 277l3 15 10 4-10 4-3 15-3-15-10-4 10-4Z M716 313l4 18 13 5-13 4-4 18-4-18-13-4 13-5Z"/>
+ </g>
+ <!-- Separate half-blink and smiling closed-eye drawings. -->
+ <g class="halfBlink">
+  <path fill="url(#skin)" d="M525 250Q577 235 598 307Q572 285 531 308L516 272Z M659 319Q686 259 750 315L768 365Q728 325 659 326Z"/>
+  <path fill="#392923" d="M527 311Q533 292 520 285L537 290Q568 272 592 305Q557 284 527 311 M661 328Q696 298 748 339L763 338L754 345L765 362Q713 317 661 328"/>
+ </g>
+ <g class="blink">
+  <path fill="url(#skin)" d="M519 271Q551 217 584 268L598 303L587 340L551 339Q527 320 524 283Z M652 309Q674 266 719 299Q753 309 767 365L729 385L685 382Q654 364 652 309"/>
+  <path fill="#382723" d="M528 312Q543 263 589 309Q555 286 528 312 M667 342Q711 312 752 367Q710 333 667 342"/>
+  <path fill="none" stroke="#412525" stroke-width="4" d="M536 299l-10-3m13-1-7-6m208 60 11-4m-6 10 12-2"/>
+  <path stroke="#df885d" stroke-width="3" fill="none" d="M546 279q21-10 38 16 M679 320q37-10 56 17"/>
+  <path stroke="#eb8964" stroke-width="4" d="M537 327l10-8m-1 11 10-8m-2 11 9-8 M698 366l9-7m0 10 9-7m0 10 9-7"/>
+ </g>
+ <g class="joy" stroke="#ffdf74" stroke-width="9">
+  <path d="M385 201l-30-23m25 46-38-4M870 285l31-18m-18 38 33 4"/>
+ </g>
+</svg>
+<div class="glints"><i></i><i></i><i></i><i></i></div>
 <svg viewBox="0 0 400 60" preserveAspectRatio="none">
 <path fill="#ffffffaa" d="M0 12 Q46 1 111 25T255 28T400 5V60H0Z"/>
 <path fill="#36d7d9" d="M0 19 Q42 7 106 30T251 34T400 10V60H0Z"/>
@@ -27,6 +81,7 @@
 <section id="settingsPanel" hidden>
  <h1>ตั้งค่า</h1>
  <div class="card">
+  <label><i data-icon="gauge"></i>โหลดพร้อมกัน<select id="parallel" aria-label="จำนวนส่วนที่โหลดพร้อมกัน"><option value="1">1 ส่วน</option><option value="4">สูงสุด 4 ส่วน</option><option value="8">สูงสุด 8 ส่วน</option></select></label>
   <label><i data-icon="waves"></i>พื้นหลังเคลื่อนไหว<input id="motion" type="checkbox"></label>
   <label><i data-icon="eye"></i>ซ่อนภาพตัวอย่าง<input id="hide" type="checkbox"></label>
   <button class="line" id="alertsSetting" data-icon="bell">การแจ้งเตือน<span></span><i data-icon="right"></i></button>

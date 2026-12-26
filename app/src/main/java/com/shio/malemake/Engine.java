@@ -52,8 +52,12 @@ final class Engine {
         return episode == null ? new Clip(link,data) : Aki.original(link,data);
     }
 
-    static File save(Context ctx, String link, String selector, File dir, Meter.Listener report) throws Exception {
+    static File save(Context ctx, String link, String selector, String direct, File dir, Meter.Listener report) throws Exception {
         if (!selector.matches("[a-zA-Z0-9_.-]+(\\+[a-zA-Z0-9_.-]+)?")) throw new IllegalArgumentException();
+        int parallel=ctx.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("parallel",RangeDownload.MAX_WORKERS);
+        File accelerated=RangeDownload.tryMp4(direct,dir,parallel,report);
+        if (accelerated!=null) return accelerated;
+        if (Thread.interrupted()) throw new InterruptedException();
         YoutubeDLRequest req;
         if (Fairy.master(link)) {
             init(ctx);
@@ -68,6 +72,7 @@ final class Engine {
             req = request(ctx,link);
         }
         req.addOption("-f",selector)
+            .addOption("--concurrent-fragments",parallel).addOption("--buffer-size","128K")
             .addOption("--abort-on-unavailable-fragments").addOption("--newline")
             .addOption("--progress-delta","0.5").addOption("--progress-template",Meter.TEMPLATE)
             .addOption("-o",new File(dir, "clip.%(ext)s").getAbsolutePath());
@@ -88,6 +93,7 @@ final class Engine {
     }
 
     static String problem(Exception error) {
+        if (error instanceof RangeDownload.RateLimited) return "ต้นทางขอให้พักการดาวน์โหลด ลองใหม่ภายหลัง";
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
         if (msg.equals("fairy")) return "ไม่พบสตรีมหลักของ FairyAnime หรือรูปแบบไม่รองรับ จึงไม่เลือกคลิปโฆษณา";
         if (msg.equals("aki")) return "ไม่พบไฟล์ MP4 ต้นฉบับที่เปิดให้ดาวน์โหลดจากตอนนี้";

@@ -20,9 +20,9 @@ button:focus-visible{outline:3px solid #ffb834}
 .sea{background:linear-gradient(#00acc4 0%,#00acc4 34%,#008bb0 65%,#00577a)}
 .sea:after{content:"";position:absolute;inset:0;background:url(ocean.svg) no-repeat center bottom / max(100%,390px) auto}
 .rays{background:repeating-linear-gradient(113deg,transparent 5%,#ccfffe20 7%,#cbffff07 9%,transparent 15%,#afffff0f 21%,transparent 23%);animation:shimmer 10s ease-in-out infinite alternate;inset:0 -15%}
-#portrait{position:absolute;bottom:auto;height:var(--art);background:#00acc4 url(reef.jpg) center 15% / cover no-repeat;display:none}
+#portrait{position:absolute;bottom:auto;height:var(--art);background:#00acc4;display:none}
 .home #portrait{display:block}
-#portrait>svg{position:absolute;bottom:-1px;left:0;width:100%;height:19%;stroke:none}
+#portrait>svg:not(#ebi){position:absolute;bottom:-1px;left:0;width:100%;height:19%;stroke:none}
 .glints i,.stars{position:absolute;left:13%;top:52%;width:12px;height:21px;animation:shine 3.6s ease-in-out infinite;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 59%,50% 100%,39% 59%,0 50%,39% 38%)}
 .glints i:nth-child(2){left:78%;top:25%;animation-delay:-1.8s}
 .glints i:nth-child(3){left:86%;top:66%;animation-delay:-.5s}
@@ -142,8 +142,8 @@ nav button.active{color:#d54233;background:#ffebe4}
 nav button:first-child.active svg{fill:currentColor}
 nav button.busy:after{right:22%;top:4px}
 @media(max-width:355px){.card{padding:15px}h1{font-size:20px}#empty{gap:5px}#empty img{width:68px}#paste{padding:0 8px}nav button{font-size:11px}}
-@media(min-width:600px){#portrait{max-width:640px;left:0;right:0;margin:auto;mask-image:linear-gradient(90deg,transparent,#fff 14%,#fff 86%,transparent)}.sea:after{background-size:100% min(48vh,470px)}}
-@media(max-height:500px){:root{--art:160px}#portrait{background-size:auto 100%;background-position:center}nav{bottom:4px;padding:4px}nav button{height:46px}nav svg{width:19px;height:19px}body{padding-bottom:70px}body:focus-within nav{display:none}}
+@media(min-width:600px){#portrait{max-width:min(640px,calc(var(--art) * 1.8));left:0;right:0;margin:auto;mask-image:linear-gradient(90deg,transparent,#fff 14%,#fff 86%,transparent)}.sea:after{background-size:100% min(48vh,470px)}}
+@media(max-height:500px){:root{--art:160px}#portrait{max-width:290px;margin:auto}nav{bottom:4px;padding:4px}nav button{height:46px}nav svg{width:19px;height:19px}body{padding-bottom:70px}body:focus-within nav{display:none}}
 @media(max-height:735px){
   :root{--art:clamp(185px,min(66vw,33vh),238px)}
   .home header{padding-top:10px;height:calc(var(--art) - 26px)}
@@ -157,3 +157,27 @@ nav button.busy:after{right:22%;top:4px}
   nav{bottom:8px}
   nav button{height:53px}
 }
+#parallel{font:600 14px Anuphan,sans-serif;color:#006c80;padding:8px;border:0;border-radius:12px;background:#dcf5f5;margin-left:auto;max-width:48%}
+#ebi{position:absolute;inset:0;width:100%;height:100%;stroke:none;fill:none}
+#ebi g{transform-box:view-box}
+.feelL{transform-origin:616px 84px;animation:feelLeft 3.8s ease-in-out infinite}
+.feelR{transform-origin:725px 86px;animation:feelRight 4.3s ease-in-out -.6s infinite}
+.lock1{transform-origin:483px 169px;animation:hair 2.8s ease-in-out -.2s infinite}
+.lock2{transform-origin:410px 286px;animation:hair 3.2s ease-in-out -1s infinite}
+.lock3{transform-origin:815px 373px;animation:hair 3.7s ease-in-out -.4s infinite reverse}
+.blink,.halfBlink,.joy{opacity:0}
+.blink{animation:eyes 7s steps(1,end) infinite}
+.halfBlink{animation:lids 7s steps(1,end) infinite}
+.joy{animation:smile 7s ease-out infinite}
+.eyeLight{animation:catchlight 2.7s ease-in-out infinite}
+@keyframes feelLeft{0%,100%{transform:rotate(0deg)}43%{transform:rotate(-8deg)}72%{transform:rotate(1.8deg)}}
+@keyframes feelRight{0%,100%{transform:rotate(7deg)}48%{transform:rotate(-1deg)}72%{transform:rotate(4deg)}}
+@keyframes hair{0%,100%{transform:rotate(-5deg)}46%{transform:rotate(10deg)}72%{transform:rotate(-1deg)}}
+@keyframes eyes{0%,23%,65%,86%,100%{opacity:0}21%,59%,84%{opacity:1}}
+@keyframes lids{0%,21%,24%,59%,66%,84%,87%,100%{opacity:0}20%,23%,58%,65%,83%,86%{opacity:1}}
+@keyframes smile{0%,58%,66%,100%{opacity:0}59%,63%{opacity:1;transform:translateY(-5px)}}
+@keyframes catchlight{0%,70%,100%{opacity:0}80%{opacity:.94}}
+@media(prefers-reduced-motion:reduce){#ebi g{animation:none}}
+.still #ebi g{animation:none}
+
+@media(max-height:500px){#portrait{margin:0 auto}}

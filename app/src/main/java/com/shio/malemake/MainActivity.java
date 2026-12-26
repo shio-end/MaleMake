@@ -183,6 +183,11 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void check() { runOnUiThread(() -> checkUpdate(true)); }
         @JavascriptInterface public void upgrade() { runOnUiThread(MainActivity.this::downloadUpdate); }
+        @JavascriptInterface public int parallel() { return prefs().getInt("parallel",RangeDownload.MAX_WORKERS); }
+        @JavascriptInterface public void setParallel(int value) {
+            if (value==1 || value==4 || value==RangeDownload.MAX_WORKERS)
+                prefs().edit().putInt("parallel",value).apply();
+        }
         @JavascriptInterface public boolean motion() { return prefs().getBoolean("motion",true); }
         @JavascriptInterface public void animate(boolean enabled) { prefs().edit().putBoolean("motion",enabled).apply(); }
         @JavascriptInterface public boolean alerts() {
