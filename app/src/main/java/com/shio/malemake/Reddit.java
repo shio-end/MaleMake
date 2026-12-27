@@ -21,7 +21,7 @@ final class Reddit {
     private static final Pattern POST=Pattern.compile("/"+OWNER+"comments/([a-zA-Z0-9]{3,14})(?:/[^/]*){0,2}/?");
     private static final Pattern SHARE=Pattern.compile("/"+OWNER+"s/([a-zA-Z0-9_-]{4,64})/?");
     private static final Pattern VIDEO=Pattern.compile(
-            "/([a-zA-Z0-9]{6,32})(?:/(?:DASHPlaylist\\.mpd|HLSPlaylist\\.m3u8|DASH_[0-9]+\\.mp4|HLS_[0-9]+\\.m3u8))?/?");
+            "/([a-zA-Z0-9]{6,32})(?:/(?:DASHPlaylist\\.mpd|HLSPlaylist\\.m3u8|DASH_[0-9]+(?:_[0-9]+)?(?:_[KM]|\\.mp4)|HLS_[0-9]+(?:_[0-9]+)?(?:_[KM]_v[0-9]+)?\\.m3u8))?/?");
     private static final Pattern PLAYER=Pattern.compile("/link/([a-zA-Z0-9]{3,14})/video/([a-zA-Z0-9]{6,32})/player/?");
     private static final Pattern GIF=Pattern.compile("/(?:watch|ifr)/([A-Za-z0-9]{3,100})/?");
 
@@ -172,13 +172,26 @@ final class Reddit {
                 String link=source(post.absUrl(key),id);
                 if (link!=null) urls.add(link);
             }
-            for (Element frame:post.select("iframe[src], shreddit-embed[src], video[src], "
-                    +"video source[src], shreddit-player[src], shreddit-player-2[src]")) {
+            for (Element frame:post.select("iframe[src], shreddit-embed, video, "
+                    +"video source[src], shreddit-player, shreddit-player-2")) {
                 if (frame.closest("shreddit-post, .thing.link")!=post ||
                         frame.closest("shreddit-comment, [slot=comments], .comment, [hidden], "
                         +"shreddit-ad-post, .promoted, [promoted], [aria-hidden=true]")!=null) continue;
-                String link=source(frame.absUrl("src"),id);
-                if (link!=null) urls.add(link);
+                for (String key:new String[]{"src","data-src","dash-url","hls-url","fallback-url"}) {
+                    String link=source(frame.absUrl(key),id);
+                    if (link!=null) urls.add(link);
+                }
+            }
+        }
+        // A public embed explicitly identifies both the post and its video.
+        // A generic og:video URL without the post ID cannot establish ownership.
+        if (urls.isEmpty() && doc.selectFirst("shreddit-post,[data-fullname],form input[type=password],dialog[open]")==null) {
+            for (Element meta:doc.select("meta[property=og:video],meta[property=og:video:url],meta[name=twitter:player]")) {
+                String url=meta.absUrl("content");
+                if (https(url)!=null && PLAYER.matcher(URI.create(url).getRawPath()).matches()) {
+                    String link=video(url,id);
+                    if (link!=null) urls.add(link);
+                }
             }
         }
         return urls.size()==1?urls.iterator().next():null;

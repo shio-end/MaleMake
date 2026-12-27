@@ -226,8 +226,13 @@ public final class MainActivity extends Activity {
         }
         try {
             if (WebVideo.pageAllowed(sitePage)) {
-                String media=WebVideo.fromPlayer(sitePage,data.getStringExtra("result"));
-                checkSource(sitePage,media,true);
+                String raw=data.getStringExtra("result");
+                if (raw!=null && raw.length()<=SiteVideo.MAX_RESULT && new JSONObject(raw).has("frame"))
+                    checkFrame(WebVideo.fromFrame(sitePage,raw));
+                else {
+                    String media=WebVideo.fromPlayer(sitePage,raw);
+                    checkSource(sitePage,new WebVideo.Source(sitePage,media,"",null),true);
+                }
                 return;
             }
             if (Bili.videoKey(sitePage)!=null) {
@@ -288,15 +293,33 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void checkSource(String page,String url,boolean fromPlayer) {
+    private void checkFrame(WebVideo list) {
         int token=++attempt;
         send("checkingWeb","");
-        pending=work.submit(() -> inspectSource(token,page,url,fromPlayer));
+        pending=work.submit(() -> {
+            try {
+                PlayerPages.expand(list,(url,origin)->DirectMedia.probe(url,origin,true));
+                if (list.count()==0) throw new IllegalArgumentException("web");
+                if (list.count()==1) inspectSource(token,list.page,list.source(0),true);
+                else showPage(new DirectMedia.Probe(null,list),token);
+            } catch (Exception error) {
+                runOnUiThread(()->{ if (attempt==token) sendError(Engine.problem(error)); });
+            }
+        });
     }
 
-    private void inspectSource(int token,String page,String url,boolean fromPlayer) {
+    private void checkSource(String page,WebVideo.Source source,boolean fromPlayer) {
+        int token=++attempt;
+        send("checkingWeb","");
+        pending=work.submit(() -> inspectSource(token,page,source,fromPlayer));
+    }
+
+    private void inspectSource(int token,String page,WebVideo.Source source,boolean fromPlayer) {
         try {
-            Clip result=Engine.embedded(getApplicationContext(),page,url);
+            Clip result=source.verified!=null ? source.verified :
+                    Engine.embedded(getApplicationContext(),source.page,source.url);
+            if (!WebVideo.same(page,source.page) || source.verified!=null || fromPlayer)
+                result.view.put("embedded",true);
             runOnUiThread(() -> {
                 if (token!=attempt) return;
                 sitePage=page;
@@ -317,20 +340,25 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void inspectPage(String link,int token) throws Exception {
+    private DirectMedia.Probe readPage(String link) throws Exception {
         DirectMedia.Probe probe;
         try {
-            probe=DirectMedia.probe(link,null,true);
+            probe=PlayerPages.inspect(link);
         } catch (RangeDownload.RateLimited e) {
             throw e;
         } catch (IOException error) {
             if ("restricted".equals(error.getMessage()) || !WebVideo.publicHost(link)) throw error;
             probe=new DirectMedia.Probe(null,new WebVideo(link));
         }
+        return probe;
+    }
+
+    private void showPage(DirectMedia.Probe probe,int token) throws Exception {
         if (probe.clip!=null) { deliver(token,probe.clip); return; }
+        if (probe.stream!=null) { deliver(token,Engine.inspect(getApplicationContext(),probe.stream)); return; }
         WebVideo list=probe.page;
         if (list.count()==1) {
-            inspectSource(token,list.page,list.at(0),false);
+            inspectSource(token,list.page,list.source(0),false);
             return;
         }
         String labels=list.labels().toString();
@@ -339,6 +367,7 @@ public final class MainActivity extends Activity {
             sitePage=list.page;
             if (list.count()==0) send("web",android.net.Uri.parse(sitePage).getHost());
             else {
+                current=null;
                 webChoices=list;
                 send("webChoices",labels);
             }
@@ -412,7 +441,7 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (webChoices==null || index<0 || index>=webChoices.count()) return;
                 current=null;
-                checkSource(webChoices.page,webChoices.at(index),false);
+                checkSource(webChoices.page,webChoices.source(index),false);
             });
         }
         @JavascriptInterface public void openSite() {
@@ -449,13 +478,21 @@ public final class MainActivity extends Activity {
                             runOnUiThread(() -> { if (attempt==token) send("episodes",list); });
                             return;
                         }
+                        DirectMedia.Probe probe=null;
+                        if (PlayerPages.first(address)) {
+                            probe=readPage(address);
+                            if (probe.page==null || probe.page.count()>0) {
+                                showPage(probe,token);
+                                return;
+                            }
+                        }
                         try {
                             deliver(token,Engine.inspect(getApplicationContext(),address));
                         } catch (Exception error) {
                             int reason=Engine.problem(error);
                             if (WebVideo.pageAllowed(address) && (reason==R.string.no_video
                                     || reason==R.string.invalid_video || reason==R.string.one_video)) {
-                                inspectPage(address,token);
+                                showPage(probe!=null?probe:readPage(address),token);
                                 return;
                             }
                             if (Bili.videoKey(address)==null || (reason!=R.string.restricted && reason!=R.string.premium

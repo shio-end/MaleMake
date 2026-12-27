@@ -14,6 +14,7 @@ final class Clip {
     // Kept in memory for the native service only. Never part of view.
     String biliResult;
     String referer;
+    final List<String> pairs = new ArrayList<>();
     final List<String> direct = new ArrayList<>();
     final List<String> selectors = new ArrayList<>();
 
@@ -104,6 +105,7 @@ final class Clip {
             long bytes = size(f);
             boolean estimate = f.isNull("filesize");
             boolean muted = "none".equals(f.optString("acodec"));
+            String pair=null;
             if (muted && !audio.isEmpty()) {
                 JSONObject track = audio.get(ext.equals("mp4") ? "m4a" : ext);
                 if (track==null && ext.equals("mp4")) track=audio.get("mp4");
@@ -112,10 +114,12 @@ final class Clip {
                     ext = "mkv";
                 }
                 selector += "+" + track.getString("format_id");
+                pair=DirectTracks.pair(link,f,track);
                 bytes = bytes > 0 && size(track)>0 ? bytes + size(track) : 0;
                 estimate = true;
                 muted = false;
             }
+            pairs.add(pair);
             selectors.add(selector);
             // Keep the selected download URL separate from the optional preview.
             boolean mp4=ext.equals("mp4") && "https".equals(f.optString("protocol"))
@@ -123,7 +127,7 @@ final class Clip {
                     && (estimate || bytes>=RangeDownload.MIN_SIZE);
             direct.add(mp4 ? f.getString("url") : null);
             quality.put(new JSONObject().put("height",item.getKey()).put("ext",ext)
-                    .put("size",bytes).put("estimate",estimate).put("muted",muted));
+                    .put("size",bytes).put("estimate",estimate).put("muted",muted).put("paired",pair!=null));
         }
         if (selectors.isEmpty()) throw new IllegalArgumentException("unavailable");
         String cover = data.optString("thumbnail");

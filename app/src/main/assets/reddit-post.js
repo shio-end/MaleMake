@@ -24,7 +24,7 @@
       const url=new URL(value,location.href);
       if (url.protocol!=='https:' || url.username || url.password || url.port) return;
       if (url.hostname==='v.redd.it') {
-        const media=url.pathname.match(/^\/([a-z0-9]{6,32})(?:\/(?:DASHPlaylist\.mpd|HLSPlaylist\.m3u8|DASH_[0-9]+\.mp4|HLS_[0-9]+\.m3u8))?\/?$/i);
+        const media=url.pathname.match(/^\/([a-z0-9]{6,32})(?:\/(?:DASHPlaylist\.mpd|HLSPlaylist\.m3u8|DASH_[0-9]+(?:_[0-9]+)?(?:_[KM]|\.mp4)|HLS_[0-9]+(?:_[0-9]+)?(?:_[KM]_v[0-9]+)?\.m3u8))?\/?$/i);
         if (media) found.add('https://v.redd.it/'+media[1]);
         return;
       }
@@ -50,7 +50,7 @@
       if (el.matches('iframe[src],shreddit-embed,shreddit-player,shreddit-player-2,video') && visible(el)
           && !el.closest('shreddit-blurred-container,[blurred]')) {
         if (!el.matches('iframe')) playerVisible=true;
-        add(el.getAttribute('src'));
+        for (const key of ['src','data-src','dash-url','hls-url','fallback-url']) add(el.getAttribute(key));
         if (el.matches('video')) {
           add(el.currentSrc);
           for (const src of el.querySelectorAll('source[src]')) add(src.src);

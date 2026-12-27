@@ -140,6 +140,19 @@ public class RedditTest {
         assertThrows(IllegalArgumentException.class,()->Reddit.parse(PROFILE,result.put("page",PAGE).toString()));
     }
 
+    @Test public void publicPlayerMetadataAndOlderRenditionsIdentifyOnePost() {
+        assertEquals(VIDEO,Reddit.video(VIDEO+"/DASH_9_6_M"));
+        assertEquals(VIDEO,Reddit.video(VIDEO+"/HLS_400_K_v4.m3u8"));
+        assertEquals(VIDEO,media("<shreddit-post id='t3_ab1234'><shreddit-player-2 dash-url='"
+                +VIDEO+"/DASHPlaylist.mpd' hls-url='"+VIDEO+"/HLSPlaylist.m3u8'></shreddit-player-2></shreddit-post>"));
+        String meta="<meta name='twitter:player' content='https://www.reddit.com/link/ab1234/video/example123456/player'>";
+        assertEquals(VIDEO,media(meta));
+        assertNull(media(meta.replace("ab1234","other567")));
+        assertNull(media(meta+"<shreddit-age-gate></shreddit-age-gate>"));
+        assertNull(media(meta+"<shreddit-post id='t3_ab1234' nsfw></shreddit-post>"));
+        assertNull(media("<meta property='og:video' content='"+VIDEO+"'>"));
+    }
+
     @Test public void pairNativeAudioAndUseTheSamePlaylistForSaving() throws Exception {
         JSONObject video=new JSONObject().put("url",VIDEO+"/DASH_720.mp4").put("protocol","https")
                 .put("format_id","4").put("acodec","none").put("ext","mp4").put("height",720);

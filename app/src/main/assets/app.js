@@ -156,7 +156,7 @@ function choose(index) {
     b.classList.toggle('chosen',i===selected);
     b.setAttribute('aria-pressed',String(i===selected));
   });
-  $('type').textContent=q.ext.toUpperCase()+(q.muted?t('silent'):'');
+  $('type').textContent=q.ext.toUpperCase()+(q.muted?t('silent'):q.paired?' · '+t('pairedTracks'):'');
   $('size').textContent=(q.estimate && q.size?'≈ ':'')+bytes(q.size);
 }
 function revealQuality() {
@@ -184,7 +184,8 @@ function renderHost() {
     $('biliExplain').textContent=t(clip.fromPlayer?'biliPlayer':'biliGuest');
   }
   const name=clip.source==='fairy'?t('fairy'):clip.source==='site'?t('siteHost'):clip.host;
-  $('host').textContent=name+(!clip.preview && clip.duration ? ' · '+clock(clip.duration) : '');
+  $('host').textContent=[name,clip.embedded?t('embeddedPlayer'):'',!clip.preview && clip.duration?clock(clip.duration):'']
+    .filter(Boolean).join(' · ');
 }
 function details(data) {
   error();

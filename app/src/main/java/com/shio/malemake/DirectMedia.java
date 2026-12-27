@@ -12,7 +12,9 @@ final class DirectMedia {
     static final class Probe {
         final Clip clip;
         final WebVideo page;
-        Probe(Clip clip,WebVideo page) { this.clip=clip; this.page=page; }
+        final String stream;
+        Probe(Clip clip,WebVideo page) { this.clip=clip; this.page=page; this.stream=null; }
+        Probe(String stream) { this.clip=null; this.page=null; this.stream=stream; }
     }
 
     static String origin(String page) {
@@ -90,6 +92,9 @@ final class DirectMedia {
                     new DataInputStream(in).readFully(header);
                     Clip clip=file(url,mime,size,header,referer);
                     if (clip!=null) return new Probe(clip,null);
+                    String prefix=new String(header,java.nio.charset.StandardCharsets.US_ASCII);
+                    if (readPage && (prefix.startsWith("#EXTM3U") || prefix.startsWith("<MPD")
+                            || (mime.contains("dash+xml") && prefix.startsWith("<?xml")))) return new Probe(url);
                     if (!readPage || !WebVideo.pageAllowed(url) ||
                             (!mime.contains("html") && !mime.startsWith("text/plain"))) break;
                     in.reset();

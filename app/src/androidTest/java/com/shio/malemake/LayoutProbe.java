@@ -219,7 +219,10 @@ final class LayoutProbe {
                 menu.dispatchEvent(new Event('change'));
                 receive('checkingWeb','');
                 if (!menu.disabled || !document.querySelector('#action').disabled) return false;
-                receive('webClip',JSON.stringify({title:'Sea',host:'example.org',quality:[{height:0,ext:'webm',size:12000}]}));
+                receive('webClip',JSON.stringify({title:'Sea',host:'example.org',embedded:true,
+                    quality:[{height:720,ext:'mp4',size:12000,paired:true}]}));
+                if (!document.getElementById('host').textContent.includes('จากตัวเล่นในหน้าเว็บ')
+                        || document.getElementById('type').textContent!=='MP4 · รวมภาพและเสียง') return false;
                 if (menu.disabled || !visible('details') || document.getElementById('title').textContent!=='Sea') return false;
                 reset();
                 receive('web','example.org');

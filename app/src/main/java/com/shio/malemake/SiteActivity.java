@@ -287,7 +287,10 @@ public final class SiteActivity extends Activity {
                     default -> R.string.web_missing;
                 };
                 if (problem!=0) { hint(Lang.text(this,problem)); return; }
-                WebVideo.fromPlayer(link,raw);
+                if (new JSONObject(raw).has("frame")) {
+                    try { WebVideo.fromFrame(link,raw); }
+                    catch (IllegalArgumentException invalid) { hint(Lang.text(this,R.string.web_missing)); return; }
+                } else WebVideo.fromPlayer(link,raw);
             } else if (bili) {
                 int problem=switch (error) {
                     case "protected" -> R.string.drm;

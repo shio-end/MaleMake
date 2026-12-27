@@ -40,7 +40,7 @@ final class BiliStreams {
                 || under(host,"bilibili.com") || under(host,"geetest.com") || under(host,"geevisit.com");
     }
 
-    private static boolean media(String url) {
+    static boolean media(String url) {
         if (!cdn(host(url))) return false;
         URI uri=URI.create(url);
         String path=uri.getRawPath();

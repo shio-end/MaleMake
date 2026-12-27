@@ -133,7 +133,7 @@ final class Engine {
         return result;
     }
 
-    static File save(Context ctx, String link, String selector, String direct, String biliResult, String referer, File dir, Meter.Listener report) throws Exception {
+    static File save(Context ctx, String link, String selector, String direct, String tracks, String biliResult, String referer, File dir, Meter.Listener report) throws Exception {
         if (!selector.matches("[a-zA-Z0-9_.-]+(\\+[a-zA-Z0-9_.-]+)?")) throw new IllegalArgumentException();
         int parallel=ctx.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("parallel",RangeDownload.MAX_WORKERS);
         if (selector.startsWith(DirectMedia.PREFIX) && link.equals(direct))
@@ -144,10 +144,11 @@ final class Engine {
         if (accelerated!=null) return accelerated;
         if (Thread.interrupted()) throw new InterruptedException();
         YoutubeDLRequest req;
-        if (biliResult!=null || Fairy.master(link)) {
+        if (tracks!=null || biliResult!=null || Fairy.master(link)) {
             init(ctx);
             File input = new File(dir,"stream.json");
-            JSONObject media = biliResult!=null ? BiliStreams.manifest(link,biliResult,selector)
+            JSONObject media = tracks!=null ? DirectTracks.manifest(link,tracks,selector)
+                    : biliResult!=null ? BiliStreams.manifest(link,biliResult,selector)
                     : Fairy.manifest(link,Fairy::read,selector);
             try (FileOutputStream out = new FileOutputStream(input)) {
                 out.write(media.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -158,7 +159,7 @@ final class Engine {
             req = request(ctx,link);
             if (referer!=null && referer.equals(DirectMedia.origin(referer))) req.addOption("--referer",referer);
         }
-        if (Bili.videoKey(link)!=null && selector.contains("+"))
+        if (tracks!=null || (Bili.videoKey(link)!=null && selector.contains("+")))
             req.addOption("--merge-output-format","mp4");
         req.addOption("-f",selector)
             .addOption("--concurrent-fragments",parallel).addOption("--buffer-size","128K")
@@ -184,6 +185,7 @@ final class Engine {
     static int problem(Exception error) {
         if (error instanceof RangeDownload.RateLimited) return R.string.rate_limited;
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
+        if (msg.equals("web")) return R.string.web_missing;
         if (msg.equals("biliquality")) return R.string.bili_quality_missing;
         if (msg.equals("bilichanged")) return R.string.bili_changed;
         if (msg.equals("bili")) return R.string.bili_link;

@@ -1,6 +1,8 @@
 'use strict';
 // Thai is the original default. Website titles and file names keep their source language.
 const messages={
+  pairedTracks:["รวมภาพและเสียง","Merge video and audio"],
+  embeddedPlayer:["จากตัวเล่นในหน้าเว็บ","Embedded player"],
   webTitle:["เลือกคลิปจากหน้าเว็บ","Choose a video on the page"],
   webHelp:["เปิดหน้าเว็บแล้วกดเล่นคลิปที่ต้องการ เมื่อเห็นคลิปกำลังเล่น ให้แตะ “ใช้วิดีโอนี้”","Open the website and play the clip you want. While it’s visible, tap “Use this video”."],
   webNote:["ใช้ได้กับวิดีโอสาธารณะที่มีลิงก์ไฟล์ ไม่ต้องกรอกรหัสผ่าน ระบบจะล้างข้อมูลเว็บเมื่อปิดหน้านี้","For public videos with a media link. No sign-in is needed. Browsing data is cleared when you close the page."],

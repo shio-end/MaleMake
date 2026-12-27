@@ -51,6 +51,7 @@ public final class Transfer extends Service {
         try {
             ctx.startForegroundService(new Intent(ctx,Transfer.class).putExtra("link",clip.link)
                     .putExtra("direct",clip.direct.get(index))
+                    .putExtra("tracks",clip.biliResult==null?clip.pairs.get(index):null)
                     .putExtra("biliResult",clip.biliResult)
                     .putExtra("referer",clip.referer)
                     .putExtra("biliHeight",Bili.videoKey(clip.link)==null?0:
@@ -96,7 +97,7 @@ public final class Transfer extends Service {
                 clean(root);
                 if (!dir.mkdirs()) throw new IOException();
                 File result = Engine.save(this,intent.getStringExtra("link"),intent.getStringExtra("selector"),
-                        intent.getStringExtra("direct"),intent.getStringExtra("biliResult"),intent.getStringExtra("referer"),dir,(p,speed) -> {
+                        intent.getStringExtra("direct"),intent.getStringExtra("tracks"),intent.getStringExtra("biliResult"),intent.getStringExtra("referer"),dir,(p,speed) -> {
                     update("active",R.string.downloading,p,speed);
                     if (android.os.SystemClock.elapsedRealtime()-lastNotify>850 || (!sentSpeed && !speed.isEmpty())) {
                         post(ID,R.string.downloading,p,speed,true);

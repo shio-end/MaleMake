@@ -1,7 +1,8 @@
 // Read the visible HTML5 player only after an explicit tap. Do not read
 // cookies, form fields, storage, scripts or network requests.
 (() => {
-  const videos=[];
+  const videos=[], frames=[];
+  if (document.querySelector('dialog[open],[aria-modal=true],form input[type=password]')) return {error:'missing'};
   const visible=el=>{
     const view=el.ownerDocument.defaultView;
     const style=view.getComputedStyle(el), box=el.getBoundingClientRect();
@@ -16,7 +17,15 @@
           && video.played.length>0 && !video.ended) videos.push(video);
     }
     for (const frame of root.querySelectorAll('iframe')) {
-      if (visible(frame)) visit(frame.contentDocument,depth+1);
+      if (!visible(frame)) continue;
+      if (frame.contentDocument) {
+        visit(frame.contentDocument,depth+1);
+      } else if (frame===document.activeElement && frame.src && frame.clientWidth>=160 && frame.clientHeight>=90
+                 && !frame.closest('[data-drm],.ad-slot,.ad-container,.sponsor,.comments,.related')) {
+        // A tap inside a cross-origin player focuses its frame. Only report the
+        // published embed URL, without inspecting the other origin's document.
+        frames.push(frame.src);
+      }
     }
     for (const node of root.querySelectorAll('*')) {
       if (node.shadowRoot && visible(node)) visit(node.shadowRoot,depth+1);
@@ -25,6 +34,11 @@
   visit(document,0);
   const playing=videos.filter(video=>!video.paused);
   const choices=playing.length?playing:videos;
+  if (!choices.length && frames.length===1) {
+    const frame=new URL(frames[0]);
+    if (frame.protocol==='https:' && !frame.port && !frame.username && !frame.password)
+      return {page:location.href,frame:frame.href,interacted:true};
+  }
   if (!choices.length) return {error:'play'};
   if (choices.length!==1) return {error:'multiple'};
   const video=choices[0];
