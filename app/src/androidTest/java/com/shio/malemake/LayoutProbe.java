@@ -59,6 +59,22 @@ final class LayoutProbe {
         throw new AssertionError("Layout check failed: "+name);
     }
 
+    // AOSP can defer a rotation while the previous surface is still resizing.
+    // Wait for the display to finish before issuing the next wm size command.
+    private void rotate(int rotation) {
+        long deadline=SystemClock.elapsedRealtime()+15000;
+        while (SystemClock.elapsedRealtime()<deadline) {
+            device.setRotation(rotation);
+            boolean[] done={false};
+            for (int i=0;i<5;i++) {
+                SystemClock.sleep(250);
+                test.runOnMainSync(() -> done[0]=page.getDisplay()!=null && page.getDisplay().getRotation()==rotation);
+                if (done[0]) return;
+            }
+        }
+        throw new AssertionError("Display did not rotate to "+rotation);
+    }
+
     private void resize(String size) throws Exception {
         try (ParcelFileDescriptor.AutoCloseInputStream input=new ParcelFileDescriptor.AutoCloseInputStream(
                 device.executeShellCommand("wm size "+size))) {
@@ -102,12 +118,13 @@ final class LayoutProbe {
     }
 
     void run() throws Exception {
-        String geometry="const rect=q=>document.querySelector(q).getBoundingClientRect();"
+        String geometry="if (document.readyState!=='complete') return false;"
+                +"const rect=q=>document.querySelector(q).getBoundingClientRect();"
                 +"const form=rect('#editor'), nav=rect('nav'), recent=rect('#files');"
                 +"const fits=document.body.scrollWidth<=innerWidth && nav.bottom<=innerHeight+1;";
         String link="https://example.invalid/layout.mp4";
         String retained="const kept=document.querySelector('#url').value==='"+link+"';";
-        expect("phone portrait",geometry+"if (document.readyState!=='complete' || !document.body.classList.contains('home')) return false;"
+        expect("phone portrait",geometry+"if (!document.body.classList.contains('home')) return false;"
                 +"document.querySelector('#url').value='"+link+"';"
                 +"return fits && innerWidth<600 && recent.top>=form.bottom;");
         redditPost();
@@ -116,11 +133,12 @@ final class LayoutProbe {
             resize("1200x1920");
             expect("tablet portrait",geometry+retained+"return fits && kept && innerWidth>=600"
                     +" && innerHeight>innerWidth && recent.left>=form.right && recent.width>0;");
-            device.setRotation(UiAutomation.ROTATION_FREEZE_90);
+            rotate(UiAutomation.ROTATION_FREEZE_90);
             expect("tablet landscape",geometry+retained+"return fits && kept && innerWidth>innerHeight"
                     +" && nav.right<=form.left && rect('#portrait').width>0;");
         } finally {
-            device.setRotation(UiAutomation.ROTATION_FREEZE_0);
+            rotate(UiAutomation.ROTATION_FREEZE_0);
+            expect("tablet back to portrait",geometry+retained+"return fits && kept && innerHeight>innerWidth && innerWidth>=600;");
             resize("720x1440");
         }
         expect("select 720p",geometry+retained+"if (!kept || innerWidth>=600 || innerWidth>=innerHeight) return false;"
@@ -128,11 +146,11 @@ final class LayoutProbe {
                 +"{height:1080,ext:'mp4',size:0}]});document.querySelector('#choices button').click();return true;");
         String selected=geometry+retained+"const selected=document.querySelector('#choices .chosen')?.textContent==='720p';";
         try {
-            device.setRotation(UiAutomation.ROTATION_FREEZE_90);
+            rotate(UiAutomation.ROTATION_FREEZE_90);
             expect("phone landscape",selected+"return kept && selected && fits && innerWidth>innerHeight"
                     +" && nav.right<=form.left && rect('#action').width>0;");
         } finally {
-            device.setRotation(UiAutomation.ROTATION_FREEZE_0);
+            rotate(UiAutomation.ROTATION_FREEZE_0);
         }
         expect("return to portrait",selected+"return kept && selected && fits && innerHeight>innerWidth"
                 +" && nav.width>innerWidth/2;");
