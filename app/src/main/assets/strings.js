@@ -1,6 +1,10 @@
 'use strict';
 // Thai is the original default. Website titles and file names keep their source language.
 const messages={
+  redditTitle:["ตรวจจากโพสต์ Reddit", "Check Reddit post"],
+  redditHelp:["แอปยังอ่านคลิปจากลิงก์นี้ไม่ได้ เปิดโพสต์แล้วทำตามขั้นตอนที่ Reddit ขอด้วยตนเอง เมื่อเห็นวิดีโอให้แตะ “ตรวจโพสต์นี้”", "Open the post and complete any steps Reddit requires. When the video appears, tap Check post."],
+  redditNote:["โพสต์อาจมีเนื้อหาสำหรับผู้ใหญ่ หน้าต่างนี้แยกจาก Chrome ระบบดาวน์โหลดจะรับเฉพาะลิงก์ RedGIFs ของโพสต์นี้", "The post may contain adult content. This window is separate from Chrome. Only the RedGIFs link is passed to the downloader."],
+  openReddit:["เปิดโพสต์ Reddit", "Open Reddit post"],
   bell:["การแจ้งเตือนและอัปเดต", "Notifications and updates"],
   preview:["เล่นตัวอย่าง", "Play preview"],
   menu:["เมนูหลัก", "Main menu"],

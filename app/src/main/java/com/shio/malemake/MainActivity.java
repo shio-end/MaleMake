@@ -223,6 +223,20 @@ public final class MainActivity extends Activity {
             return;
         }
         try {
+            if (Reddit.supported(sitePage)) {
+                String source=Reddit.parse(sitePage,data.getStringExtra("result"));
+                current=null;
+                send("checkingReddit","");
+                int token=++attempt;
+                pending=work.submit(() -> {
+                    try {
+                        deliver(token,Engine.inspect(getApplicationContext(),source));
+                    } catch (Exception error) {
+                        runOnUiThread(() -> { if (attempt==token) sendError(Engine.problem(error)); });
+                    }
+                });
+                return;
+            }
             current=SiteVideo.parse(sitePage,data.getStringExtra("result"));
             send("clip",current.view.toString());
             if (BuildConfig.SITE_FIXTURE) {
@@ -235,6 +249,35 @@ public final class MainActivity extends Activity {
             }
         } catch (Exception e) {
             sendError(R.string.site_check_failed);
+        }
+    }
+
+    private void deliver(int token,Clip result) {
+        runOnUiThread(() -> {
+            if (attempt!=token) return;
+            current=result;
+            send("clip",result.view.toString());
+        });
+    }
+
+    private void inspectPost(String link,int token) throws Exception {
+        Reddit.Target target=Reddit.resolve(link,Reddit::read);
+        if (target.watch!=null) {
+            deliver(token,Engine.inspect(getApplicationContext(),target.watch));
+            return;
+        }
+        try {
+            deliver(token,Engine.inspect(getApplicationContext(),target.page));
+        } catch (Exception error) {
+            int reason=Engine.problem(error);
+            if (reason!=R.string.restricted && reason!=R.string.no_video &&
+                    reason!=R.string.invalid_video && reason!=R.string.one_video && reason!=R.string.network)
+                throw error;
+            runOnUiThread(() -> {
+                if (attempt!=token) return;
+                sitePage=target.page;
+                send("reddit",android.net.Uri.parse(sitePage).getHost());
+            });
         }
     }
 
@@ -285,7 +328,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void clear() { runOnUiThread(MainActivity.this::reset); }
         @JavascriptInterface public void openSite() {
             runOnUiThread(() -> {
-                if (!resumed || SiteVideo.id(sitePage)==null) return;
+                if (!resumed || (SiteVideo.id(sitePage)==null && !Reddit.supported(sitePage))) return;
                 try {
                     startActivityForResult(new Intent(MainActivity.this,SiteActivity.class)
                             .putExtra("link",sitePage).putExtra("english",english()),SITE_REQUEST);
@@ -307,18 +350,17 @@ public final class MainActivity extends Activity {
                 int token = attempt;
                 pending = work.submit(() -> {
                     try {
+                        if (Reddit.supported(link)) {
+                            inspectPost(link,token);
+                            return;
+                        }
                         String address=Bili.resolve(link,Bili::redirect);
                         if (Bili.series(address)) {
                             String list=Bili.episodes(address,Aki.read(address)).toString();
                             runOnUiThread(() -> { if (attempt==token) send("episodes",list); });
                             return;
                         }
-                        Clip result = Engine.inspect(getApplicationContext(),address);
-                        runOnUiThread(() -> {
-                            if (attempt != token) return;
-                            current=result;
-                            send("clip",result.view.toString());
-                        });
+                        deliver(token,Engine.inspect(getApplicationContext(),address));
                     } catch (Exception e) {
                         runOnUiThread(() -> { if (attempt==token) sendError(Engine.problem(e)); });
                     }

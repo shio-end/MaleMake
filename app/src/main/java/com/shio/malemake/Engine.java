@@ -42,6 +42,8 @@ final class Engine {
     static Clip inspect(Context ctx, String link) throws Exception {
         if (!Clip.web(link)) throw new IllegalArgumentException("url");
         if (Clip.landing(link)) throw new IllegalArgumentException("single");
+        String redgifs=Reddit.watch(link);
+        if (redgifs!=null) link=redgifs;
         String fairy = Fairy.episode(link);
         if (fairy != null) return Fairy.inspect(fairy, Fairy::read);
         String episode = Aki.episode(link);
@@ -49,6 +51,16 @@ final class Engine {
         YoutubeDLRequest req = request(ctx,link).addOption("--simulate").addOption("--dump-single-json");
         String json = YoutubeDL.getInstance().execute(req).getOut();
         JSONObject data = new JSONObject(json);
+        // A Reddit extractor can delegate to RedGIFs. Use the returned watch URL
+        // for the download too, so saving never requires another Reddit lookup.
+        if (Reddit.supported(link) && "RedGifs".equalsIgnoreCase(data.optString("extractor_key"))) {
+            redgifs=Reddit.watch(data.optString("webpage_url"));
+        }
+        if (redgifs!=null) {
+            Clip result=new Clip(redgifs,data);
+            result.view.put("host","RedGIFs");
+            return result;
+        }
         return episode == null ? new Clip(link,data) : Aki.original(link,data);
     }
 
@@ -108,7 +120,7 @@ final class Engine {
         if (msg.equals("fairy")) return R.string.fairy_missing;
         if (msg.equals("aki")) return R.string.aki_missing;
         if (msg.equals("single")) return R.string.one_video;
-        if (msg.contains("403") || msg.contains("sign in") || msg.contains("login") || msg.contains("captcha") || msg.contains("bot"))
+        if (msg.contains("403") || msg.contains("authentication is required") || msg.contains("sign in") || msg.contains("login") || msg.contains("captcha") || msg.contains("bot"))
             return R.string.restricted;
         if (msg.contains("drm")) return R.string.drm;
         if (msg.contains("no space") || msg.contains("enospc")) return R.string.no_space;

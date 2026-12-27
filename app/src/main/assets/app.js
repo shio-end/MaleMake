@@ -63,12 +63,12 @@ function controls() {
   const busy=state.phase==='active';
   const hasLink=$('url').value.trim().length>0;
   $('clear').hidden=!hasLink;
-  $('sitePanel').hidden=!site || !!clip;
+  $('sitePanel').hidden=!site || !!clip || reading;
   $('reopen').hidden=!site || !clip || busy;
   $('episode').disabled=reading;
   $('action').disabled=reading || (busy && !!clip);
   $('action').textContent=reading?t('reading'):clip?(busy?t('downloading'):t('download')):
-    site?t('openSite'):!$('series').hidden?t('checkEpisode'):hasLink?t('inspect'):t('pasteCheck');
+    site?t(site==='reddit'?'openReddit':'openSite'):!$('series').hidden?t('checkEpisode'):hasLink?t('inspect'):t('pasteCheck');
   $('action').prepend(icon(clip?'down':site?'shield':hasLink?'arrow':'down'));
   $('job').hidden=page!==1 || !state.phase;
   $('speed').hidden=!busy;
@@ -241,8 +241,23 @@ function receive(event,payload) {
       show(1);
       if(payload) inspect(); else error(messages.noLink);
       break;
+    case 'checkingReddit':
+      reading=true;
+      clip=null;
+      $('intro').hidden=false;
+      $('details').hidden=true;
+      visual();
+      controls();
+      break;
+    case 'reddit':
     case 'site':
-      site=true;
+      site=event;
+      for(const part of ['Title','Help','Note']) {
+        const node=$('sitePanel').querySelector('[data-t$="'+part+'"]');
+        node.dataset.t=event+part;
+        node.textContent=t(node.dataset.t);
+      }
+      $('siteBadge').textContent=site==='reddit'?'RedGIFs':'18+';
       reading=false;
       $('siteDomain').textContent=payload;
       controls();

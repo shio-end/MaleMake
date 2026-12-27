@@ -66,6 +66,41 @@ final class LayoutProbe {
         }
     }
 
+    /** Exercise the production post reader offline on Android's WebView. */
+    private void redditPost() throws Exception {
+        String script;
+        try (java.util.Scanner source=new java.util.Scanner(
+                test.getTargetContext().getAssets().open("reddit-post.js"),"UTF-8")) {
+            script=source.useDelimiter("\\A").next();
+        }
+        expect("Reddit post, consent and embedded RedGIFs", """
+                const location=new URL('https://www.reddit.com/r/demo/comments/ab1234/example/?ref=share');
+                const fixture=document.createElement('div');
+                fixture.innerHTML=`
+                  <shreddit-post id="t3_other" content-href="https://redgifs.com/watch/related">Other</shreddit-post>
+                  <shreddit-post id="t3_ab1234" nsfw>
+                    <shreddit-comment><shreddit-embed src="https://redgifs.com/ifr/reply">Reply</shreddit-embed></shreddit-comment>
+                    <div class="promoted"><shreddit-embed src="https://redgifs.com/ifr/advert">Ad</shreddit-embed></div>
+                    <div class="player">Player</div>
+                  </shreddit-post>
+                  <div aria-modal="true">Consent</div>`;
+                document.body.append(fixture);
+                try {
+                  const parse=()=>(
+                """ + script + """
+                  );
+                  if (parse().error!=='gate') return false;
+                  fixture.querySelector('[aria-modal]').remove();
+                  if (parse().error!=='gate') return false;
+                  fixture.querySelector('.player').attachShadow({mode:'open'}).innerHTML=
+                    '<shreddit-embed src="https://redgifs.com/ifr/ExampleClip?embed=1">Example</shreddit-embed>';
+                  const result=parse();
+                  return result.id==='ab1234' && result.url==='https://www.redgifs.com/watch/exampleclip'
+                    && result.page===location.origin+location.pathname;
+                } finally { fixture.remove(); }
+                """);
+    }
+
     void run() throws Exception {
         String geometry="const rect=q=>document.querySelector(q).getBoundingClientRect();"
                 +"const form=rect('#editor'), nav=rect('nav'), recent=rect('#files');"
@@ -75,6 +110,7 @@ final class LayoutProbe {
         expect("phone portrait",geometry+"if (document.readyState!=='complete' || !document.body.classList.contains('home')) return false;"
                 +"document.querySelector('#url').value='"+link+"';"
                 +"return fits && innerWidth<600 && recent.top>=form.bottom;");
+        redditPost();
         // The CI workflow configures a 720x1440 AVD at 280 dpi.
         try {
             resize("1200x1920");

@@ -65,4 +65,10 @@
     <string name="bili_episode">No episodes were listed. Paste a direct BiliBili episode link.</string>
     <string name="region">The site does not offer this video in your region.</string>
     <string name="premium">The site requires a membership for this video.</string>
+    <string name="reddit_check">Check post</string>
+    <string name="reddit_instructions">Once the RedGIFs clip is visible in the original post, tap Check post.</string>
+    <string name="reddit_gate">Complete any checks on Reddit yourself. Try again when the clip is visible.</string>
+    <string name="reddit_return">When you are done, tap Reload to return to the original post.</string>
+    <string name="reddit_missing">No RedGIFs link found in this post. Wait for the clip to appear or share its link directly from RedGIFs.</string>
+    <string name="reddit_denied">Reddit declined to open this post here. If you can view it in Reddit, share the video link directly from RedGIFs.</string>
 </resources>

@@ -23,13 +23,16 @@ public final class SiteActivity extends Activity {
     private Button check;
     private ProgressBar progress;
     private int navigation;
-    private boolean failed;
+    private boolean failed,reddit;
+    private volatile String post;
 
     @android.annotation.SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         link=getIntent().getStringExtra("link");
-        if (SiteVideo.id(link)==null || !android.app.Application.getProcessName().equals(getPackageName()+":site")) {
+        reddit=Reddit.supported(link);
+        post=link;
+        if ((!reddit && SiteVideo.id(link)==null) || !android.app.Application.getProcessName().equals(getPackageName()+":site")) {
             finish();
             return;
         }
@@ -38,7 +41,7 @@ public final class SiteActivity extends Activity {
             configured=true;
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        try (InputStream input=getAssets().open("verify-player.js");
+        try (InputStream input=getAssets().open(reddit?"reddit-post.js":"verify-player.js");
              BufferedReader reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))) {
             StringBuilder source=new StringBuilder();
             for (String line; (line=reader.readLine())!=null;) source.append(line).append('\n');
@@ -63,7 +66,7 @@ public final class SiteActivity extends Activity {
         page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         page.setWebChromeClient(new WebChromeClient());
         page.setDownloadListener((url,agent,disposition,mime,size) ->
-                hint(Lang.text(SiteActivity.this,R.string.site_choose)));
+                hint(Lang.text(SiteActivity.this,reddit?R.string.reddit_instructions:R.string.site_choose)));
         page.setWebViewClient(new SiteClient());
         CookieManager cookies=CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -71,7 +74,7 @@ public final class SiteActivity extends Activity {
         // Also clear a previous session interrupted by Android killing this process.
         WebStorage.getInstance().deleteAllData();
         cookies.removeAllCookies(ignored -> {
-            if (page!=null && !isFinishing()) page.loadUrl(link);
+            if (page!=null && !isFinishing()) page.loadUrl(post);
         });
     }
 
@@ -110,7 +113,7 @@ public final class SiteActivity extends Activity {
         domain.setText(Uri.parse(link).getHost());
         bar.addView(domain,new LinearLayout.LayoutParams(0,-2,1));
         Button refresh=button(Lang.text(SiteActivity.this,R.string.reload),0xffffffff);
-        refresh.setOnClickListener(v -> { if (page!=null) page.loadUrl(link); });
+        refresh.setOnClickListener(v -> { if (page!=null) page.loadUrl(post); });
         bar.addView(refresh,-2,dp(52));
         root.addView(bar,-1,-2);
         progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);
@@ -128,7 +131,7 @@ public final class SiteActivity extends Activity {
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         message.setPadding(0,0,0,dp(8));
         panel.addView(message,-1,-2);
-        check=button(Lang.text(SiteActivity.this,R.string.check_video),0xffffffff);
+        check=button(Lang.text(SiteActivity.this,reddit?R.string.reddit_check:R.string.check_video),0xffffffff);
         check.setTypeface(Typeface.DEFAULT_BOLD);
         check.setTextSize(17);
         GradientDrawable bg=new GradientDrawable();
@@ -149,11 +152,21 @@ public final class SiteActivity extends Activity {
     }
     private void hint(String text) { message.setText(text); }
 
+    private boolean same(String url) {
+        return reddit?Reddit.same(post,url):SiteVideo.sameClip(link,url);
+    }
+    private boolean navigationAllowed(String url) {
+        return same(url) || (reddit && Reddit.login(url));
+    }
+    private boolean resource(String url) {
+        return reddit?Reddit.resource(url):SiteVideo.resource(url);
+    }
+
     private final class SiteClient extends WebViewClient {
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             String url=r.getUrl().toString();
-            if (!r.isForMainFrame()) return !SiteVideo.resource(url);
-            if (SiteVideo.sameClip(link,url)) return false;
+            if (!r.isForMainFrame()) return !resource(url);
+            if (navigationAllowed(url)) return false;
             hint(Lang.text(SiteActivity.this,R.string.site_changed));
             return true;
         }
@@ -167,27 +180,34 @@ public final class SiteActivity extends Activity {
                     return new WebResourceResponse("text/plain","UTF-8",null);
                 }
             }
-            if (r.isForMainFrame()?SiteVideo.sameClip(link,url):SiteVideo.resource(url)) return null;
+            if (r.isForMainFrame()?navigationAllowed(url):resource(url)) return null;
             return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
         }
         @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon) {
             navigation++;
             failed=false;
             enable(false);
-            if (!SiteVideo.sameClip(link,url)) {
+            if (!navigationAllowed(url)) {
                 v.stopLoading();
                 fail(Lang.text(SiteActivity.this,R.string.site_redirect));
                 return;
             }
+            if (reddit && Reddit.postId(url)!=null) post=url;
             domain.setText(Uri.parse(url).getHost());
             progress.setVisibility(View.VISIBLE);
             hint(Lang.text(SiteActivity.this,R.string.site_loading));
         }
         @Override public void onPageFinished(WebView v,String url) {
-            if (failed || !SiteVideo.sameClip(link,url) || !SiteVideo.sameClip(link,v.getUrl())) return;
+            if (failed || !navigationAllowed(url) || !navigationAllowed(v.getUrl())) return;
+            if (reddit && Reddit.postId(v.getUrl())==null) {
+                progress.setVisibility(View.INVISIBLE);
+                enable(false);
+                hint(Lang.text(SiteActivity.this,R.string.reddit_return));
+                return;
+            }
             progress.setVisibility(View.INVISIBLE);
             enable(true);
-            hint(Lang.text(SiteActivity.this,R.string.site_instructions));
+            hint(Lang.text(SiteActivity.this,reddit?R.string.reddit_instructions:R.string.site_instructions));
         }
         private void fail(String text) {
             failed=true;
@@ -211,20 +231,33 @@ public final class SiteActivity extends Activity {
             if (r.isForMainFrame()) fail(Lang.text(SiteActivity.this,R.string.site_open_failed));
         }
         @Override public void onReceivedHttpError(WebView v,WebResourceRequest r,WebResourceResponse response) {
-            if (r.isForMainFrame()) fail(Lang.text(SiteActivity.this,R.string.site_http,response.getStatusCode()));
+            if (!r.isForMainFrame()) return;
+            int status=response.getStatusCode();
+            if (reddit && (status==401 || status==403)) fail(Lang.text(SiteActivity.this,R.string.reddit_denied));
+            else fail(Lang.text(SiteActivity.this,R.string.site_http,status));
         }
     }
 
     private void inspect() {
-        if (page==null || failed || !SiteVideo.sameClip(link,page.getUrl())) return;
+        if (page==null || failed || !same(page.getUrl()) || (reddit && Reddit.postId(page.getUrl())==null)) return;
         int token=navigation;
         enable(false);
         page.evaluateJavascript(script,raw -> {
             if (page==null || isFinishing() || token!=navigation || failed ||
-                    !SiteVideo.sameClip(link,page.getUrl())) return;
+                    !same(page.getUrl()) || (reddit && Reddit.postId(page.getUrl())==null)) return;
             enable(true);
             try {
                 if (raw==null || raw.length()>SiteVideo.MAX_RESULT) throw new IllegalArgumentException();
+                if (reddit) {
+                    if ("gate".equals(new JSONObject(raw).optString("error"))) {
+                        hint(Lang.text(this,R.string.reddit_gate));
+                        return;
+                    }
+                    Reddit.parse(post,raw);
+                    setResult(RESULT_OK,new Intent().putExtra("result",raw));
+                    finish();
+                    return;
+                }
                 switch (new JSONObject(raw).optString("error")) {
                     case "gate" -> { hint(Lang.text(SiteActivity.this,R.string.site_gate)); return; }
                     case "play" -> { hint(Lang.text(SiteActivity.this,R.string.site_play)); return; }
@@ -234,7 +267,7 @@ public final class SiteActivity extends Activity {
                 setResult(RESULT_OK,new Intent().putExtra("result",raw));
                 finish();
             } catch (Exception invalid) {
-                hint(Lang.text(SiteActivity.this,R.string.site_no_mp4));
+                hint(Lang.text(SiteActivity.this,reddit?R.string.reddit_missing:R.string.site_no_mp4));
             }
         });
     }
