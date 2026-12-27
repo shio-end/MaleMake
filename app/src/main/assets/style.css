@@ -98,6 +98,12 @@ form>i svg{width:20px}
 #title,#host{overflow-wrap:anywhere;display:block}
 #host{margin:4px 0 14px}
 #quality{font-weight:600}
+#biliMax{width:fit-content;max-width:100%;padding:4px 11px;border-radius:14px;background:#d7f6ef;color:#04685c;font-weight:600;font-size:14px;margin-left:auto}
+#details.bili #choices{flex:1 0 100%;flex-wrap:wrap;overflow:visible;gap:6px}
+#details.bili #choices button{flex:1 1 56px;padding:10px 4px;min-height:40px;font-size:14px}
+#details.bili #quality{align-items:baseline;flex-wrap:wrap}
+#biliExplain{color:#426678;font-size:13px;line-height:1.5;margin:8px 4px;text-align:center}
+#checkBili{padding:7px 10px;gap:7px}
 #quality>span{flex:none}
 #choices{min-width:0}
 #facts{flex-wrap:wrap}

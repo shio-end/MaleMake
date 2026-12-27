@@ -1,6 +1,14 @@
 'use strict';
 // Thai is the original default. Website titles and file names keep their source language.
 const messages={
+  biliTitle:["ตรวจคุณภาพวิดีโอ","Check video quality"],
+  biliHelp:["เปิดวิดีโอบน BiliBili เข้าสู่ระบบถ้าจำเป็น แล้วเล่นวิดีโอและแตะ “ตรวจคุณภาพ”","Open BiliBili and sign in if needed. Play the video and tap Check quality."],
+  biliNote:["แอปใช้เฉพาะไฟล์ที่เว็บไซต์ให้เข้าถึง ระบบดาวน์โหลดไม่ได้รับรหัสผ่านหรือคุกกี้","Available files depend on your access. The downloader receives no password or cookies."],
+  openBili:["ตรวจคุณภาพบน BiliBili","Check quality on BiliBili"],
+  biliMax:["สูงสุดที่พบ {0}","Highest available {0}"],
+  biliAvailable:["คุณภาพจาก BiliBili","BiliBili quality"],
+  biliGuest:["ถ้าในเว็บดูได้ชัดกว่านี้ ให้ตรวจอีกครั้งด้วยบัญชี BiliBili ของคุณ","If the website offers higher quality, check again with your BiliBili account."],
+  biliPlayer:["ตรวจจากตัวเล่นแล้ว คุณภาพขึ้นอยู่กับไฟล์ต้นทางและสิทธิ์ของบัญชี","Checked in the player. Quality depends on the source and your access."],
   redditTitle:["ตรวจวิดีโอในโพสต์", "Check post for video"],
   redditHelp:["ทำตามขั้นตอนบน Reddit เมื่อเห็นคลิปในโพสต์ ให้แตะ “ตรวจโพสต์นี้”", "Open the post and complete any steps Reddit requires. When the Reddit or RedGIFs video appears, tap Check post."],
   redditNote:["โพสต์อาจมีเนื้อหาสำหรับผู้ใหญ่ หน้าต่างนี้แยกจาก Chrome ระบบดาวน์โหลดจะรับเฉพาะลิงก์วิดีโอ ไม่รับคุกกี้หรือรหัสผ่าน", "The post may contain adult content. This window is separate from Chrome. Only the video link is passed to the downloader. Cookies and passwords stay separate."],

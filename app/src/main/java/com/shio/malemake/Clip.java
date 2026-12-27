@@ -11,6 +11,8 @@ import java.util.regex.*;
 final class Clip {
     final String link, title;
     final JSONObject view;
+    // Kept in memory for the native service only. Never part of view.
+    String biliResult;
     final List<String> direct = new ArrayList<>();
     final List<String> selectors = new ArrayList<>();
 

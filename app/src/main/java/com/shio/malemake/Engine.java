@@ -82,6 +82,7 @@ final class Engine {
         String episode = Aki.episode(link);
         if (episode != null) link = Aki.resolve(episode, Aki::read);
         JSONObject data=metadata(ctx,link);
+        if (Bili.videoKey(link)!=null) return BiliStreams.inspect(link,data);
         // A Reddit extractor can delegate to RedGIFs. Use the returned watch URL
         // for the download too, so saving never requires another Reddit lookup.
         if (Reddit.supported(link) && "RedGifs".equalsIgnoreCase(data.optString("extractor_key"))) {
@@ -95,19 +96,20 @@ final class Engine {
         return episode == null ? new Clip(link,data) : Aki.original(link,data);
     }
 
-    static File save(Context ctx, String link, String selector, String direct, File dir, Meter.Listener report) throws Exception {
+    static File save(Context ctx, String link, String selector, String direct, String biliResult, File dir, Meter.Listener report) throws Exception {
         if (!selector.matches("[a-zA-Z0-9_.-]+(\\+[a-zA-Z0-9_.-]+)?")) throw new IllegalArgumentException();
         int parallel=ctx.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("parallel",RangeDownload.MAX_WORKERS);
         if (SiteVideo.id(link)!=null)
             return SiteDownload.save(link,selector,direct,dir,parallel,report);
-        File accelerated=RangeDownload.tryMp4(direct,dir,parallel,report);
+        File accelerated=biliResult==null?RangeDownload.tryMp4(direct,dir,parallel,report):null;
         if (accelerated!=null) return accelerated;
         if (Thread.interrupted()) throw new InterruptedException();
         YoutubeDLRequest req;
-        if (Fairy.master(link)) {
+        if (biliResult!=null || Fairy.master(link)) {
             init(ctx);
             File input = new File(dir,"stream.json");
-            JSONObject media = Fairy.manifest(link,Fairy::read,selector);
+            JSONObject media = biliResult!=null ? BiliStreams.manifest(link,biliResult,selector)
+                    : Fairy.manifest(link,Fairy::read,selector);
             try (FileOutputStream out = new FileOutputStream(input)) {
                 out.write(media.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
             }
@@ -116,6 +118,8 @@ final class Engine {
         } else {
             req = request(ctx,link);
         }
+        if (Bili.videoKey(link)!=null && selector.contains("+"))
+            req.addOption("--merge-output-format","mp4");
         req.addOption("-f",selector)
             .addOption("--concurrent-fragments",parallel).addOption("--buffer-size","128K")
             .addOption("--abort-on-unavailable-fragments").addOption("--newline")
@@ -140,10 +144,12 @@ final class Engine {
     static int problem(Exception error) {
         if (error instanceof RangeDownload.RateLimited) return R.string.rate_limited;
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
+        if (msg.equals("biliquality")) return R.string.bili_quality_missing;
+        if (msg.equals("bilichanged")) return R.string.bili_changed;
         if (msg.equals("bili")) return R.string.bili_link;
         if (msg.equals("biliepisode")) return R.string.bili_episode;
         if (msg.contains("geo restriction") || msg.contains("geo-restricted")
-                || msg.contains("not available from your location") || msg.contains("not available in your country"))
+                || msg.contains("版权地区受限") || msg.contains("not available from your location") || msg.contains("not available in your country"))
             return R.string.region;
         if (msg.contains("premium") || msg.contains("members-only")) return R.string.premium;
         if (msg.equals("sitedenied")) return R.string.site_denied;

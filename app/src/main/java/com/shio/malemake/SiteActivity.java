@@ -23,7 +23,7 @@ public final class SiteActivity extends Activity {
     private Button check;
     private ProgressBar progress;
     private int navigation;
-    private boolean failed,reddit;
+    private boolean failed,reddit,bili;
     private volatile String post;
 
     @android.annotation.SuppressLint("SetJavaScriptEnabled")
@@ -31,8 +31,9 @@ public final class SiteActivity extends Activity {
         super.onCreate(state);
         link=getIntent().getStringExtra("link");
         reddit=Reddit.supported(link);
+        bili=Bili.videoKey(link)!=null;
         post=link;
-        if ((!reddit && SiteVideo.id(link)==null) || !android.app.Application.getProcessName().equals(getPackageName()+":site")) {
+        if ((!reddit && !bili && SiteVideo.id(link)==null) || !android.app.Application.getProcessName().equals(getPackageName()+":site")) {
             finish();
             return;
         }
@@ -41,7 +42,7 @@ public final class SiteActivity extends Activity {
             configured=true;
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        try (InputStream input=getAssets().open(reddit?"reddit-post.js":"verify-player.js");
+        try (InputStream input=getAssets().open(bili?"bili-player.js":reddit?"reddit-post.js":"verify-player.js");
              BufferedReader reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))) {
             StringBuilder source=new StringBuilder();
             for (String line; (line=reader.readLine())!=null;) source.append(line).append('\n');
@@ -66,7 +67,7 @@ public final class SiteActivity extends Activity {
         page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         page.setWebChromeClient(new WebChromeClient());
         page.setDownloadListener((url,agent,disposition,mime,size) ->
-                hint(Lang.text(SiteActivity.this,reddit?R.string.reddit_instructions:R.string.site_choose)));
+                hint(Lang.text(SiteActivity.this,bili?R.string.bili_instructions:reddit?R.string.reddit_instructions:R.string.site_choose)));
         page.setWebViewClient(new SiteClient());
         CookieManager cookies=CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -131,7 +132,7 @@ public final class SiteActivity extends Activity {
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         message.setPadding(0,0,0,dp(8));
         panel.addView(message,-1,-2);
-        check=button(Lang.text(SiteActivity.this,reddit?R.string.reddit_check:R.string.check_video),0xffffffff);
+        check=button(Lang.text(SiteActivity.this,bili?R.string.bili_check:reddit?R.string.reddit_check:R.string.check_video),0xffffffff);
         check.setTypeface(Typeface.DEFAULT_BOLD);
         check.setTextSize(17);
         GradientDrawable bg=new GradientDrawable();
@@ -153,13 +154,13 @@ public final class SiteActivity extends Activity {
     private void hint(String text) { message.setText(text); }
 
     private boolean same(String url) {
-        return reddit?Reddit.same(post,url):SiteVideo.sameClip(link,url);
+        return bili?BiliStreams.same(link,url):reddit?Reddit.same(post,url):SiteVideo.sameClip(link,url);
     }
     private boolean navigationAllowed(String url) {
-        return same(url) || (reddit && Reddit.login(url));
+        return same(url) || (reddit && Reddit.login(url)) || (bili && BiliStreams.login(url));
     }
     private boolean resource(String url) {
-        return reddit?Reddit.resource(url):SiteVideo.resource(url);
+        return bili?BiliStreams.resource(url):reddit?Reddit.resource(url):SiteVideo.resource(url);
     }
 
     private final class SiteClient extends WebViewClient {
@@ -199,15 +200,15 @@ public final class SiteActivity extends Activity {
         }
         @Override public void onPageFinished(WebView v,String url) {
             if (failed || !navigationAllowed(url) || !navigationAllowed(v.getUrl())) return;
-            if (reddit && Reddit.postId(v.getUrl())==null) {
+            if ((reddit && Reddit.postId(v.getUrl())==null) || (bili && !same(v.getUrl()))) {
                 progress.setVisibility(View.INVISIBLE);
                 enable(false);
-                hint(Lang.text(SiteActivity.this,R.string.reddit_return));
+                hint(Lang.text(SiteActivity.this,bili?R.string.bili_return:R.string.reddit_return));
                 return;
             }
             progress.setVisibility(View.INVISIBLE);
             enable(true);
-            hint(Lang.text(SiteActivity.this,reddit?R.string.reddit_instructions:R.string.site_instructions));
+            hint(Lang.text(SiteActivity.this,bili?R.string.bili_instructions:reddit?R.string.reddit_instructions:R.string.site_instructions));
         }
         private void fail(String text) {
             failed=true;
@@ -238,38 +239,69 @@ public final class SiteActivity extends Activity {
         }
     }
 
+    private boolean ready(int token) {
+        return page!=null && !isFinishing() && token==navigation && !failed && same(page.getUrl())
+                && (!reddit || Reddit.postId(page.getUrl())!=null);
+    }
+
     private void inspect() {
-        if (page==null || failed || !same(page.getUrl()) || (reddit && Reddit.postId(page.getUrl())==null)) return;
-        int token=navigation;
+        if (!ready(navigation)) return;
+        int token=++navigation;
         enable(false);
-        page.evaluateJavascript(script,raw -> {
-            if (page==null || isFinishing() || token!=navigation || failed ||
-                    !same(page.getUrl()) || (reddit && Reddit.postId(page.getUrl())==null)) return;
-            enable(true);
-            try {
-                if (raw==null || raw.length()>SiteVideo.MAX_RESULT) throw new IllegalArgumentException();
-                if (reddit) {
-                    if ("gate".equals(new JSONObject(raw).optString("error"))) {
-                        hint(Lang.text(this,R.string.reddit_gate));
-                        return;
-                    }
-                    Reddit.parse(post,raw);
-                    setResult(RESULT_OK,new Intent().putExtra("result",raw));
-                    finish();
-                    return;
-                }
-                switch (new JSONObject(raw).optString("error")) {
-                    case "gate" -> { hint(Lang.text(SiteActivity.this,R.string.site_gate)); return; }
-                    case "play" -> { hint(Lang.text(SiteActivity.this,R.string.site_play)); return; }
-                    case "protected" -> { hint(Lang.text(SiteActivity.this,R.string.drm)); return; }
+        if (bili) {
+            hint(Lang.text(this,R.string.bili_checking));
+            String slot=JSONObject.quote("__mmBili"+token);
+            page.evaluateJavascript(script+"("+slot+")",ignored -> pollQuality(token,slot,0));
+        } else page.evaluateJavascript(script,raw -> checked(token,raw));
+    }
+
+    // evaluateJavascript does not await a Promise. Poll only this one request
+    // on the original episode, without installing an Android bridge on the site.
+    private void pollQuality(int token,String slot,int attempt) {
+        if (!ready(token)) return;
+        String read="(()=>{const data=window["+slot+"]; if(data) delete window["+slot+"];return data})()";
+        page.evaluateJavascript(read,raw -> {
+            if (!ready(token)) return;
+            if ((raw==null || raw.equals("null")) && attempt<60)
+                page.postDelayed(() -> pollQuality(token,slot,attempt+1),250);
+            else checked(token,raw);
+        });
+    }
+
+    private void checked(int token,String raw) {
+        if (!ready(token)) return;
+        enable(true);
+        try {
+            if (raw==null || raw.length()>SiteVideo.MAX_RESULT) throw new IllegalArgumentException();
+            String error=new JSONObject(raw).optString("error");
+            if (bili) {
+                int problem=switch (error) {
+                    case "protected" -> R.string.drm;
+                    case "region" -> R.string.region;
+                    case "login" -> R.string.bili_login;
+                    case "preview" -> R.string.premium;
+                    case "play" -> R.string.bili_instructions;
+                    case "" -> 0;
+                    default -> R.string.bili_quality_missing;
+                };
+                if (problem!=0) { hint(Lang.text(this,problem)); return; }
+                BiliStreams.parse(link,raw);
+            } else if (reddit) {
+                if ("gate".equals(error)) { hint(Lang.text(this,R.string.reddit_gate)); return; }
+                Reddit.parse(post,raw);
+            } else {
+                switch (error) {
+                    case "gate" -> { hint(Lang.text(this,R.string.site_gate)); return; }
+                    case "play" -> { hint(Lang.text(this,R.string.site_play)); return; }
+                    case "protected" -> { hint(Lang.text(this,R.string.drm)); return; }
                 }
                 SiteVideo.parse(link,raw);
-                setResult(RESULT_OK,new Intent().putExtra("result",raw));
-                finish();
-            } catch (Exception invalid) {
-                hint(Lang.text(SiteActivity.this,reddit?R.string.reddit_missing:R.string.site_no_mp4));
             }
-        });
+            setResult(RESULT_OK,new Intent().putExtra("result",raw));
+            finish();
+        } catch (Exception invalid) {
+            hint(Lang.text(this,bili?R.string.bili_quality_missing:reddit?R.string.reddit_missing:R.string.site_no_mp4));
+        }
     }
     @Override protected void onPause() {
         if (page!=null) page.onPause();

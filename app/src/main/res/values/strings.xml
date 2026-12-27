@@ -71,4 +71,12 @@
     <string name="reddit_return">When you are done, tap Reload to return to the original post.</string>
     <string name="reddit_missing">Could not identify a single clip. Play the Reddit or RedGIFs video in this post and tap Check post again.</string>
     <string name="reddit_denied">Reddit declined to open this post here. If you can view it in the Reddit app, try sharing the link from the video player.</string>
+    <string name="bili_check">Check quality</string>
+    <string name="bili_instructions">Sign in if needed. Select a quality on BiliBili and play the video before tapping Check quality.</string>
+    <string name="bili_checking">Checking available BiliBili qualities…</string>
+    <string name="bili_return">After signing in, tap Reload to return to the original video.</string>
+    <string name="bili_login">BiliBili requires sign-in or verification on its website.</string>
+    <string name="bili_quality_missing">No supported files were returned. Try playing the video again or close to keep the previous choices.</string>
+    <string name="bili_lower">The player returned a lower resolution. Your previous choices are still available.</string>
+    <string name="bili_changed">The file resolution changed. Check quality again before saving.</string>
 </resources>

@@ -53,6 +53,13 @@ final class Bili {
         return "https://www.bilibili.tv"+URI.create(link).getRawPath().replace("/media/","/play/").replaceFirst("/$","");
     }
 
+    static String videoKey(String link) {
+        Matcher m=path(link);
+        if (m==null) return null;
+        if ("video".equals(m.group(1))) return "video/"+m.group(2);
+        return m.group(3)==null ? null : "play/"+m.group(2)+"/"+m.group(3);
+    }
+
     static boolean series(String link) {
         Matcher m=path(link);
         return m!=null && !m.group(1).equals("video") && m.group(3)==null;

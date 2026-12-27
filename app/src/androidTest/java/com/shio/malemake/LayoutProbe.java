@@ -170,5 +170,17 @@ final class LayoutProbe {
                     .equals(english?"Downloading":"กำลังดาวน์โหลด"))
                 throw new AssertionError("Notification language did not follow "+locale);
         }
+        expect("BiliBili quality matches the highest supplied stream", """
+                const load=heights=>details({title:'Demo',host:'BiliBili',source:'bili',
+                    quality:heights.map(height=>({height,ext:'mp4',size:0}))});
+                const chosen=()=>document.querySelector('#choices .chosen').textContent;
+                load([360,480]);
+                if (chosen()!=='480p' || document.querySelector('#choices').children.length!==2
+                     || document.querySelector('#biliCheck').hidden) return false;
+                load([360,480,720,1080,1440]);
+                if (chosen()!=='1440p') return false;
+                document.querySelector('#choices button:nth-child(4)').click();
+                return chosen()==='1080p' && document.body.scrollWidth<=innerWidth;
+                """);
     }
 }

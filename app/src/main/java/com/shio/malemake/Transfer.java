@@ -51,6 +51,9 @@ public final class Transfer extends Service {
         try {
             ctx.startForegroundService(new Intent(ctx,Transfer.class).putExtra("link",clip.link)
                     .putExtra("direct",clip.direct.get(index))
+                    .putExtra("biliResult",clip.biliResult)
+                    .putExtra("biliHeight",Bili.videoKey(clip.link)==null?0:
+                            clip.view.optJSONArray("quality").optJSONObject(index).optInt("height"))
                     .putExtra("title",clip.title).putExtra("selector",clip.selectors.get(index)));
         } catch (RuntimeException e) {
             update("error",R.string.start_error,-1);
@@ -92,7 +95,7 @@ public final class Transfer extends Service {
                 clean(root);
                 if (!dir.mkdirs()) throw new IOException();
                 File result = Engine.save(this,intent.getStringExtra("link"),intent.getStringExtra("selector"),
-                        intent.getStringExtra("direct"),dir,(p,speed) -> {
+                        intent.getStringExtra("direct"),intent.getStringExtra("biliResult"),dir,(p,speed) -> {
                     update("active",R.string.downloading,p,speed);
                     if (android.os.SystemClock.elapsedRealtime()-lastNotify>850 || (!sentSpeed && !speed.isEmpty())) {
                         post(ID,R.string.downloading,p,speed,true);
@@ -101,6 +104,7 @@ public final class Transfer extends Service {
                     }
                 });
                 if (Thread.interrupted()) throw new InterruptedException();
+                verifyHeight(result,intent.getIntExtra("biliHeight",0));
                 update("active",R.string.saving,99);
                 post(ID,R.string.saving,99,"",true);
                 Library.publish(this,result,intent.getStringExtra("title"));
@@ -121,6 +125,21 @@ public final class Transfer extends Service {
         },"transfer");
         worker.start();
         return START_NOT_STICKY;
+    }
+
+    // Format numbers can change when a site refreshes a playlist. Do not
+    // publish a different resolution under the quality the user selected.
+    private static void verifyHeight(File file,int expected) throws IOException {
+        if (expected<=0) return;
+        android.media.MediaMetadataRetriever probe=new android.media.MediaMetadataRetriever();
+        try {
+            probe.setDataSource(file.getAbsolutePath());
+            int h=Integer.parseInt(probe.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+            int w=Integer.parseInt(probe.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+            if (Math.min(h,w)!=expected) throw new IOException("bilichanged");
+        } catch (RuntimeException unreadable) {
+            throw new IOException("invalid media",unreadable);
+        } finally { probe.release(); }
     }
 
     private boolean sentSpeed;

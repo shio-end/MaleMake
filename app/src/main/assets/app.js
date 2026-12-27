@@ -64,11 +64,12 @@ function controls() {
   const hasLink=$('url').value.trim().length>0;
   $('clear').hidden=!hasLink;
   $('sitePanel').hidden=!site || !!clip || reading;
-  $('reopen').hidden=!site || !clip || busy;
+  $('reopen').hidden=!site || !clip || busy || site==='bili';
+  $('biliCheck').hidden=clip?.source!=='bili' || busy || reading;
   $('episode').disabled=reading;
   $('action').disabled=reading || (busy && !!clip);
   $('action').textContent=reading?t('reading'):clip?(busy?t('downloading'):t('download')):
-    site?t(site==='reddit'?'openReddit':'openSite'):!$('series').hidden?t('checkEpisode'):hasLink?t('inspect'):t('pasteCheck');
+    site?t(site==='bili'?'openBili':site==='reddit'?'openReddit':'openSite'):!$('series').hidden?t('checkEpisode'):hasLink?t('inspect'):t('pasteCheck');
   $('action').prepend(icon(clip?'down':site?'shield':hasLink?'arrow':'down'));
   $('job').hidden=page!==1 || !state.phase;
   $('speed').hidden=!busy;
@@ -170,11 +171,23 @@ function revealQuality() {
 // Reposition the strip after a resize without jumping the page or refocusing the form.
 if ('ResizeObserver' in window) new ResizeObserver(revealQuality).observe($('choices'));
 else window.addEventListener('resize',revealQuality);
+function qualityLabel(q) {
+  return q.height===2160?'4K':q.height?q.height+'p':t('original');
+}
 function renderHost() {
+  const bili=clip.source==='bili';
+  $('details').classList.toggle('bili',bili);
+  $('biliMax').hidden=!bili;
+  if (bili) {
+    const height=Math.max(...clip.quality.map(q=>q.height||0));
+    $('biliMax').textContent=height?t('biliMax',height+'p'):t('biliAvailable');
+    $('biliExplain').textContent=t(clip.fromPlayer?'biliPlayer':'biliGuest');
+  }
   const name=clip.source==='fairy'?t('fairy'):clip.source==='site'?t('siteHost'):clip.host;
   $('host').textContent=name+(!clip.preview && clip.duration ? ' · '+clock(clip.duration) : '');
 }
 function details(data) {
+  error();
   clip=data;
   reading=false;
   $('intro').hidden=true;
@@ -185,10 +198,12 @@ function details(data) {
   let best=0;
   clip.quality.forEach((q,i)=>{
     const b=document.createElement('button');
-    b.textContent=q.height===2160?'4K':q.height?q.height+'p':t('original');
+    b.textContent=qualityLabel(q);
     b.onclick=()=>choose(i);
     $('choices').append(b);
-    if(q.height<=1080) best=i;
+    if (clip.source==='bili') {
+      if ((q.height||0)>(clip.quality[best].height||0)) best=i;
+    } else if(q.height<=1080) best=i;
   });
   visual();
   choose(best);
@@ -249,6 +264,7 @@ function receive(event,payload) {
       visual();
       controls();
       break;
+    case 'bili':
     case 'reddit':
     case 'site':
       site=event;
@@ -257,7 +273,7 @@ function receive(event,payload) {
         node.dataset.t=event+part;
         node.textContent=t(node.dataset.t);
       }
-      $('siteBadge').textContent=site==='reddit'?'Reddit':'18+';
+      $('siteBadge').textContent=site==='bili'?'BiliBili':site==='reddit'?'Reddit':'18+';
       reading=false;
       $('siteDomain').textContent=payload;
       controls();
@@ -289,7 +305,7 @@ $('episode').onchange=()=>reset(true);
 $('clear').onclick=()=>{ $('url').value=''; reset(); $('url').focus(); };
 $('paste').onclick=()=>Mobile.paste();
 $('form').onsubmit=e=>{ e.preventDefault(); $('url').blur(); if(!clip) inspect(); };
-$('reopen').onclick=()=>{error();Mobile.openSite();};
+$('checkBili').onclick=$('reopen').onclick=()=>{error();Mobile.openSite();};
 $('action').onclick=()=>{
   if(site && !clip) {error();Mobile.openSite();return;}
   if(!clip) { inspect(); return; }

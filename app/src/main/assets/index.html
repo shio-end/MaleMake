@@ -184,7 +184,7 @@
  <div id="details" hidden>
   <h2 id="title"></h2>
   <p id="host"></p>
-  <div id="quality"><span data-t="quality"></span><div id="choices"></div></div>
+  <div id="quality"><span data-t="quality"></span><b id="biliMax" hidden></b><div id="choices"></div></div>
   <div id="facts"><i data-icon="movie"></i><b id="type"></b><i data-icon="storage"></i><b id="size"></b></div>
  </div>
  <div id="sitePanel" hidden>
@@ -195,6 +195,10 @@
  </div>
  <p id="error" role="alert" hidden></p>
  <button id="action" class="primary"></button>
+ <div id="biliCheck" hidden>
+  <button id="checkBili" class="secondary" data-icon="globe"><span data-t="openBili"></span></button>
+  <p id="biliExplain"></p>
+ </div>
  <button id="reopen" class="secondary" data-icon="refresh" hidden><span data-t="reopen"></span></button>
  <p class="hint" id="note" data-icon="shield"><span data-t="note"></span></p>
 </section>

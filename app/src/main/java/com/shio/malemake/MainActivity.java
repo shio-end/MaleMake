@@ -223,6 +223,21 @@ public final class MainActivity extends Activity {
             return;
         }
         try {
+            if (Bili.videoKey(sitePage)!=null) {
+                Clip fromPlayer=BiliStreams.parse(sitePage,data.getStringExtra("result"));
+                if (current!=null && sitePage.equals(current.link)) {
+                    // Keep the existing selection if the player only returned
+                    // a lower-quality preview of the same episode.
+                    if (highest(fromPlayer)<highest(current)) {
+                        sendError(R.string.bili_lower);
+                        return;
+                    }
+                    fromPlayer.view.put("cover",current.view.optString("cover"));
+                }
+                current=fromPlayer;
+                send("clip",current.view.toString());
+                return;
+            }
             if (Reddit.supported(sitePage)) {
                 String source=Reddit.parse(sitePage,data.getStringExtra("result"));
                 current=null;
@@ -252,9 +267,15 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private static int highest(Clip clip) {
+        JSONArray choices=clip.view.optJSONArray("quality");
+        return choices.optJSONObject(choices.length()-1).optInt("height");
+    }
+
     private void deliver(int token,Clip result) {
         runOnUiThread(() -> {
             if (attempt!=token) return;
+            if (Bili.videoKey(result.link)!=null) sitePage=result.link;
             current=result;
             send("clip",result.view.toString());
         });
@@ -325,7 +346,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void clear() { runOnUiThread(MainActivity.this::reset); }
         @JavascriptInterface public void openSite() {
             runOnUiThread(() -> {
-                if (!resumed || (SiteVideo.id(sitePage)==null && !Reddit.supported(sitePage))) return;
+                if (!resumed || (SiteVideo.id(sitePage)==null && !Reddit.supported(sitePage) && Bili.videoKey(sitePage)==null)) return;
                 try {
                     startActivityForResult(new Intent(MainActivity.this,SiteActivity.class)
                             .putExtra("link",sitePage).putExtra("english",english()),SITE_REQUEST);
@@ -357,7 +378,19 @@ public final class MainActivity extends Activity {
                             runOnUiThread(() -> { if (attempt==token) send("episodes",list); });
                             return;
                         }
-                        deliver(token,Engine.inspect(getApplicationContext(),address));
+                        try {
+                            deliver(token,Engine.inspect(getApplicationContext(),address));
+                        } catch (Exception error) {
+                            int reason=Engine.problem(error);
+                            if (Bili.videoKey(address)==null || (reason!=R.string.restricted && reason!=R.string.premium
+                                    && reason!=R.string.no_video && reason!=R.string.invalid_video)) throw error;
+                            runOnUiThread(() -> {
+                                if (attempt!=token) return;
+                                sitePage=address;
+                                send("bili","www.bilibili.tv");
+                                if (reason==R.string.premium) sendError(reason);
+                            });
+                        }
                     } catch (Exception e) {
                         runOnUiThread(() -> { if (attempt==token) sendError(Engine.problem(e)); });
                     }
