@@ -2,7 +2,7 @@
 
 [ไทย](#ไทย) · [English](#english) · [Русский](#русский) · [简体中文](#简体中文) · [日本語](#日本語)
 
-[**⬇ MaleMake 0.2.7 · Android APK**][apk] · [GitHub Releases][releases] · [SHA-256][checksum]
+[**⬇ MaleMake 0.2.8 · Android APK**][apk] · [GitHub Releases][releases] · [SHA-256][checksum]
 
 Android 10+ · arm64-v8a / x86_64 · 109 MiB
 
@@ -10,11 +10,11 @@ Android 10+ · arm64-v8a / x86_64 · 109 MiB
 
 ## ไทย
 
-[**ดาวน์โหลด MaleMake 0.2.7 สำหรับ Android**][apk]
+[**ดาวน์โหลด MaleMake 0.2.8 สำหรับ Android**][apk]
 
 MaleMake บันทึกวิดีโอลงเครื่องจากลิงก์ HTTPS แอปมี **ภาษาไทยและอังกฤษ** เริ่มต้นเป็นภาษาไทย เปลี่ยนได้ที่ **ตั้งค่า → ภาษา** แอปจำค่าที่เลือกไว้ ชื่อคลิปกับชื่อตอนจะแสดงตามเว็บไซต์
 
-**ติดตั้งและอัปเดต** เปิดไฟล์ `MaleMake-0.2.7.apk` แล้วทำตามขั้นตอนของ Android หากใช้รุ่นทางการ 0.2.0–0.2.6 ให้เลือก **อัปเดต** ได้เลย หรือเปิด **ตั้งค่า → อัปเดตแอป → ตรวจสอบตอนนี้** ในแอป หากใช้รุ่นทดลอง 0.1.x ให้สำรองไฟล์ก่อนเปลี่ยนรุ่น เพราะลายเซ็นต่างกัน
+**ติดตั้งและอัปเดต** เปิดไฟล์ `MaleMake-0.2.8.apk` แล้วทำตามขั้นตอนของ Android หากใช้รุ่นทางการ 0.2.0–0.2.7 ให้เลือก **อัปเดต** ได้เลย หรือเปิด **ตั้งค่า → อัปเดตแอป → ตรวจสอบตอนนี้** ในแอป หากใช้รุ่นทดลอง 0.1.x ให้สำรองไฟล์ก่อนเปลี่ยนรุ่น เพราะลายเซ็นต่างกัน
 
 1. คัดลอกลิงก์วิดีโอแล้วแตะ **วางลิงก์และตรวจสอบ** หรือแชร์ลิงก์มายัง MaleMake
 2. **BiliBili** หากลิงก์ `bili.im` หรือ `bilibili.tv` เปิดหน้าซีรีส์ ให้เลือกตอนแล้วแตะ **ตรวจสอบตอนนี้** ในการ์ดดาวน์โหลด ถ้าไม่มีรายการ ให้วางลิงก์ของตอนโดยตรง เช่น `https://www.bilibili.tv/th/play/รหัสซีรีส์/รหัสตอน`
@@ -23,7 +23,7 @@ MaleMake บันทึกวิดีโอลงเครื่องจา�
 
 ไฟล์อยู่ในโฟลเดอร์สาธารณะ `Download/MalaMake` ใช้กับวิดีโอที่คุณมีสิทธิ์ดาวน์โหลดเท่านั้น การเลือกตอนไม่ได้ปลดล็อกการจำกัดภูมิภาค สิทธิ์สมาชิก หรือ DRM
 
-**RedGIFs ในโพสต์ Reddit** แชร์ลิงก์โพสต์จาก Reddit มาที่ MaleMake ได้เลย รวมถึงลิงก์สั้นแบบ `/s/…` ถ้าแอปขอให้ [เปิดโพสต์ Reddit](assets/reddit.png) ให้ทำตามขั้นตอนที่ Reddit แสดง เมื่อเห็นคลิปในโพสต์เดิม ให้แตะ **ตรวจโพสต์นี้** แล้วเลือกคุณภาพ ระบบดาวน์โหลดจะรับเฉพาะลิงก์ RedGIFs หาก Reddit ไม่อนุญาตให้เปิดโพสต์หรือไม่แสดงลิงก์คลิป แอปจะดาวน์โหลดจากโพสต์นั้นไม่ได้
+**วิดีโอ Reddit และ RedGIFs** แชร์โพสต์จากโปรไฟล์หรือชุมชนมาที่ MaleMake ได้โดยตรง รองรับลิงก์สั้นแบบ `/u/…/s/…`, `/user/…/s/…`, `/r/…/s/…` รวมถึงลิงก์โพสต์ `/comments/…`, `redd.it` และวิดีโอ `v.redd.it` หากแอปแสดงปุ่ม [เปิดโพสต์ Reddit](assets/reddit.png) ให้แตะแล้วทำตามขั้นตอนของเว็บไซต์ เมื่อเห็นคลิปในโพสต์เดิม ให้แตะ **ตรวจโพสต์นี้** เลือกคุณภาพ แล้วแตะ **ดาวน์โหลด** แอปจะรวมเสียงให้เมื่อมีแทร็กเสียงแยก หาก Reddit ไม่อนุญาตให้เปิดโพสต์หรือไม่มีวิดีโอที่รองรับในโพสต์นั้น แอปจะบันทึกไม่ได้
 
 [ตั้งค่าภาษา](assets/settings-th.png) · [ตัวอย่างเลือกตอน BiliBili](assets/bilibili.png) · [มือถือแนวนอน](assets/landscape.png) · [แท็บเล็ตแนวตั้ง](assets/tablet-portrait.png) · [แท็บเล็ตแนวนอน](assets/tablet.png)
 
@@ -114,11 +114,11 @@ MaleMake บันทึกวิดีโอลงเครื่องจา�
 
 ## English
 
-[**Download MaleMake 0.2.7 for Android**][apk]
+[**Download MaleMake 0.2.8 for Android**][apk]
 
 MaleMake saves videos from HTTPS links on your device. The app supports **Thai and English**. To switch from the Thai default, tap the gear icon **ตั้งค่า → ภาษา → English**. Your choice is saved. Video and episode titles keep their original language.
 
-**Install or update.** Open `MaleMake-0.2.7.apk` and follow the Android prompts. Official versions 0.2.0–0.2.6 can update in place. You can also use **Settings → App updates → Check now**. Back up your files before replacing a 0.1.x test build because it uses a different signing key.
+**Install or update.** Open `MaleMake-0.2.8.apk` and follow the Android prompts. Official versions 0.2.0–0.2.7 can update in place. You can also use **Settings → App updates → Check now**. Back up your files before replacing a 0.1.x test build because it uses a different signing key.
 
 1. Copy a video URL and tap **Paste and check link**, or share it directly to MaleMake.
 2. **BiliBili.** When a `bili.im` or `bilibili.tv` link opens a series, choose an episode and tap **Check episode**. If no episodes appear, paste a direct episode link such as `https://www.bilibili.tv/en/play/seriesID/episodeID`.
@@ -129,17 +129,17 @@ MaleMake saves videos from HTTPS links on your device. The app supports **Thai a
 
 **Site access and privacy.** Use only videos you have permission to download. Supported Aki-H and FairyAnime pages use their main player. If you meet the age requirement for SpankBang, confirm your age on the website in the isolated browser, play the main video and tap **Check video**. The app clears the temporary browser session on close. Region, membership and sign-in requirements still apply. DRM-protected video is unsupported. Your device contacts sites directly. Files are public in `Download/MalaMake`, even if you hide previews.
 
-**RedGIFs on Reddit.** Share the Reddit post with MaleMake, including short `/s/…` links. If prompted, tap [Open Reddit post](assets/reddit-en.png) and follow Reddit’s instructions. When the video appears in the original post, tap **Check post** and choose a quality. Only the RedGIFs link goes to the downloader. This requires access to the post and a video link in the embedded player or post.
+**Reddit and RedGIFs videos.** Share a profile or community post with MaleMake. Supported links include `/u/…/s/…`, `/user/…/s/…`, `/r/…/s/…`, `/comments/…`, `redd.it` and `v.redd.it`. If prompted, tap [Open Reddit post](assets/reddit-en.png) and follow Reddit’s instructions. Once you see the video, tap **Check post**, choose a quality and tap **Download**. MaleMake merges separate audio when available. The post must be accessible and contain a supported video.
 
 [Language setting](assets/settings-en.png) · [BiliBili episode picker](assets/bilibili-en.png) · [Tablet layout](assets/tablet.png) · [Test video][sample]
 
 ## Русский
 
-[**Скачать MaleMake 0.2.7 для Android**][apk]
+[**Скачать MaleMake 0.2.8 для Android**][apk]
 
 MaleMake сохраняет видео на устройство по ссылкам HTTPS. В приложении доступны **тайский и английский языки**. По умолчанию выбран тайский. Чтобы включить английский, нажмите на шестерёнку и выберите **ตั้งค่า → ภาษา → English**. Настройка сохранится. Названия видео и серий останутся на языке сайта.
 
-**Установка и обновление.** Откройте `MaleMake-0.2.7.apk` и следуйте подсказкам Android. Официальные версии 0.2.0–0.2.6 можно обновить без удаления. Проверить обновления можно через **Settings → App updates → Check now**. Перед заменой тестовой версии 0.1.x сохраните резервные копии файлов. У неё другая цифровая подпись.
+**Установка и обновление.** Откройте `MaleMake-0.2.8.apk` и следуйте подсказкам Android. Официальные версии 0.2.0–0.2.7 можно обновить без удаления. Проверить обновления можно через **Settings → App updates → Check now**. Перед заменой тестовой версии 0.1.x сохраните резервные копии файлов. У неё другая цифровая подпись.
 
 1. Скопируйте ссылку на видео и нажмите **Paste and check link** или отправьте ссылку в MaleMake через меню «Поделиться».
 2. **BiliBili.** Если ссылка `bili.im` или `bilibili.tv` ведёт на страницу сезона, выберите серию и нажмите **Check episode**. Если список пуст, вставьте ссылку на конкретную серию вида `https://www.bilibili.tv/en/play/ID_сезона/ID_серии`.
@@ -150,17 +150,17 @@ MaleMake сохраняет видео на устройство по ссылк
 
 **Доступ и конфиденциальность.** Скачивайте только разрешённые вам видео. На поддерживаемых страницах Aki-H и FairyAnime приложение проверяет основной проигрыватель. Если вы достигли требуемого возраста, подтвердите его на сайте SpankBang в изолированном окне, запустите основное видео и нажмите **Check video**. При закрытии окна временные данные удаляются. Региональные ограничения и требования к подписке или входу в аккаунт сохраняются. Видео с DRM не поддерживаются. Устройство обращается к сайтам напрямую. Даже при скрытом предпросмотре файлы остаются в общей папке `Download/MalaMake`.
 
-**RedGIFs в Reddit.** Отправьте ссылку на публикацию в MaleMake. Короткие ссылки вида `/s/…` тоже подходят. Если появится кнопка [Open Reddit post](assets/reddit-en.png), нажмите её и следуйте инструкциям Reddit. Когда в исходной публикации появится видео, нажмите **Check post** и выберите качество. Загрузчик получит только ссылку RedGIFs. Для загрузки нужен доступ к публикации и ссылке на видео.
+**Видео Reddit и RedGIFs.** Отправьте в MaleMake ссылку на публикацию из профиля или сообщества. Поддерживаются форматы `/u/…/s/…`, `/user/…/s/…`, `/r/…/s/…`, `/comments/…`, `redd.it` и `v.redd.it`. Если появится кнопка [Open Reddit post](assets/reddit-en.png), нажмите её и следуйте указаниям Reddit. Когда увидите видео, нажмите **Check post**, выберите качество и нажмите **Download**. Если есть отдельная звуковая дорожка, приложение добавит её к видео. Для загрузки нужна доступная публикация с поддерживаемым видео.
 
 [Настройка языка](assets/settings-en.png) · [Выбор серии](assets/bilibili-en.png) · [Планшет](assets/tablet.png) · [Тестовое видео][sample]
 
 ## 简体中文
 
-[**下载 Android 版 MaleMake 0.2.7**][apk]
+[**下载 Android 版 MaleMake 0.2.8**][apk]
 
 MaleMake 可通过 HTTPS 链接将视频保存到设备。应用界面仅支持**泰语和英语**，默认使用泰语。点击齿轮图标，选择 **ตั้งค่า → ภาษา → English** 即可切换到英语。应用会记住你的选择，视频标题和集名保留网站原文。
 
-**安装与更新**　打开 `MaleMake-0.2.7.apk`，按 Android 提示操作。官方版 0.2.0–0.2.6 可直接覆盖更新，也可在 **Settings → App updates → Check now** 中检查更新。0.1.x 测试版的签名不同，更换版本前请先备份文件。
+**安装与更新**　打开 `MaleMake-0.2.8.apk`，按 Android 提示操作。官方版 0.2.0–0.2.7 可直接覆盖更新，也可在 **Settings → App updates → Check now** 中检查更新。0.1.x 测试版的签名不同，更换版本前请先备份文件。
 
 1. 复制视频链接，点击 **Paste and check link**，也可以通过系统分享菜单将链接发送到 MaleMake。
 2. **BiliBili**　如果 `bili.im` 或 `bilibili.tv` 链接打开的是剧集页面，选择要下载的一集，再点击 **Check episode**。若未显示选集列表，请粘贴单集链接，例如 `https://www.bilibili.tv/en/play/剧集ID/单集ID`。
@@ -171,17 +171,17 @@ MaleMake 可通过 HTTPS 链接将视频保存到设备。应用界面仅支持*
 
 **访问限制与隐私**　请仅下载有权保存的视频。对于支持的 Aki-H 和 FairyAnime 页面，应用会检查主播放器。符合网站年龄要求的用户可在独立浏览窗口中自行完成 SpankBang 的年龄验证，播放正片后点击 **Check video**。关闭窗口时会清理临时会话。地区、会员和登录限制仍然适用，应用不支持受 DRM 保护的视频。设备直接连接源网站。即使隐藏预览，文件仍会保存在公共目录 `Download/MalaMake` 中。
 
-**Reddit 帖子中的 RedGIFs 视频**　将 Reddit 帖子链接分享到 MaleMake，也可以使用 `/s/…` 短链接。如果出现 [Open Reddit post](assets/reddit-en.png) 按钮，请点击并按 Reddit 的提示操作。原帖显示视频后，点击 **Check post** 并选择画质。下载器只会收到 RedGIFs 链接。如果无法打开帖子或帖子未提供视频链接，就无法从该帖下载。
+**Reddit 和 RedGIFs 视频**　将个人主页或社区的帖子链接分享到 MaleMake。支持 `/u/…/s/…`、`/user/…/s/…`、`/r/…/s/…`、`/comments/…`、`redd.it` 和 `v.redd.it`。如果显示 [Open Reddit post](assets/reddit-en.png)，请点击并按 Reddit 的提示操作。看到原帖中的视频后，点击 **Check post**，选择画质，再点击 **Download**。如有独立音轨，应用会将其合并到视频中。只有能访问帖子且帖子包含受支持的视频时，才能从帖子下载。
 
 [语言设置](assets/settings-en.png) · [选集界面](assets/bilibili-en.png) · [平板布局](assets/tablet.png) · [测试视频][sample]
 
 ## 日本語
 
-[**Android 版 MaleMake 0.2.7 をダウンロード**][apk]
+[**Android 版 MaleMake 0.2.8 をダウンロード**][apk]
 
 MaleMake は HTTPS リンクから動画を端末に保存します。アプリの表示言語は**タイ語と英語**の 2 種類です。初期設定はタイ語です。英語に切り替えるには歯車アイコンをタップし、**ตั้งค่า → ภาษา → English** を選んでください。設定は保存され、動画や各話のタイトルは配信元の表記のまま表示されます。
 
-**インストールと更新**　`MaleMake-0.2.7.apk` を開き、Android の案内に従ってください。公式版 0.2.0～0.2.6 は上書き更新できます。**Settings → App updates → Check now** からも更新を確認できます。試用版 0.1.x は署名が異なるため、入れ替える前にファイルをバックアップしてください。
+**インストールと更新**　`MaleMake-0.2.8.apk` を開き、Android の案内に従ってください。公式版 0.2.0～0.2.7 は上書き更新できます。**Settings → App updates → Check now** からも更新を確認できます。試用版 0.1.x は署名が異なるため、入れ替える前にファイルをバックアップしてください。
 
 1. 動画のリンクをコピーして **Paste and check link** をタップするか、共有メニューから MaleMake に送ります。
 2. **BiliBili** の `bili.im` または `bilibili.tv` リンクでシリーズのページが開いたら、対象の話を選んで **Check episode** をタップします。一覧が表示されない場合は、`https://www.bilibili.tv/en/play/シリーズID/エピソードID` の形式で各話のリンクを貼り付けてください。
@@ -192,13 +192,13 @@ MaleMake は HTTPS リンクから動画を端末に保存します。アプリ�
 
 **利用条件とプライバシー**　保存する権利のある動画だけをダウンロードしてください。対応する Aki-H と FairyAnime のページではメインプレーヤーを確認します。SpankBang の年齢条件を満たす場合は、独立したブラウザー画面でサイトの年齢確認を行い、本編を再生して **Check video** をタップします。画面を閉じると一時データが消去されます。地域、会員資格、ログインに関する制限は引き続き適用されます。DRM で保護された動画には対応していません。端末は配信元に直接接続します。プレビューを非表示にしても、ファイルは共有フォルダー `Download/MalaMake` に保存されます。
 
-**Reddit 投稿の RedGIFs 動画**　Reddit の投稿リンクを MaleMake に共有します。`/s/…` 形式の短縮リンクも使えます。[Open Reddit post](assets/reddit-en.png) が表示されたらタップし、Reddit の案内に従ってください。元の投稿に動画が表示されたら **Check post** をタップして画質を選びます。ダウンロード機能に渡すのは RedGIFs のリンクだけです。投稿を開けない場合や動画のリンクを取得できない場合は保存できません。
+**Reddit と RedGIFs の動画**　プロフィールやコミュニティの投稿を MaleMake に共有します。`/u/…/s/…`、`/user/…/s/…`、`/r/…/s/…`、`/comments/…`、`redd.it`、`v.redd.it` に対応しています。[Open Reddit post](assets/reddit-en.png) が表示されたらタップし、Reddit の案内に従ってください。元の投稿に動画が表示されたら **Check post** をタップし、画質を選んで **Download** をタップします。音声が別トラックの場合は動画と結合します。投稿を開けない場合や、対応する動画がない場合は保存できません。
 
 [言語設定](assets/settings-en.png) · [エピソード選択](assets/bilibili-en.png) · [タブレット表示](assets/tablet.png) · [テスト動画][sample]
 
-[apk]: https://github.com/shio-end/MaleMake/releases/download/v0.2.7/MaleMake-0.2.7.apk
-[releases]: https://github.com/shio-end/MaleMake/releases/tag/v0.2.7
-[checksum]: https://github.com/shio-end/MaleMake/releases/download/v0.2.7/MaleMake-0.2.7.apk.sha256
+[apk]: https://github.com/shio-end/MaleMake/releases/download/v0.2.8/MaleMake-0.2.8.apk
+[releases]: https://github.com/shio-end/MaleMake/releases/tag/v0.2.8
+[checksum]: https://github.com/shio-end/MaleMake/releases/download/v0.2.8/MaleMake-0.2.8.apk.sha256
 [sample]: https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
 
 ## Build
@@ -231,4 +231,4 @@ The workflow receives the public APK signature, offset and SHA-256. It verifies 
 
 Review component licenses and corresponding source obligations before redistribution.
 
-CI first installs a lower-version debug fixture on an Android 13 emulator. A synthetic local page exercises opening, closing, storage isolation, playback and selection without accessing any adult website. The test page is excluded from release APKs. A separate offline WebView test checks that the Reddit reader waits for the dialog to close and recognizes the original post’s embedded RedGIFs player while ignoring replies, ads and other posts. The instrumentation test rejects an APK signed with another key, verifies a cached APK, and confirms the matching upgrade in Android's package installer. CI checks the new version code and exercises the share-to-download flow. Before the upgrade, the test APK checks the phone and tablet layouts on the same WebView, including keeping the URL and the selected 720p quality while rotating. It switches the interface to English and back to Thai and verifies both the download button and the native notification strings. Set the optional `update_from` workflow input (for example, `0.2.2`) to test an older official release against the latest GitHub release on a disposable emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
+CI first installs a lower-version debug fixture on an Android 13 emulator. A synthetic local page exercises opening, closing, storage isolation, playback and selection without accessing any adult website. The test page is excluded from release APKs. A separate offline WebView test checks that the Reddit reader waits for the dialog to close and recognizes both native Reddit and RedGIFs videos in the original profile post while ignoring replies, ads and other posts. The instrumentation test rejects an APK signed with another key, verifies a cached APK, and confirms the matching upgrade in Android's package installer. CI checks the new version code and exercises the share-to-download flow. Before the upgrade, the test APK checks the phone and tablet layouts on the same WebView, including keeping the URL and the selected 720p quality while rotating. It switches the interface to English and back to Thai and verifies both the download button and the native notification strings. Set the optional `update_from` workflow input (for example, `0.2.2`) to test an older official release against the latest GitHub release on a disposable emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
