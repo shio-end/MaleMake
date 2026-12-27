@@ -2,7 +2,7 @@
 
 [ไทย](#ไทย) · [English](#english) · [Русский](#русский) · [简体中文](#简体中文) · [日本語](#日本語)
 
-[**⬇ MaleMake 0.2.10 · Android APK**][apk] · [GitHub Releases][releases] · [SHA-256][checksum]
+[**⬇ MaleMake 0.2.11 · Android APK**][apk] · [GitHub Releases][releases] · [SHA-256][checksum]
 
 Android 10+ · arm64-v8a / x86_64 · 109 MiB
 
@@ -10,11 +10,11 @@ Android 10+ · arm64-v8a / x86_64 · 109 MiB
 
 ## ไทย
 
-[**ดาวน์โหลด MaleMake 0.2.10 สำหรับ Android**][apk]
+[**ดาวน์โหลด MaleMake 0.2.11 สำหรับ Android**][apk]
 
 MaleMake บันทึกวิดีโอลงเครื่องจากลิงก์ HTTPS แอปมี **ภาษาไทยและอังกฤษ** เริ่มต้นเป็นภาษาไทย เปลี่ยนได้ที่ **ตั้งค่า → ภาษา** แอปจำค่าที่เลือกไว้ ชื่อคลิปกับชื่อตอนจะแสดงตามเว็บไซต์
 
-**ติดตั้งและอัปเดต** เปิดไฟล์ `MaleMake-0.2.10.apk` แล้วทำตามขั้นตอนของ Android หากใช้รุ่นทางการ 0.2.0–0.2.9 ให้เลือก **อัปเดต** ได้เลย หรือเปิด **ตั้งค่า → อัปเดตแอป → ตรวจสอบตอนนี้** ในแอป หากใช้รุ่นทดลอง 0.1.x ให้สำรองไฟล์ก่อนเปลี่ยนรุ่น เพราะลายเซ็นต่างกัน
+**ติดตั้งและอัปเดต** เปิดไฟล์ `MaleMake-0.2.11.apk` แล้วทำตามขั้นตอนของ Android หากใช้รุ่นทางการ 0.2.0–0.2.10 ให้เลือก **อัปเดต** ได้เลย หรือเปิด **ตั้งค่า → อัปเดตแอป → ตรวจสอบตอนนี้** ในแอป หากใช้รุ่นทดลอง 0.1.x ให้สำรองไฟล์ก่อนเปลี่ยนรุ่น เพราะลายเซ็นต่างกัน
 
 1. คัดลอกลิงก์วิดีโอแล้วแตะ **วางลิงก์และตรวจสอบ** หรือแชร์ลิงก์มายัง MaleMake
 2. **BiliBili** หากลิงก์ `bili.im` หรือ `bilibili.tv` เปิดหน้าซีรีส์ ให้เลือกตอนแล้วแตะ **ตรวจสอบตอนนี้** ในการ์ดดาวน์โหลด ถ้าไม่มีรายการ ให้วางลิงก์ของตอนโดยตรง เช่น `https://www.bilibili.tv/th/play/รหัสซีรีส์/รหัสตอน`
@@ -24,6 +24,8 @@ MaleMake บันทึกวิดีโอลงเครื่องจา�
 ไฟล์อยู่ในโฟลเดอร์สาธารณะ `Download/MalaMake` ใช้กับวิดีโอที่คุณมีสิทธิ์ดาวน์โหลดเท่านั้น การเลือกตอนไม่ได้ปลดล็อกการจำกัดภูมิภาค สิทธิ์สมาชิก หรือ DRM
 
 **วิดีโอจากเว็บทั่วไป** วางหรือแชร์ลิงก์ HTTPS ของไฟล์หรือหน้าที่มีคลิป แอปจะตรวจลิงก์ให้เอง เมื่อพบหลายคลิป ให้ [เลือกวิดีโอ](assets/web-list-th.png) แล้วแตะ **ตรวจคลิปที่เลือก** ถ้าเว็บต้องกดเล่นก่อน ให้แตะ [เปิดหน้าเว็บ](assets/web-player-th.png) เล่นคลิปหลัก แล้วแตะ **ใช้วิดีโอนี้** เมื่อเห็นชื่อและคุณภาพที่ต้องการ ให้แตะ **ดาวน์โหลด**
+
+**ตัวเล่นซ้อนหลายชั้น** แอปตามลิงก์จากหน้าคลิปไปยัง[ตัวเล่นที่ฝัง](assets/embedded-th.png) ได้อีกไม่เกินสองชั้น หากเว็บสร้างตัวเล่นหลังกดเล่น ให้แตะภายในกรอบวิดีโอก่อนเลือก **ใช้วิดีโอนี้** เมื่อ Reddit หรือ BiliBili ส่งลิงก์ภาพและเสียงแยกกันในรูปแบบที่รองรับ แอปจะใช้ลิงก์ที่ตรวจพบและรวมไฟล์เป็น MP4 บนเครื่อง โดยไม่ส่งลิงก์ที่คุณวางให้บริการรับดาวน์โหลดภายนอก หากลิงก์หมดอายุ ให้ตรวจลิงก์ต้นทางอีกครั้ง
 
 แอปตรวจไฟล์ MP4, WebM, MOV, M4V และ MKV รวมถึงลิงก์บางแบบที่ไม่มีนามสกุล รองรับสตรีม HLS และ DASH บางรายการ ตัวเล่นที่ไม่ส่งลิงก์ไฟล์สาธารณะ วิดีโอที่มี DRM และการถ่ายทอดสดอาจบันทึกไม่ได้
 
@@ -120,11 +122,11 @@ MaleMake บันทึกวิดีโอลงเครื่องจา�
 
 ## English
 
-[**Download MaleMake 0.2.10 for Android**][apk]
+[**Download MaleMake 0.2.11 for Android**][apk]
 
 MaleMake saves videos from HTTPS links on your device. The app supports **Thai and English**. To switch from the Thai default, tap the gear icon **ตั้งค่า → ภาษา → English**. Your choice is saved. Video and episode titles keep their original language.
 
-**Install or update.** Open `MaleMake-0.2.10.apk` and follow the Android prompts. Official versions 0.2.0–0.2.9 can update in place. You can also use **Settings → App updates → Check now**. Back up your files before replacing a 0.1.x test build because it uses a different signing key.
+**Install or update.** Open `MaleMake-0.2.11.apk` and follow the Android prompts. Official versions 0.2.0–0.2.10 can update in place. You can also use **Settings → App updates → Check now**. Back up your files before replacing a 0.1.x test build because it uses a different signing key.
 
 1. Copy a video URL and tap **Paste and check link**, or share it directly to MaleMake.
 2. **BiliBili.** When a `bili.im` or `bilibili.tv` link opens a series, choose an episode and tap **Check episode**. If no episodes appear, paste a direct episode link such as `https://www.bilibili.tv/en/play/seriesID/episodeID`.
@@ -137,6 +139,8 @@ MaleMake saves videos from HTTPS links on your device. The app supports **Thai a
 
 **Videos on other websites.** Paste or share an HTTPS link to a file or a page with a video. MaleMake checks it automatically. For multiple results, [choose a video](assets/web-list-en.png) and tap **Check selected video**. If the page needs playback first, tap [Open website](assets/web-player-en.png), play the main clip and tap **Use this video**. Check the title and quality, then tap **Download**.
 
+**Nested players.** MaleMake follows up to two levels of [embedded players](assets/embedded-en.png) from the video page. If playback loads a new player, tap inside it before choosing **Use this video**. When Reddit or BiliBili provides separate, compatible video and audio files, MaleMake downloads the selected pair directly and merges them into an MP4 on your device. It does not submit your link to third-party download services. If a media link expires, check the original page again.
+
 MaleMake checks MP4, WebM, MOV, M4V and MKV files, including some links without an extension. It also supports some HLS and DASH streams. This works with public media links. Players that hide the source, live streams and DRM-protected videos are unsupported.
 
 **BiliBili.tv quality.** MaleMake selects the highest available resolution. You can choose a lower one. If you see only 480p but can watch in HD on the website, tap [Check quality on BiliBili](assets/bili-quality-en.png), sign in on the site if needed, select the quality and play the same episode. Tap **Check quality**, then choose the file to download. The app merges separate audio and checks the resolution before saving. The source, account and region determine availability. There is no upscaling or bypass of site restrictions.
@@ -147,11 +151,11 @@ MaleMake checks MP4, WebM, MOV, M4V and MKV files, including some links without 
 
 ## Русский
 
-[**Скачать MaleMake 0.2.10 для Android**][apk]
+[**Скачать MaleMake 0.2.11 для Android**][apk]
 
 MaleMake сохраняет видео на устройство по ссылкам HTTPS. В приложении доступны **тайский и английский языки**. По умолчанию выбран тайский. Чтобы включить английский, нажмите на шестерёнку и выберите **ตั้งค่า → ภาษา → English**. Настройка сохранится. Названия видео и серий останутся на языке сайта.
 
-**Установка и обновление.** Откройте `MaleMake-0.2.10.apk` и следуйте подсказкам Android. Официальные версии 0.2.0–0.2.9 можно обновить без удаления. Проверить обновления можно через **Settings → App updates → Check now**. Перед заменой тестовой версии 0.1.x сохраните резервные копии файлов. У неё другая цифровая подпись.
+**Установка и обновление.** Откройте `MaleMake-0.2.11.apk` и следуйте подсказкам Android. Официальные версии 0.2.0–0.2.10 можно обновить без удаления. Проверить обновления можно через **Settings → App updates → Check now**. Перед заменой тестовой версии 0.1.x сохраните резервные копии файлов. У неё другая цифровая подпись.
 
 1. Скопируйте ссылку на видео и нажмите **Paste and check link** или отправьте ссылку в MaleMake через меню «Поделиться».
 2. **BiliBili.** Если ссылка `bili.im` или `bilibili.tv` ведёт на страницу сезона, выберите серию и нажмите **Check episode**. Если список пуст, вставьте ссылку на конкретную серию вида `https://www.bilibili.tv/en/play/ID_сезона/ID_серии`.
@@ -164,6 +168,8 @@ MaleMake сохраняет видео на устройство по ссылк
 
 **Видео с других сайтов.** Вставьте HTTPS-ссылку на видео или страницу с ним либо отправьте её в MaleMake через меню «Поделиться». Проверка начнётся автоматически. Если найдено несколько роликов, [выберите нужный](assets/web-list-en.png) и нажмите **Check selected video**. Если для загрузки плеера нужно запустить видео, нажмите [Open website](assets/web-player-en.png), включите основной ролик и нажмите **Use this video**. Проверьте название и качество, затем нажмите **Download**.
 
+**Вложенные плееры.** Приложение находит [встроенные плееры](assets/embedded-en.png) на двух уровнях вложенности. Если плеер появляется после запуска видео, коснитесь его и нажмите **Use this video**. Когда Reddit или BiliBili предоставляет совместимые файлы видео и звука по отдельности, MaleMake скачивает выбранную пару напрямую и объединяет её в MP4 на устройстве. Приложение не передаёт ссылку сторонним сервисам скачивания. Если срок действия ссылки истёк, проверьте исходную страницу ещё раз.
+
 Поддерживаются файлы MP4, WebM, MOV, M4V и MKV, некоторые ссылки без расширения и отдельные потоки HLS и DASH. Нужна общедоступная ссылка на видео. Прямые трансляции и видео с DRM не поддерживаются.
 
 **Качество видео BiliBili.tv.** Приложение выбирает максимальное доступное разрешение. Его можно изменить. Если доступно только 480p, а на сайте можно смотреть в HD, нажмите [Check quality on BiliBili](assets/bili-quality-en.png). При необходимости войдите на сайте, выберите качество и запустите ту же серию. Нажмите **Check quality** и выберите файл для загрузки. Приложение добавит отдельную звуковую дорожку и проверит разрешение перед сохранением. Доступное качество зависит от исходного видео, аккаунта и региона. Приложение не увеличивает разрешение и не обходит ограничения сайта.
@@ -174,11 +180,11 @@ MaleMake сохраняет видео на устройство по ссылк
 
 ## 简体中文
 
-[**下载 Android 版 MaleMake 0.2.10**][apk]
+[**下载 Android 版 MaleMake 0.2.11**][apk]
 
 MaleMake 可通过 HTTPS 链接将视频保存到设备。应用界面仅支持**泰语和英语**，默认使用泰语。点击齿轮图标，选择 **ตั้งค่า → ภาษา → English** 即可切换到英语。应用会记住你的选择，视频标题和集名保留网站原文。
 
-**安装与更新**　打开 `MaleMake-0.2.10.apk`，按 Android 提示操作。官方版 0.2.0–0.2.9 可直接覆盖更新，也可在 **Settings → App updates → Check now** 中检查更新。0.1.x 测试版的签名不同，更换版本前请先备份文件。
+**安装与更新**　打开 `MaleMake-0.2.11.apk`，按 Android 提示操作。官方版 0.2.0–0.2.10 可直接覆盖更新，也可在 **Settings → App updates → Check now** 中检查更新。0.1.x 测试版的签名不同，更换版本前请先备份文件。
 
 1. 复制视频链接，点击 **Paste and check link**，也可以通过系统分享菜单将链接发送到 MaleMake。
 2. **BiliBili**　如果 `bili.im` 或 `bilibili.tv` 链接打开的是剧集页面，选择要下载的一集，再点击 **Check episode**。若未显示选集列表，请粘贴单集链接，例如 `https://www.bilibili.tv/en/play/剧集ID/单集ID`。
@@ -191,6 +197,8 @@ MaleMake 可通过 HTTPS 链接将视频保存到设备。应用界面仅支持*
 
 **其他网站的视频**　将视频文件或网页的 HTTPS 链接粘贴或分享到 MaleMake，应用会自动检查链接。如果找到多个视频，请[选择视频](assets/web-list-en.png)，再点 **Check selected video**。如果网页需要先播放才能加载视频，请点 [Open website](assets/web-player-en.png)，播放正片，再点 **Use this video**。确认标题和清晰度后，点 **Download**。
 
+**嵌套播放器**　MaleMake 最多可以从视频页面继续查找两层[嵌入式播放器](assets/embedded-en.png)。如果播放器在点击播放后才出现，请先点一下播放器内部，再点 **Use this video**。如果 Reddit 或 BiliBili 分别提供兼容的视频和音频文件，应用会直接下载所选的两个文件并在本机合并为 MP4。你粘贴的链接不会发送给第三方下载服务。如果媒体链接已过期，请重新检查原始网页。
+
 支持 MP4、WebM、MOV、M4V 和 MKV 文件、部分无扩展名的链接以及部分 HLS 和 DASH 视频流。播放器需要提供可公开访问的视频链接。不支持直播和受 DRM 保护的视频。
 
 **BiliBili.tv 画质**　应用默认选择可用的最高分辨率，也可手动降低。如果只显示 480p，而网页可以播放高清版本，请点击 [Check quality on BiliBili](assets/bili-quality-en.png)，按需登录网站，选择画质并播放同一集。点击 **Check quality**，再选择要下载的文件。应用会合并独立音轨并在保存前检查分辨率。可用画质取决于片源、账号权限和地区。应用不会放大画面或绕过网站限制。
@@ -201,11 +209,11 @@ MaleMake 可通过 HTTPS 链接将视频保存到设备。应用界面仅支持*
 
 ## 日本語
 
-[**Android 版 MaleMake 0.2.10 をダウンロード**][apk]
+[**Android 版 MaleMake 0.2.11 をダウンロード**][apk]
 
 MaleMake は HTTPS リンクから動画を端末に保存します。アプリの表示言語は**タイ語と英語**の 2 種類です。初期設定はタイ語です。英語に切り替えるには歯車アイコンをタップし、**ตั้งค่า → ภาษา → English** を選んでください。設定は保存され、動画や各話のタイトルは配信元の表記のまま表示されます。
 
-**インストールと更新**　`MaleMake-0.2.10.apk` を開き、Android の案内に従ってください。公式版 0.2.0～0.2.9 は上書き更新できます。**Settings → App updates → Check now** からも更新を確認できます。試用版 0.1.x は署名が異なるため、入れ替える前にファイルをバックアップしてください。
+**インストールと更新**　`MaleMake-0.2.11.apk` を開き、Android の案内に従ってください。公式版 0.2.0～0.2.10 は上書き更新できます。**Settings → App updates → Check now** からも更新を確認できます。試用版 0.1.x は署名が異なるため、入れ替える前にファイルをバックアップしてください。
 
 1. 動画のリンクをコピーして **Paste and check link** をタップするか、共有メニューから MaleMake に送ります。
 2. **BiliBili** の `bili.im` または `bilibili.tv` リンクでシリーズのページが開いたら、対象の話を選んで **Check episode** をタップします。一覧が表示されない場合は、`https://www.bilibili.tv/en/play/シリーズID/エピソードID` の形式で各話のリンクを貼り付けてください。
@@ -218,6 +226,8 @@ MaleMake は HTTPS リンクから動画を端末に保存します。アプリ�
 
 **その他のサイトの動画**　動画ファイルや動画のあるページの HTTPS リンクを貼り付けるか、MaleMake に共有すると、自動で確認が始まります。候補が複数ある場合は[動画を選び](assets/web-list-en.png)、**Check selected video** をタップします。再生後に動画が読み込まれる場合は、[Open website](assets/web-player-en.png) をタップして本編を再生し、**Use this video** をタップします。タイトルと画質を確認して **Download** をタップしてください。
 
+**入れ子のプレーヤー**　動画ページから最大 2 階層先まで[埋め込みプレーヤー](assets/embedded-en.png)を探します。再生後にプレーヤーが表示される場合は、その中をタップしてから **Use this video** を選んでください。Reddit や BiliBili が対応形式の映像と音声を別々に提供している場合は、選んだファイルを直接ダウンロードし、端末上で 1 本の MP4 に結合します。貼り付けたリンクを外部のダウンロードサービスに送信することはありません。リンクの有効期限が切れた場合は、元のページをもう一度確認してください。
+
 MP4、WebM、MOV、M4V、MKV のほか、拡張子のない一部のリンクや一部の HLS・DASH ストリームにも対応します。公開された動画リンクが必要です。ライブ配信や DRM で保護された動画には対応していません。
 
 **BiliBili.tv の画質**　利用できる最高画質が自動で選択されます。手動で下げることもできます。サイトでは HD で視聴できるのに 480p しか表示されない場合は、[Check quality on BiliBili](assets/bili-quality-en.png) をタップし、必要に応じてサイトにログインします。画質を選んで同じ話を再生し、**Check quality** をタップして保存するファイルを選びます。音声が別の場合は結合し、保存前に解像度を確認します。画質は配信元の動画、アカウント、地域によって変わります。高解像度への拡大やサイトの制限の回避は行いません。
@@ -226,9 +236,9 @@ MP4、WebM、MOV、M4V、MKV のほか、拡張子のない一部のリンクや
 
 [言語設定](assets/settings-en.png) · [エピソード選択](assets/bilibili-en.png) · [タブレット表示](assets/tablet.png) · [テスト動画][sample]
 
-[apk]: https://github.com/shio-end/MaleMake/releases/download/v0.2.10/MaleMake-0.2.10.apk
-[releases]: https://github.com/shio-end/MaleMake/releases/tag/v0.2.10
-[checksum]: https://github.com/shio-end/MaleMake/releases/download/v0.2.10/MaleMake-0.2.10.apk.sha256
+[apk]: https://github.com/shio-end/MaleMake/releases/download/v0.2.11/MaleMake-0.2.11.apk
+[releases]: https://github.com/shio-end/MaleMake/releases/tag/v0.2.11
+[checksum]: https://github.com/shio-end/MaleMake/releases/download/v0.2.11/MaleMake-0.2.11.apk.sha256
 [sample]: https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
 
 ## Build
