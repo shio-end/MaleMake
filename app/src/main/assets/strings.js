@@ -1,6 +1,13 @@
 'use strict';
 // Thai is the original default. Website titles and file names keep their source language.
 const messages={
+  webTitle:["เลือกคลิปจากหน้าเว็บ","Choose a video on the page"],
+  webHelp:["เปิดหน้าเว็บแล้วกดเล่นคลิปที่ต้องการ เมื่อเห็นคลิปกำลังเล่น ให้แตะ “ใช้วิดีโอนี้”","Open the website and play the clip you want. While it’s visible, tap “Use this video”."],
+  webNote:["ใช้ได้กับวิดีโอสาธารณะที่มีลิงก์ไฟล์ ไม่ต้องกรอกรหัสผ่าน ระบบจะล้างข้อมูลเว็บเมื่อปิดหน้านี้","For public videos with a media link. No sign-in is needed. Browsing data is cleared when you close the page."],
+  openWeb:["เปิดหน้าเว็บ","Open website"],
+  chooseWeb:["เลือกคลิปจากหน้าเว็บ","Choose in player"],
+  webSelect:["เลือกวิดีโอที่พบในหน้านี้","Choose a video from this page"],
+  checkWeb:["ตรวจคลิปที่เลือก","Check selected video"],
   biliTitle:["ตรวจคุณภาพวิดีโอ","Check video quality"],
   biliHelp:["เปิดวิดีโอบน BiliBili เข้าสู่ระบบถ้าจำเป็น แล้วเล่นวิดีโอและแตะ “ตรวจคุณภาพ”","Open BiliBili and sign in if needed. Play the video and tap Check quality."],
   biliNote:["แอปใช้เฉพาะไฟล์ที่เว็บไซต์ให้เข้าถึง ระบบดาวน์โหลดไม่ได้รับรหัสผ่านหรือคุกกี้","Available files depend on your access. The downloader receives no password or cookies."],
@@ -38,7 +45,7 @@ const messages={
   cancel:["ยกเลิก", "Cancel"],
   viewFiles:["ดูไฟล์", "View files"],
   intro:["ดาวน์โหลดวิดีโอ", "Download video"],
-  placeholder:["วางลิงก์วิดีโอที่นี่", "Paste a video link"],
+  placeholder:["วางลิงก์วิดีโอหรือหน้าเว็บ", "Paste a video or page link"],
   url:["ลิงก์วิดีโอ", "Video link"],
   clear:["ล้าง", "Clear link"],
   pasteLabel:["วางลิงก์", "Paste link"],

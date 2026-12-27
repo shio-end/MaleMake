@@ -182,5 +182,50 @@ final class LayoutProbe {
                 document.querySelector('#choices button:nth-child(4)').click();
                 return chosen()==='1080p' && document.body.scrollWidth<=innerWidth;
                 """);
+        String player;
+        try (java.util.Scanner source=new java.util.Scanner(
+                test.getTargetContext().getAssets().open("web-player.js"),"UTF-8")) {
+            player=source.useDelimiter("\\A").next();
+        }
+        expect("only the visible playing public video", """
+                const fixture=document.createElement('div');
+                fixture.style.cssText='position:fixed;top:1px;left:1px;width:100px;height:100px';
+                fixture.innerHTML='<video style="width:100px;height:100px"></video>';
+                document.body.append(fixture);
+                try {
+                    const check=()=>(
+                """ + player + """
+                    );
+                    if (check().error!=='play') return false;
+                    const video=fixture.firstChild;
+                    const url='https://example.org/test.mp4';
+                    Object.defineProperties(video,{readyState:{value:4},videoHeight:{value:720},
+                        currentTime:{value:1},played:{value:{length:1}},paused:{value:false},
+                        duration:{value:100},currentSrc:{value:url}});
+                    if (check().url!==url) return false;
+                    video.dataset.drm='yes';
+                    if (check().error!=='protected') return false;
+                    fixture.className='ad';
+                    return check().error==='play';
+                } finally { fixture.remove(); }
+                """);
+        expect("public web video list and player fallback", """
+                reset();
+                receive('webChoices',JSON.stringify([{name:'Forest',host:'example.org'},{name:'Sea',host:'example.org'}]));
+                const menu=document.querySelector('#webSource');
+                const visible=id=>!document.getElementById(id).hidden;
+                if (!visible('webList') || menu.options.length!==2 || !visible('reopen')) return false;
+                menu.selectedIndex=1;
+                menu.dispatchEvent(new Event('change'));
+                receive('checkingWeb','');
+                if (!menu.disabled || !document.querySelector('#action').disabled) return false;
+                receive('webClip',JSON.stringify({title:'Sea',host:'example.org',quality:[{height:0,ext:'webm',size:12000}]}));
+                if (menu.disabled || !visible('details') || document.getElementById('title').textContent!=='Sea') return false;
+                reset();
+                receive('web','example.org');
+                return !visible('webList') && visible('sitePanel') && !visible('reopen')
+                    && document.getElementById('action').textContent==='เปิดหน้าเว็บ'
+                    && document.body.scrollWidth<=innerWidth;
+                """);
     }
 }

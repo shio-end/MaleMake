@@ -23,7 +23,7 @@ public final class SiteActivity extends Activity {
     private Button check;
     private ProgressBar progress;
     private int navigation;
-    private boolean failed,reddit,bili;
+    private boolean failed,reddit,bili,web;
     private volatile String post;
 
     @android.annotation.SuppressLint("SetJavaScriptEnabled")
@@ -32,8 +32,9 @@ public final class SiteActivity extends Activity {
         link=getIntent().getStringExtra("link");
         reddit=Reddit.supported(link);
         bili=Bili.videoKey(link)!=null;
+        web=WebVideo.pageAllowed(link);
         post=link;
-        if ((!reddit && !bili && SiteVideo.id(link)==null) || !android.app.Application.getProcessName().equals(getPackageName()+":site")) {
+        if ((!web && !reddit && !bili && SiteVideo.id(link)==null) || !android.app.Application.getProcessName().equals(getPackageName()+":site")) {
             finish();
             return;
         }
@@ -42,7 +43,7 @@ public final class SiteActivity extends Activity {
             configured=true;
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        try (InputStream input=getAssets().open(bili?"bili-player.js":reddit?"reddit-post.js":"verify-player.js");
+        try (InputStream input=getAssets().open(web?"web-player.js":bili?"bili-player.js":reddit?"reddit-post.js":"verify-player.js");
              BufferedReader reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))) {
             StringBuilder source=new StringBuilder();
             for (String line; (line=reader.readLine())!=null;) source.append(line).append('\n');
@@ -67,7 +68,7 @@ public final class SiteActivity extends Activity {
         page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         page.setWebChromeClient(new WebChromeClient());
         page.setDownloadListener((url,agent,disposition,mime,size) ->
-                hint(Lang.text(SiteActivity.this,bili?R.string.bili_instructions:reddit?R.string.reddit_instructions:R.string.site_choose)));
+                hint(Lang.text(SiteActivity.this,web?R.string.web_instructions:bili?R.string.bili_instructions:reddit?R.string.reddit_instructions:R.string.site_choose)));
         page.setWebViewClient(new SiteClient());
         CookieManager cookies=CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -132,7 +133,7 @@ public final class SiteActivity extends Activity {
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         message.setPadding(0,0,0,dp(8));
         panel.addView(message,-1,-2);
-        check=button(Lang.text(SiteActivity.this,bili?R.string.bili_check:reddit?R.string.reddit_check:R.string.check_video),0xffffffff);
+        check=button(Lang.text(SiteActivity.this,web?R.string.web_check:bili?R.string.bili_check:reddit?R.string.reddit_check:R.string.check_video),0xffffffff);
         check.setTypeface(Typeface.DEFAULT_BOLD);
         check.setTextSize(17);
         GradientDrawable bg=new GradientDrawable();
@@ -154,13 +155,13 @@ public final class SiteActivity extends Activity {
     private void hint(String text) { message.setText(text); }
 
     private boolean same(String url) {
-        return bili?BiliStreams.same(link,url):reddit?Reddit.same(post,url):SiteVideo.sameClip(link,url);
+        return web?WebVideo.same(link,url):bili?BiliStreams.same(link,url):reddit?Reddit.same(post,url):SiteVideo.sameClip(link,url);
     }
     private boolean navigationAllowed(String url) {
         return same(url) || (reddit && Reddit.login(url)) || (bili && BiliStreams.login(url));
     }
     private boolean resource(String url) {
-        return bili?BiliStreams.resource(url):reddit?Reddit.resource(url):SiteVideo.resource(url);
+        return web?WebVideo.remote(url):bili?BiliStreams.resource(url):reddit?Reddit.resource(url):SiteVideo.resource(url);
     }
 
     private final class SiteClient extends WebViewClient {
@@ -181,7 +182,9 @@ public final class SiteActivity extends Activity {
                     return new WebResourceResponse("text/plain","UTF-8",null);
                 }
             }
-            if (r.isForMainFrame()?navigationAllowed(url):resource(url)) return null;
+            // This callback runs off the UI thread. Resolve public hosts only here.
+            if ((r.isForMainFrame()?navigationAllowed(url):resource(url))
+                    && (!web || WebVideo.publicHost(url))) return null;
             return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
         }
         @Override public void onPageStarted(WebView v,String url,android.graphics.Bitmap icon) {
@@ -208,7 +211,7 @@ public final class SiteActivity extends Activity {
             }
             progress.setVisibility(View.INVISIBLE);
             enable(true);
-            hint(Lang.text(SiteActivity.this,bili?R.string.bili_instructions:reddit?R.string.reddit_instructions:R.string.site_instructions));
+            hint(Lang.text(SiteActivity.this,web?R.string.web_instructions:bili?R.string.bili_instructions:reddit?R.string.reddit_instructions:R.string.site_instructions));
         }
         private void fail(String text) {
             failed=true;
@@ -274,7 +277,18 @@ public final class SiteActivity extends Activity {
         try {
             if (raw==null || raw.length()>SiteVideo.MAX_RESULT) throw new IllegalArgumentException();
             String error=new JSONObject(raw).optString("error");
-            if (bili) {
+            if (web) {
+                int problem=switch (error) {
+                    case "protected" -> R.string.drm;
+                    case "play" -> R.string.web_instructions;
+                    case "multiple" -> R.string.web_multiple;
+                    case "live" -> R.string.one_video;
+                    case "" -> 0;
+                    default -> R.string.web_missing;
+                };
+                if (problem!=0) { hint(Lang.text(this,problem)); return; }
+                WebVideo.fromPlayer(link,raw);
+            } else if (bili) {
                 int problem=switch (error) {
                     case "protected" -> R.string.drm;
                     case "region" -> R.string.region;
@@ -300,7 +314,7 @@ public final class SiteActivity extends Activity {
             setResult(RESULT_OK,new Intent().putExtra("result",raw));
             finish();
         } catch (Exception invalid) {
-            hint(Lang.text(this,bili?R.string.bili_quality_missing:reddit?R.string.reddit_missing:R.string.site_no_mp4));
+            hint(Lang.text(this,web?R.string.web_missing:bili?R.string.bili_quality_missing:reddit?R.string.reddit_missing:R.string.site_no_mp4));
         }
     }
     @Override protected void onPause() {

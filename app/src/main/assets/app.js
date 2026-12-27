@@ -63,13 +63,17 @@ function controls() {
   const busy=state.phase==='active';
   const hasLink=$('url').value.trim().length>0;
   $('clear').hidden=!hasLink;
-  $('sitePanel').hidden=!site || !!clip || reading;
-  $('reopen').hidden=!site || !clip || busy || site==='bili';
+  const hasChoices=!$('webList').hidden;
+  const web=hasChoices || site==='web' || !!clip?.webPage;
+  $('webSource').disabled=reading;
+  $('sitePanel').hidden=!site || !!clip || reading || hasChoices;
+  $('reopen').hidden=busy || reading || (web?(!clip && !hasChoices):(!site || !clip || site==='bili'));
+  $('reopen').querySelector('span').textContent=t(web?'chooseWeb':'reopen');
   $('biliCheck').hidden=clip?.source!=='bili' || busy || reading;
   $('episode').disabled=reading;
   $('action').disabled=reading || (busy && !!clip);
   $('action').textContent=reading?t('reading'):clip?(busy?t('downloading'):t('download')):
-    site?t(site==='bili'?'openBili':site==='reddit'?'openReddit':'openSite'):!$('series').hidden?t('checkEpisode'):hasLink?t('inspect'):t('pasteCheck');
+    hasChoices?t('checkWeb'):site?t(site==='web'?'openWeb':site==='bili'?'openBili':site==='reddit'?'openReddit':'openSite'):!$('series').hidden?t('checkEpisode'):hasLink?t('inspect'):t('pasteCheck');
   $('action').prepend(icon(clip?'down':site?'shield':hasLink?'arrow':'down'));
   $('job').hidden=page!==1 || !state.phase;
   $('speed').hidden=!busy;
@@ -131,15 +135,11 @@ function visual() {
 }
 function reset(keepEpisodes=false){
   if(!keepEpisodes) { $('series').hidden=true; $('episode').textContent=''; }
+  $('webList').hidden=true;
+  $('webSource').textContent='';
   Mobile.clear();
   site=false;
-  clip=null;
-  reading=false;
-  $('intro').hidden=false;
-  $('details').hidden=true;
-  error();
-  visual();
-  controls();
+  clearSelection();
 }
 function inspect() {
   if (reading) return;
@@ -264,6 +264,26 @@ function receive(event,payload) {
       visual();
       controls();
       break;
+    case 'webChoices': {
+      const select=$('webSource');
+      select.textContent='';
+      JSON.parse(payload).forEach(({name,host},i)=>{
+        select.add(new Option([i+1,name,host].filter(Boolean).join(' · '),String(i)));
+      });
+      $('webList').hidden=false;
+      site=false;
+      clearSelection();
+      break;
+    }
+    case 'checkingWeb': reading=true; error(); controls(); break;
+    case 'webPlayerClip':
+      $('webList').hidden=true;
+      $('webSource').textContent='';
+      site='web';
+      details(JSON.parse(payload));
+      break;
+    case 'webClip': site='web'; details(JSON.parse(payload)); break;
+    case 'web':
     case 'bili':
     case 'reddit':
     case 'site':
@@ -273,7 +293,7 @@ function receive(event,payload) {
         node.dataset.t=event+part;
         node.textContent=t(node.dataset.t);
       }
-      $('siteBadge').textContent=site==='bili'?'BiliBili':site==='reddit'?'Reddit':'18+';
+      $('siteBadge').textContent=site==='web'?'HTTPS':site==='bili'?'BiliBili':site==='reddit'?'Reddit':'18+';
       reading=false;
       $('siteDomain').textContent=payload;
       controls();
@@ -300,13 +320,34 @@ function receive(event,payload) {
     case 'fileError': $('empty').hidden=true; $('list').hidden=false; $('list').textContent=payload; break;
   }
 }
-$('url').oninput=()=>reset();
+function clearSelection() {
+  clip=null;
+  reading=false;
+  $('intro').hidden=false;
+  $('details').hidden=true;
+  error();
+  visual();
+  controls();
+}
+$('webSource').onchange=()=>{site=false;clearSelection();};
+$('url').oninput=event=>{
+  reset();
+  if(event.inputType==='insertFromPaste' && $('url').value.trim()) inspect();
+};
 $('episode').onchange=()=>reset(true);
 $('clear').onclick=()=>{ $('url').value=''; reset(); $('url').focus(); };
 $('paste').onclick=()=>Mobile.paste();
-$('form').onsubmit=e=>{ e.preventDefault(); $('url').blur(); if(!clip) inspect(); };
+$('form').onsubmit=e=>{ e.preventDefault(); $('url').blur(); if(!clip && !reading) $('action').click(); };
 $('checkBili').onclick=$('reopen').onclick=()=>{error();Mobile.openSite();};
 $('action').onclick=()=>{
+  if(reading) return;
+  if(!clip && !$('webList').hidden) {
+    error();
+    reading=true;
+    controls();
+    Mobile.selectWeb($('webSource').selectedIndex);
+    return;
+  }
   if(site && !clip) {error();Mobile.openSite();return;}
   if(!clip) { inspect(); return; }
   show(1);

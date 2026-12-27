@@ -1,7 +1,7 @@
 <resources>
     <string name="rate_limited">ต้นทางขอให้พักการดาวน์โหลด ลองใหม่ภายหลัง</string>
     <string name="site_denied">เว็บปฏิเสธไฟล์หรือลิงก์หมดอายุ แตะเปิดเว็บไซต์อีกครั้งเพื่อตรวจใหม่</string>
-    <string name="site_incomplete">ไม่ได้รับไฟล์ MP4 ที่สมบูรณ์ ลองเปิดเว็บไซต์อีกครั้ง</string>
+    <string name="site_incomplete">ได้รับไฟล์วิดีโอไม่ครบ ลองตรวจลิงก์อีกครั้ง</string>
     <string name="fairy_missing">ไม่พบสตรีมหลักของ FairyAnime หรือรูปแบบไม่รองรับ จึงไม่เลือกคลิปโฆษณา</string>
     <string name="aki_missing">ไม่พบไฟล์ MP4 ต้นฉบับที่เปิดให้ดาวน์โหลดจากตอนนี้</string>
     <string name="one_video">กรุณาใช้ลิงก์ของวิดีโอหนึ่งคลิป แทนหน้าเว็บรวม เพลย์ลิสต์ หรือไลฟ์</string>
@@ -79,4 +79,8 @@
     <string name="bili_quality_missing">ไม่พบไฟล์ที่รองรับจากตัวเล่นนี้ ลองเล่นวิดีโออีกครั้ง หรือปิดเพื่อใช้ตัวเลือกเดิม</string>
     <string name="bili_lower">ตัวเล่นส่งความละเอียดต่ำกว่าเดิม จึงเก็บตัวเลือกเดิมไว้</string>
     <string name="bili_changed">ความละเอียดของไฟล์ไม่ตรงกับที่เลือก จึงยังไม่ได้บันทึก โปรดตรวจคุณภาพอีกครั้ง</string>
+    <string name="web_instructions">กดเล่นคลิปที่ต้องการ รอให้โฆษณาจบ แล้วแตะ “ใช้วิดีโอนี้” ขณะมองเห็นตัวเล่น</string>
+    <string name="web_check">ใช้วิดีโอนี้</string>
+    <string name="web_multiple">มีหลายคลิปกำลังเล่นอยู่ ให้เล่นเฉพาะคลิปที่ต้องการแล้วลองอีกครั้ง</string>
+    <string name="web_missing">ตัวเล่นนี้ไม่มีลิงก์ไฟล์ที่รองรับ ลองแชร์ลิงก์วิดีโอโดยตรงจากเว็บไซต์</string>
 </resources>

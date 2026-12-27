@@ -40,7 +40,12 @@ final class Engine {
     }
 
     private static JSONObject metadata(Context ctx,String url) throws Exception {
+        return metadata(ctx,url,null);
+    }
+
+    private static JSONObject metadata(Context ctx,String url,String referer) throws Exception {
         YoutubeDLRequest req=request(ctx,url).addOption("--simulate").addOption("--dump-single-json");
+        if (referer!=null) req.addOption("--referer",referer);
         return new JSONObject(YoutubeDL.getInstance().execute(req).getOut());
     }
 
@@ -75,6 +80,16 @@ final class Engine {
         if (Clip.landing(link)) throw new IllegalArgumentException("single");
         String video=Reddit.video(link);
         if (video!=null) return redditVideo(video,url -> metadata(ctx,url));
+        if (!WebVideo.remote(link)) throw new IllegalArgumentException("url");
+        if (!WebVideo.publicHost(link)) throw new IOException("network");
+        if (WebVideo.file(link)) {
+            try { return DirectMedia.probe(link,null,false).clip; }
+            catch (RangeDownload.RateLimited e) { throw e; }
+            catch (IOException unsupported) {
+                if ("restricted".equals(unsupported.getMessage())) throw unsupported;
+                // Servers without range support may still work with the regular extractor.
+            }
+        }
         String redgifs=Reddit.watch(link);
         if (redgifs!=null) link=redgifs;
         String fairy = Fairy.episode(link);
@@ -93,15 +108,39 @@ final class Engine {
             result.view.put("host","RedGIFs");
             return result;
         }
-        return episode == null ? new Clip(link,data) : Aki.original(link,data);
+        if (episode!=null) return Aki.original(link,data);
+        Clip result=new Clip(link,data);
+        if (WebVideo.pageAllowed(link) && !data.optBoolean("direct")
+                && "generic".equalsIgnoreCase(data.optString("extractor_key")))
+            result.view.put("webPage",true);
+        return result;
     }
 
-    static File save(Context ctx, String link, String selector, String direct, String biliResult, File dir, Meter.Listener report) throws Exception {
+    static Clip embedded(Context ctx,String page,String url) throws Exception {
+        if (!WebVideo.pageAllowed(page) || !WebVideo.publicHost(url) || WebVideo.same(page,url))
+            throw new IllegalArgumentException("web");
+        String referer=DirectMedia.origin(page);
+        if (!WebVideo.stream(url)) {
+            try { return DirectMedia.probe(url,referer,false).clip; }
+            catch (RangeDownload.RateLimited e) { throw e; }
+            catch (IOException failure) {
+                if ("restricted".equals(failure.getMessage())) throw failure;
+            }
+        }
+        JSONObject data=metadata(ctx,url,referer);
+        Clip result=new Clip(url,data);
+        result.referer=referer;
+        return result;
+    }
+
+    static File save(Context ctx, String link, String selector, String direct, String biliResult, String referer, File dir, Meter.Listener report) throws Exception {
         if (!selector.matches("[a-zA-Z0-9_.-]+(\\+[a-zA-Z0-9_.-]+)?")) throw new IllegalArgumentException();
         int parallel=ctx.getSharedPreferences("settings",Context.MODE_PRIVATE).getInt("parallel",RangeDownload.MAX_WORKERS);
+        if (selector.startsWith(DirectMedia.PREFIX) && link.equals(direct))
+            return DirectMedia.save(link,selector,referer,dir,parallel,report);
         if (SiteVideo.id(link)!=null)
             return SiteDownload.save(link,selector,direct,dir,parallel,report);
-        File accelerated=biliResult==null?RangeDownload.tryMp4(direct,dir,parallel,report):null;
+        File accelerated=biliResult==null && referer==null?RangeDownload.tryMp4(direct,dir,parallel,report):null;
         if (accelerated!=null) return accelerated;
         if (Thread.interrupted()) throw new InterruptedException();
         YoutubeDLRequest req;
@@ -117,6 +156,7 @@ final class Engine {
                     .addOption("--load-info-json",input.getAbsolutePath()).addOption("--fragment-retries",3);
         } else {
             req = request(ctx,link);
+            if (referer!=null && referer.equals(DirectMedia.origin(referer))) req.addOption("--referer",referer);
         }
         if (Bili.videoKey(link)!=null && selector.contains("+"))
             req.addOption("--merge-output-format","mp4");
@@ -157,9 +197,9 @@ final class Engine {
         if (msg.equals("fairy")) return R.string.fairy_missing;
         if (msg.equals("aki")) return R.string.aki_missing;
         if (msg.equals("single")) return R.string.one_video;
-        if (msg.contains("403") || msg.contains("authentication is required") || msg.contains("sign in") || msg.contains("login") || msg.contains("captcha") || msg.contains("bot"))
-            return R.string.restricted;
         if (msg.contains("drm")) return R.string.drm;
+        if (msg.equals("restricted") || msg.contains("403") || msg.contains("authentication is required") || msg.contains("sign in") || msg.contains("login") || msg.contains("captcha") || msg.contains("bot"))
+            return R.string.restricted;
         if (msg.contains("no space") || msg.contains("enospc")) return R.string.no_space;
         if (msg.contains("timed out") || msg.contains("network") || msg.contains("resolve"))
             return R.string.network;

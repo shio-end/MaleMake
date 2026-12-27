@@ -13,15 +13,22 @@ final class Clip {
     final JSONObject view;
     // Kept in memory for the native service only. Never part of view.
     String biliResult;
+    String referer;
     final List<String> direct = new ArrayList<>();
     final List<String> selectors = new ArrayList<>();
 
     static String firstLink(String text) {
         Matcher m = Pattern.compile("https://[^\\s<>\"“”]+", Pattern.CASE_INSENSITIVE).matcher(text);
-        if (!m.find()) return "";
-        String value = m.group().replaceFirst("[.,!。]+$", "");
+        String candidate;
+        if (m.find()) candidate=m.group();
+        else {
+            String plain=text.trim();
+            if (!plain.matches("(?i)(?:http://)?[a-z0-9.-]+[.][a-z]{2,}/[^\\s<>]+")) return "";
+            candidate="https://"+plain.replaceFirst("(?i)^http://","");
+        }
+        String value = candidate.replaceFirst("[.,!。]+$", "");
         if (value.endsWith(")") && !value.contains("(")) value = value.substring(0, value.length()-1);
-        return web(value) ? value : "";
+        return web(value) ? "https://"+value.substring(8) : "";
     }
 
     static boolean web(String value) {

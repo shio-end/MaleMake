@@ -28,6 +28,7 @@ public final class MainActivity extends Activity {
     private Future<?> pending;
     private static final int SITE_REQUEST=210;
     private String sitePage;
+    private WebVideo webChoices;
     private int attempt;
     private boolean loaded;
 
@@ -120,6 +121,7 @@ public final class MainActivity extends Activity {
         if (pending != null) pending.cancel(true);
         current=null;
         sitePage=null;
+        webChoices=null;
     }
 
     private void checkUpdate(boolean manual) {
@@ -223,6 +225,11 @@ public final class MainActivity extends Activity {
             return;
         }
         try {
+            if (WebVideo.pageAllowed(sitePage)) {
+                String media=WebVideo.fromPlayer(sitePage,data.getStringExtra("result"));
+                checkSource(sitePage,media,true);
+                return;
+            }
             if (Bili.videoKey(sitePage)!=null) {
                 Clip fromPlayer=BiliStreams.parse(sitePage,data.getStringExtra("result"));
                 if (current!=null && sitePage.equals(current.link)) {
@@ -275,9 +282,66 @@ public final class MainActivity extends Activity {
     private void deliver(int token,Clip result) {
         runOnUiThread(() -> {
             if (attempt!=token) return;
-            if (Bili.videoKey(result.link)!=null) sitePage=result.link;
+            if (Bili.videoKey(result.link)!=null || result.view.optBoolean("webPage")) sitePage=result.link;
             current=result;
             send("clip",result.view.toString());
+        });
+    }
+
+    private void checkSource(String page,String url,boolean fromPlayer) {
+        int token=++attempt;
+        send("checkingWeb","");
+        pending=work.submit(() -> inspectSource(token,page,url,fromPlayer));
+    }
+
+    private void inspectSource(int token,String page,String url,boolean fromPlayer) {
+        try {
+            Clip result=Engine.embedded(getApplicationContext(),page,url);
+            runOnUiThread(() -> {
+                if (token!=attempt) return;
+                sitePage=page;
+                current=result;
+                // A manual player selection may be different from the visible drop-down choice.
+                if (fromPlayer && webChoices!=null) {
+                    webChoices=null;
+                    send("webPlayerClip",result.view.toString());
+                } else send("webClip",result.view.toString());
+            });
+        } catch (Exception error) {
+            runOnUiThread(() -> {
+                if (token!=attempt) return;
+                sitePage=page;
+                if (current==null && webChoices==null) send("web",android.net.Uri.parse(page).getHost());
+                sendError(Engine.problem(error));
+            });
+        }
+    }
+
+    private void inspectPage(String link,int token) throws Exception {
+        DirectMedia.Probe probe;
+        try {
+            probe=DirectMedia.probe(link,null,true);
+        } catch (RangeDownload.RateLimited e) {
+            throw e;
+        } catch (IOException error) {
+            if ("restricted".equals(error.getMessage()) || !WebVideo.publicHost(link)) throw error;
+            probe=new DirectMedia.Probe(null,new WebVideo(link));
+        }
+        if (probe.clip!=null) { deliver(token,probe.clip); return; }
+        WebVideo list=probe.page;
+        if (list.count()==1) {
+            inspectSource(token,list.page,list.at(0),false);
+            return;
+        }
+        String labels=list.labels().toString();
+        runOnUiThread(() -> {
+            if (token!=attempt) return;
+            sitePage=list.page;
+            if (list.count()==0) send("web",android.net.Uri.parse(sitePage).getHost());
+            else {
+                webChoices=list;
+                send("webChoices",labels);
+            }
         });
     }
 
@@ -344,9 +408,16 @@ public final class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void clear() { runOnUiThread(MainActivity.this::reset); }
+        @JavascriptInterface public void selectWeb(int index) {
+            runOnUiThread(() -> {
+                if (webChoices==null || index<0 || index>=webChoices.count()) return;
+                current=null;
+                checkSource(webChoices.page,webChoices.at(index),false);
+            });
+        }
         @JavascriptInterface public void openSite() {
             runOnUiThread(() -> {
-                if (!resumed || (SiteVideo.id(sitePage)==null && !Reddit.supported(sitePage) && Bili.videoKey(sitePage)==null)) return;
+                if (!resumed || (SiteVideo.id(sitePage)==null && !Reddit.supported(sitePage) && Bili.videoKey(sitePage)==null && !WebVideo.pageAllowed(sitePage))) return;
                 try {
                     startActivityForResult(new Intent(MainActivity.this,SiteActivity.class)
                             .putExtra("link",sitePage).putExtra("english",english()),SITE_REQUEST);
@@ -382,6 +453,11 @@ public final class MainActivity extends Activity {
                             deliver(token,Engine.inspect(getApplicationContext(),address));
                         } catch (Exception error) {
                             int reason=Engine.problem(error);
+                            if (WebVideo.pageAllowed(address) && (reason==R.string.no_video
+                                    || reason==R.string.invalid_video || reason==R.string.one_video)) {
+                                inspectPage(address,token);
+                                return;
+                            }
                             if (Bili.videoKey(address)==null || (reason!=R.string.restricted && reason!=R.string.premium
                                     && reason!=R.string.no_video && reason!=R.string.invalid_video)) throw error;
                             runOnUiThread(() -> {

@@ -429,12 +429,12 @@ nav button.busy:after{right:22%;top:4px}
   nav{border-radius:18px}
 }
 
-#series{margin:12px 0 18px;min-width:0}
+#series,#webList{margin:12px 0 18px;min-width:0}
 .seriesTitle{display:flex;align-items:center;gap:9px}
 .seriesTitle span{color:#047393;background:#dcf6ff;border-radius:9px;padding:4px 8px;font:600 16px Fredoka,sans-serif}
 #seriesTitle{overflow-wrap:anywhere}
-#series label{font-size:14px;color:var(--muted);min-height:0;padding:12px 0 5px}
-#episode{display:block;width:100%;min-width:0;height:48px;border:1px solid #a7dce1;background:#ecf9fa;border-radius:13px;color:#085b72;padding:0 10px;font:600 15px Anuphan,sans-serif;text-overflow:ellipsis}
+#series label,#webList label{font-size:14px;color:var(--muted);min-height:0;padding:12px 0 5px}
+#episode,#webSource{display:block;width:100%;min-width:0;height:48px;border:1px solid #a7dce1;background:#ecf9fa;border-radius:13px;color:#085b72;padding:0 10px;font:600 15px Anuphan,sans-serif;text-overflow:ellipsis}
 #language{min-width:108px}
 html[lang=en] #files h2{font-size:17px}
 html[lang=en] #paste{padding-inline:9px}

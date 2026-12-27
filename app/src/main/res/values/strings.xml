@@ -1,7 +1,7 @@
 <resources>
     <string name="rate_limited">The site asked us to pause. Try again later.</string>
     <string name="site_denied">The link expired or the site refused the file. Reopen the site to check again.</string>
-    <string name="site_incomplete">The MP4 file was incomplete. Reopen the site and try again.</string>
+    <string name="site_incomplete">The video file was incomplete. Check the link and try again.</string>
     <string name="fairy_missing">No supported main video was found on FairyAnime. Ads were skipped.</string>
     <string name="aki_missing">No downloadable original MP4 was found for this episode.</string>
     <string name="one_video">Paste a link to one video. Playlists and live streams are unsupported.</string>
@@ -79,4 +79,8 @@
     <string name="bili_quality_missing">No supported files were returned. Try playing the video again or close to keep the previous choices.</string>
     <string name="bili_lower">The player returned a lower resolution. Your previous choices are still available.</string>
     <string name="bili_changed">The file resolution changed. Check quality again before saving.</string>
+    <string name="web_instructions">Play the video, wait for ads to finish and tap Use this video while the player is visible.</string>
+    <string name="web_check">Use this video</string>
+    <string name="web_multiple">Multiple videos are playing. Leave only the desired video playing and try again.</string>
+    <string name="web_missing">This player did not provide a supported file link. Try sharing the direct video link from the site.</string>
 </resources>

@@ -17,8 +17,13 @@ final class SiteDownload {
 
     static File single(HttpURLConnection conn,File dir,Meter.Listener report)
             throws IOException,InterruptedException {
+        return single(conn,dir,report,"mp4");
+    }
+
+    static File single(HttpURLConnection conn,File dir,Meter.Listener report,String ext)
+            throws IOException,InterruptedException {
         File part=new File(dir,"site.part");
-        File result=new File(dir,"clip.mp4");
+        File result=new File(dir,"clip."+ext);
         try {
             conn.setInstanceFollowRedirects(false);
             conn.setUseCaches(false);
@@ -35,7 +40,7 @@ final class SiteDownload {
                  OutputStream out=new FileOutputStream(part)) {
                 byte[] buffer=new byte[128*1024];
                 in.readFully(buffer,0,12);
-                if (buffer[4]!='f' || buffer[5]!='t' || buffer[6]!='y' || buffer[7]!='p')
+                if (!ext.equals(DirectMedia.type(buffer,String.valueOf(conn.getContentType()),"clip."+ext)))
                     throw new IOException("siteMedia");
                 out.write(buffer,0,12);
                 long n=12, last=0, before=System.nanoTime();
