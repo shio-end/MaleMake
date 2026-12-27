@@ -1,18 +1,38 @@
 # MaleMake
 
-## [⬇ ดาวน์โหลด MaleMake 0.2.5 สำหรับ Android (.apk)](https://github.com/shio-end/MaleMake/releases/download/v0.2.5/MaleMake-0.2.5.apk)
+[ไทย](#ไทย) · [English](#english) · [Русский](#русский) · [简体中文](#简体中文) · [日本語](#日本語)
 
-[เปิดหน้า Releases](https://github.com/shio-end/MaleMake/releases/tag/v0.2.5) · Android 10 ขึ้นไป · arm64-v8a และ x86_64 · ประมาณ 109 MiB
+[**⬇ MaleMake 0.2.6 · Android APK**][apk] · [GitHub Releases][releases] · [SHA-256][checksum]
 
-เปิดลิงก์ใน Chrome บนโทรศัพท์ แล้วแตะไฟล์ **MaleMake-0.2.5.apk** เพื่อติดตั้ง หากเปิดหน้า Releases ให้เลื่อนลงไปที่ **Assets** แล้วเลือกไฟล์ที่ลงท้ายด้วย **.apk**
+Android 10+ · arm64-v8a / x86_64 · 109 MiB
 
-**หากใช้รุ่นทางการ 0.2.0–0.2.4 แล้วดาวน์โหลดในแอปเสร็จแต่ติดตั้งไม่ได้** ให้เปิด APK ด้านบนจากเบราว์เซอร์และเลือก **อัปเดต** โดยไม่ต้องถอนแอป หาก Android ถามสิทธิ์ติดตั้ง ให้ตรวจสอบว่าไฟล์มาจาก GitHub ของโครงการนี้ก่อนอนุญาตให้เบราว์เซอร์ที่ใช้ติดตั้งแอปได้
+<img src="assets/home.png" width="245" alt="หน้าหลักภาษาไทย"> <img src="assets/home-en.png" width="245" alt="English home screen">
+
+## ไทย
+
+[**ดาวน์โหลด MaleMake 0.2.6 สำหรับ Android**][apk]
+
+MaleMake บันทึกวิดีโอลงเครื่องจากลิงก์ HTTPS แอปมี **ภาษาไทยและอังกฤษ** เริ่มต้นเป็นภาษาไทย เปลี่ยนได้ที่ **ตั้งค่า → ภาษา** แอปจำค่าที่เลือกไว้ ชื่อคลิปกับชื่อตอนจะแสดงตามเว็บไซต์
+
+**ติดตั้งและอัปเดต** เปิดไฟล์ `MaleMake-0.2.6.apk` แล้วทำตามขั้นตอนของ Android หากใช้รุ่นทางการ 0.2.0–0.2.5 ให้เลือก **อัปเดต** ได้เลย หรือเปิด **ตั้งค่า → อัปเดตแอป → ตรวจสอบตอนนี้** ในแอป หากใช้รุ่นทดลอง 0.1.x ให้สำรองไฟล์ก่อนเปลี่ยนรุ่น เพราะลายเซ็นต่างกัน
+
+1. คัดลอกลิงก์วิดีโอแล้วแตะ **วางลิงก์และตรวจสอบ** หรือแชร์ลิงก์มายัง MaleMake
+2. **BiliBili** หากลิงก์ `bili.im` หรือ `bilibili.tv` เปิดหน้าซีรีส์ ให้เลือกตอนแล้วแตะ **ตรวจสอบตอนนี้** ในการ์ดดาวน์โหลด ถ้าไม่มีรายการ ให้วางลิงก์ของตอนโดยตรง เช่น `https://www.bilibili.tv/th/play/รหัสซีรีส์/รหัสตอน`
+3. ตรวจชื่อคลิป เลือกคุณภาพแล้วแตะ **ดาวน์โหลด** ติดตามความเร็ว เปอร์เซ็นต์ หรือยกเลิกในแท็บดาวน์โหลด
+4. แตะชื่อคลิปใน **ไฟล์** เพื่อเปิดวิดีโอ หรือแตะ **ขยายซับ** แล้วลากเลือกบริเวณที่ต้องการขยาย 2–5 เท่า ไฟล์เดิมจะไม่ถูกแก้ไข
+
+ไฟล์อยู่ในโฟลเดอร์สาธารณะ `Download/MalaMake` ใช้กับวิดีโอที่คุณมีสิทธิ์ดาวน์โหลดเท่านั้น การเลือกตอนไม่ได้ปลดล็อกการจำกัดภูมิภาค สิทธิ์สมาชิก หรือ DRM
+
+[ตั้งค่าภาษา](assets/settings-th.png) · [ตัวอย่างเลือกตอน BiliBili](assets/bilibili.png) · [มือถือแนวนอน](assets/landscape.png) · [แท็บเล็ตแนวตั้ง](assets/tablet-portrait.png) · [แท็บเล็ตแนวนอน](assets/tablet.png)
+
+<details>
+<summary>คู่มือภาษาไทยฉบับเต็ม รวมการตั้งค่าความเร็ว การติดตั้ง และเว็บไซต์ที่รองรับ</summary>
 
 หาก Android แจ้งว่าแพ็กเกจขัดแย้งกัน ให้ตรวจสอบรุ่นและแหล่งที่มาของแอปเดิมก่อน ไฟล์ APK ที่ลงนามด้วยกุญแจคนละชุดกันติดตั้งทับไม่ได้ การเปลี่ยนนามสกุลไฟล์ไม่ช่วยแก้ปัญหานี้
 
 **หากใช้รุ่น 0.1.x** ให้สำรองไฟล์สำคัญก่อนถอนแอปเดิมแล้วติดตั้งเวอร์ชันนี้ ลายเซ็นรุ่นเก่าต่างกันจึงติดตั้งทับไม่ได้ การถอนแอปจะล้างการตั้งค่าและอาจทำให้แอปใหม่ไม่มีสิทธิ์เห็นไฟล์เก่า ลองเปิดจากแอปจัดการไฟล์ใน Download/MaleMake ได้
 
-## หน้าจอมือถือและแท็บเล็ต
+### หน้าจอมือถือและแท็บเล็ต
 
 แอปจัดหน้าให้ตามพื้นที่หน้าต่างโดยอัตโนมัติ ใช้ APK เดียวกันได้ทั้งมือถือและแท็บเล็ต หมุนจอระหว่างเลือกคลิปได้โดยยังใช้ลิงก์และความละเอียดเดิม
 
@@ -26,7 +46,7 @@
 
 <img src="assets/home.png" width="235" alt="มือถือแนวตั้ง"> <img src="assets/tablet-portrait.png" width="370" alt="แท็บเล็ตแนวตั้ง">
 
-## ยืนยันอายุบนหน้าเว็บ SpankBang
+### ยืนยันอายุบนหน้าเว็บ SpankBang
 
 สำหรับผู้ที่อายุถึงเกณฑ์ของเว็บไซต์และมีสิทธิ์ดาวน์โหลดคลิปนั้น
 
@@ -39,7 +59,7 @@
 
 <img src="assets/verification.png" width="285" alt="หน้าก่อนเปิดเว็บไซต์เพื่อยืนยันอายุ">
 
-## อ่านซับที่ฝังในภาพ
+### อ่านซับที่ฝังในภาพ
 
 ในแท็บ **ไฟล์** แตะ **ขยายซับ** ข้างชื่อคลิปเพื่อเปิดตัวเล่นในแอป ใช้กับไฟล์ที่บันทึกไว้แล้วได้เลย แตะชื่อคลิปเมื่อต้องการเปิดด้วยแอปภายนอกตามปกติ
 
@@ -49,13 +69,13 @@
 
 โหมดนี้ขยายส่วนหนึ่งของภาพขณะเล่นบนอุปกรณ์ โดยไม่เขียนทับไฟล์เดิม หากต้นทางฝังตัวอักษรทับกันหรือใช้ฟอนต์ผิดอยู่แล้ว การขยายภาพไม่สามารถแยกหรือจัดเรียงตัวอักษรใหม่ได้ ตัวเล่นใช้ตัวถอดรหัสของ Android จึงอาจเปิดได้เฉพาะบางรูปแบบ
 
-## การดาวน์โหลดแบบขนาน
+### การดาวน์โหลดแบบขนาน
 
 - เปิด **ตั้งค่า → โหลดพร้อมกัน** แล้วเลือก 1, สูงสุด 4 หรือสูงสุด 8 ส่วน ค่าเริ่มต้นคือสูงสุด 8 ส่วน มีผลกับงานถัดไป
 - สำหรับ MP4 แบบไฟล์เดียว แอปจะตรวจการรองรับ HTTP Range และตัวระบุรุ่นของไฟล์ก่อน จำนวนส่วนพร้อมกันขึ้นกับขนาดไฟล์ โดยใช้ได้สูงสุด 8 ส่วนตั้งแต่ 64 MiB ขึ้นไป หากยืนยันช่วงข้อมูลไม่ได้ แอปจะทิ้งไฟล์ชั่วคราวแล้วกลับไปใช้ yt-dlp
 - สำหรับ HLS และ DASH ที่ yt-dlp รองรับ แอปจะขอหลายส่วนพร้อมกันแล้วประกอบตามลำดับ หากเว็บช้าลงเมื่อเปิดหลายส่วนให้ลองลดเป็น 4 หรือ 1 ส่วน ความเร็วขึ้นกับเว็บ เส้นทางเครือข่าย และอุปกรณ์ที่บันทึกไฟล์
 
-## ธีมและการอัปเดต
+### ธีมและการอัปเดต
 
 - เอบิจังเวอร์ชันสีน้ำกับกุ้งตัวเล็กบนไหล่ กะพริบตา ยิ้ม และมีผมกับหนวดกุ้งที่พลิ้วตามลม ปิดการเคลื่อนไหวทั้งตัวละครและฉากทะเลได้ใน **ตั้งค่า → พื้นหลังเคลื่อนไหว**
 - แอปตรวจรุ่นล่าสุดจาก GitHub Releases เมื่อเปิดแอป โดยใช้ผลเดิมได้ 6 ชั่วโมง และตั้งเวลาตรวจทุก 12 ชั่วโมงเมื่อเชื่อมต่อเครือข่าย Android อาจเลื่อนงานเบื้องหลังเพื่อประหยัดแบตเตอรี่
@@ -63,7 +83,7 @@
 - ถ้ายกเลิกกลางทาง ให้แตะ **ติดตั้งอีกครั้ง** แอปจะตรวจสอบไฟล์ที่เก็บไว้ก่อนนำกลับมาใช้ ถ้า Android ล้างแคชไปแล้ว แอปจะดาวน์โหลดใหม่ หาก Android ปฏิเสธการติดตั้ง ให้ดูข้อความในหน้าอัปเดต หรือแตะ **เปิดหน้าอัปเดตบน GitHub** เพื่อดูไฟล์ทางการ
 - เปิดสิทธิ์การแจ้งเตือนเพื่อดูความเร็วและความคืบหน้าระหว่างดาวน์โหลด รวมถึงการเตือนเมื่อมีรุ่นใหม่ ถ้าไม่ทราบขนาดไฟล์ แอปจะแสดงเปอร์เซ็นต์เมื่อประเมินได้ งานที่แยกภาพและเสียงจะแบ่งความคืบหน้าเป็นสองช่วงเท่ากัน
 
-## วิธีใช้
+### วิธีใช้
 
 1. คัดลอกลิงก์ HTTPS ของวิดีโอหนึ่งคลิปแล้วกด **วางลิงก์และตรวจสอบ** หรือแชร์ข้อความจากแอปอื่นมาที่ MaleMake
 2. เลือกคุณภาพจากรายการที่ตรวจพบ ถ้าแหล่งข้อมูลไม่ระบุความละเอียดจะขึ้นว่า **ต้นฉบับ** ขนาดโดยประมาณมีเครื่องหมาย ≈
@@ -74,19 +94,102 @@
 
 สำหรับ Aki-H ให้วางลิงก์หน้าตอนที่มีรูปแบบ `https://aki-h.com/watch/<id>/` รุ่น 0.1.1 ตรวจตัวเล่นหลักที่ฝัง Google Drive และแสดงตัวเลือก **ต้นฉบับ** เมื่ออ่านส่วนหัว MP4 สาธารณะได้ ลิงก์โฆษณาและเซิร์ฟเวอร์สำรองจะไม่ถูกนำมาใช้ บางตอนอาจไม่ตรงกับรูปแบบนี้ ขณะบันทึกควรมีพื้นที่ว่างอย่างน้อยสองเท่าของขนาดไฟล์
 
-### FairyAnime
+#### FairyAnime
 
 ตั้งแต่ 0.1.2 ให้วางลิงก์หน้าตอนรูปแบบ `https://fairyanime.net/watch/<id>/` แอปจะตรวจตัวเล่นหลักและรายการ HLS ที่ระบุว่าจบแล้ว แสดงชื่อ ความยาว และคุณภาพที่ตรวจพบให้เช็กก่อนดาวน์โหลด ถ้าไม่พบสตรีมหลักที่รองรับ แอปจะแจ้งข้อผิดพลาดโดยไม่เลือกโฆษณา MP4 ในหน้าเว็บ
 
 รองรับเฉพาะโครงสร้างตัวเล่นและเซิร์ฟเวอร์ที่ตรวจสอบได้ในรุ่นนี้ ไม่มีการตัดโฆษณาที่ฝังรวมในเนื้อวิดีโอ สตรีมที่มีการเข้ารหัสหรือยังถ่ายทอดสดอยู่ไม่รองรับ ขนาดไฟล์อาจไม่ทราบล่วงหน้า ควรเผื่อพื้นที่สำหรับไฟล์ชั่วคราวและไฟล์ปลายทาง
 
-## ขอบเขตการใช้งาน
+### ขอบเขตการใช้งาน
 
 - ตรวจลิงก์บนอุปกรณ์ผ่าน yt-dlp รองรับไฟล์ตรงและสตรีมบางชนิดที่ไม่มี DRM รวมภาพและเสียงแยกด้วย FFmpeg เมื่อจำเป็น
-- ต้องใช้ลิงก์คลิปโดยตรง หน้าแรกของเว็บไซต์ เพลย์ลิสต์ ไลฟ์ เนื้อหาที่ต้องเข้าสู่ระบบ และเว็บไซต์ที่จำกัดการเข้าถึงอาจใช้งานไม่ได้ การรองรับขึ้นกับต้นทางและรุ่นของตัวอ่าน
+- ใช้ลิงก์คลิปโดยตรง หรือเลือกตอนจากหน้าซีรีส์ BiliBili ที่รองรับ หน้าแรกของเว็บไซต์ เพลย์ลิสต์ ไลฟ์ เนื้อหาที่ต้องเข้าสู่ระบบ และเว็บไซต์ที่จำกัดการเข้าถึงอาจใช้งานไม่ได้ การรองรับขึ้นกับต้นทางและรุ่นของตัวอ่าน
 - เล่นตัวอย่างเมื่อมี MP4 แบบตรงที่ WebView เล่นได้ การดาวน์โหลดทำงานครั้งละหนึ่งงาน ใช้พื้นที่ชั่วคราวก่อนคัดลอกไปยังโฟลเดอร์ปลายทาง หากระบบยุติโปรเซสต้องเริ่มใหม่
 - การตั้งค่าซ่อนภาพตัวอย่างมีผลเฉพาะหน้าจอแอป ไฟล์ใน Download/MalaMake เป็นไฟล์สาธารณะบนเครื่อง ไม่มีการเข้ารหัส
 - ไม่มีเซิร์ฟเวอร์กลางของแอป เว็บไซต์และผู้ให้บริการสื่อจะได้รับคำขอจากอุปกรณ์โดยตรง ไม่มีการส่งคุกกี้จากเบราว์เซอร์เข้าตัวอ่าน
+
+</details>
+
+## English
+
+[**Download MaleMake 0.2.6 for Android**][apk]
+
+MaleMake saves videos from HTTPS links on your device. The app supports **Thai and English**. To switch from the Thai default, tap the gear icon **ตั้งค่า → ภาษา → English**. Your choice is saved. Video and episode titles keep their original language.
+
+**Install or update.** Open `MaleMake-0.2.6.apk` and follow the Android prompts. Official versions 0.2.0–0.2.5 can update in place. You can also use **Settings → App updates → Check now**. Back up your files before replacing a 0.1.x test build because it uses a different signing key.
+
+1. Copy a video URL and tap **Paste and check link**, or share it directly to MaleMake.
+2. **BiliBili.** When a `bili.im` or `bilibili.tv` link opens a series, choose an episode and tap **Check episode**. If no episodes appear, paste a direct episode link such as `https://www.bilibili.tv/en/play/seriesID/episodeID`.
+3. Check the title, select a quality and tap **Download**. The Download tab shows progress and speed and lets you cancel the transfer. Enable notifications to follow it in the background.
+4. Under **Files**, tap a title to play it or use **Zoom subs**. Drag over embedded subtitles and adjust the magnification from 2× to 5×. The original file stays intact.
+
+**Display and speed.** Portrait phones use one column. Tablets and landscape devices use two panes where space permits. Under **Settings → Parallel parts**, choose 1, up to 4 or up to 8. Fewer parts can help if the server slows down with multiple connections.
+
+**Site access and privacy.** Use only videos you have permission to download. Supported Aki-H and FairyAnime pages use their main player. If you meet the age requirement for SpankBang, confirm your age on the website in the isolated browser, play the main video and tap **Check video**. The app clears the temporary browser session on close. Region, membership and sign-in requirements still apply. DRM-protected video is unsupported. Your device contacts sites directly. Files are public in `Download/MalaMake`, even if you hide previews.
+
+[Language setting](assets/settings-en.png) · [BiliBili episode picker](assets/bilibili-en.png) · [Tablet layout](assets/tablet.png) · [Test video][sample]
+
+## Русский
+
+[**Скачать MaleMake 0.2.6 для Android**][apk]
+
+MaleMake сохраняет видео на устройство по ссылкам HTTPS. В приложении доступны **тайский и английский языки**. По умолчанию выбран тайский. Чтобы включить английский, нажмите на шестерёнку и выберите **ตั้งค่า → ภาษา → English**. Настройка сохранится. Названия видео и серий останутся на языке сайта.
+
+**Установка и обновление.** Откройте `MaleMake-0.2.6.apk` и следуйте подсказкам Android. Официальные версии 0.2.0–0.2.5 можно обновить без удаления. Проверить обновления можно через **Settings → App updates → Check now**. Перед заменой тестовой версии 0.1.x сохраните резервные копии файлов. У неё другая цифровая подпись.
+
+1. Скопируйте ссылку на видео и нажмите **Paste and check link** или отправьте ссылку в MaleMake через меню «Поделиться».
+2. **BiliBili.** Если ссылка `bili.im` или `bilibili.tv` ведёт на страницу сезона, выберите серию и нажмите **Check episode**. Если список пуст, вставьте ссылку на конкретную серию вида `https://www.bilibili.tv/en/play/ID_сезона/ID_серии`.
+3. Проверьте название, выберите качество и нажмите **Download**. На вкладке **Download** можно узнать скорость и ход загрузки или отменить её. Включите уведомления, чтобы следить за загрузкой в фоне.
+4. На вкладке **Files** нажмите на название для воспроизведения. Кнопка **Zoom subs** увеличивает выбранную область со встроенными субтитрами в 2–5 раз. Перетащите рамку к тексту. Исходный файл не изменяется.
+
+**Экран и скорость.** На телефоне в книжной ориентации элементы расположены в один столбец. На планшете и в альбомной ориентации при достаточной ширине появятся две панели. В разделе **Settings → Parallel parts** выберите 1, до 4 или до 8 частей. Если сервер снижает скорость при нескольких соединениях, уменьшите их число.
+
+**Доступ и конфиденциальность.** Скачивайте только разрешённые вам видео. На поддерживаемых страницах Aki-H и FairyAnime приложение проверяет основной проигрыватель. Если вы достигли требуемого возраста, подтвердите его на сайте SpankBang в изолированном окне, запустите основное видео и нажмите **Check video**. При закрытии окна временные данные удаляются. Региональные ограничения и требования к подписке или входу в аккаунт сохраняются. Видео с DRM не поддерживаются. Устройство обращается к сайтам напрямую. Даже при скрытом предпросмотре файлы остаются в общей папке `Download/MalaMake`.
+
+[Настройка языка](assets/settings-en.png) · [Выбор серии](assets/bilibili-en.png) · [Планшет](assets/tablet.png) · [Тестовое видео][sample]
+
+## 简体中文
+
+[**下载 Android 版 MaleMake 0.2.6**][apk]
+
+MaleMake 可通过 HTTPS 链接将视频保存到设备。应用界面仅支持**泰语和英语**，默认使用泰语。点击齿轮图标，选择 **ตั้งค่า → ภาษา → English** 即可切换到英语。应用会记住你的选择，视频标题和集名保留网站原文。
+
+**安装与更新**　打开 `MaleMake-0.2.6.apk`，按 Android 提示操作。官方版 0.2.0–0.2.5 可直接覆盖更新，也可在 **Settings → App updates → Check now** 中检查更新。0.1.x 测试版的签名不同，更换版本前请先备份文件。
+
+1. 复制视频链接，点击 **Paste and check link**，也可以通过系统分享菜单将链接发送到 MaleMake。
+2. **BiliBili**　如果 `bili.im` 或 `bilibili.tv` 链接打开的是剧集页面，选择要下载的一集，再点击 **Check episode**。若未显示选集列表，请粘贴单集链接，例如 `https://www.bilibili.tv/en/play/剧集ID/单集ID`。
+3. 核对标题，选择清晰度并点击 **Download**。在 **Download** 标签页可查看进度和速度，也可取消下载。开启通知后可在后台查看进度。
+4. 在 **Files** 中点击标题播放视频。点击 **Zoom subs**，拖动选择画面中内嵌字幕的位置，即可将该区域放大 2–5 倍。原文件保持不变。
+
+**布局与速度**　手机竖屏采用单栏布局。平板和横屏设备在宽度足够时显示双栏。在 **Settings → Parallel parts** 中可选择单路、最多 4 路或最多 8 路并行下载。如果服务器对多路连接限速，请减少并行数。
+
+**访问限制与隐私**　请仅下载有权保存的视频。对于支持的 Aki-H 和 FairyAnime 页面，应用会检查主播放器。符合网站年龄要求的用户可在独立浏览窗口中自行完成 SpankBang 的年龄验证，播放正片后点击 **Check video**。关闭窗口时会清理临时会话。地区、会员和登录限制仍然适用，应用不支持受 DRM 保护的视频。设备直接连接源网站。即使隐藏预览，文件仍会保存在公共目录 `Download/MalaMake` 中。
+
+[语言设置](assets/settings-en.png) · [选集界面](assets/bilibili-en.png) · [平板布局](assets/tablet.png) · [测试视频][sample]
+
+## 日本語
+
+[**Android 版 MaleMake 0.2.6 をダウンロード**][apk]
+
+MaleMake は HTTPS リンクから動画を端末に保存します。アプリの表示言語は**タイ語と英語**の 2 種類です。初期設定はタイ語です。英語に切り替えるには歯車アイコンをタップし、**ตั้งค่า → ภาษา → English** を選んでください。設定は保存され、動画や各話のタイトルは配信元の表記のまま表示されます。
+
+**インストールと更新**　`MaleMake-0.2.6.apk` を開き、Android の案内に従ってください。公式版 0.2.0～0.2.5 は上書き更新できます。**Settings → App updates → Check now** からも更新を確認できます。試用版 0.1.x は署名が異なるため、入れ替える前にファイルをバックアップしてください。
+
+1. 動画のリンクをコピーして **Paste and check link** をタップするか、共有メニューから MaleMake に送ります。
+2. **BiliBili** の `bili.im` または `bilibili.tv` リンクでシリーズのページが開いたら、対象の話を選んで **Check episode** をタップします。一覧が表示されない場合は、`https://www.bilibili.tv/en/play/シリーズID/エピソードID` の形式で各話のリンクを貼り付けてください。
+3. タイトルを確認し、画質を選んで **Download** をタップします。**Download** タブで進行状況と速度を確認でき、ダウンロードの中止もできます。通知を許可すると、バックグラウンドでも進行状況を確認できます。
+4. **Files** でタイトルをタップすると再生できます。**Zoom subs** をタップし、映像に焼き込まれた字幕の位置まで枠をドラッグすると、指定した部分を 2～5 倍に拡大できます。元のファイルは変更されません。
+
+**画面と速度**　スマートフォンの縦画面は 1 列表示です。タブレットや横画面では、幅に応じて 2 列表示に切り替わります。**Settings → Parallel parts** では分割数を 1、最大 4、最大 8 から選べます。同時接続で速度が下がる場合は分割数を減らしてください。
+
+**利用条件とプライバシー**　保存する権利のある動画だけをダウンロードしてください。対応する Aki-H と FairyAnime のページではメインプレーヤーを確認します。SpankBang の年齢条件を満たす場合は、独立したブラウザー画面でサイトの年齢確認を行い、本編を再生して **Check video** をタップします。画面を閉じると一時データが消去されます。地域、会員資格、ログインに関する制限は引き続き適用されます。DRM で保護された動画には対応していません。端末は配信元に直接接続します。プレビューを非表示にしても、ファイルは共有フォルダー `Download/MalaMake` に保存されます。
+
+[言語設定](assets/settings-en.png) · [エピソード選択](assets/bilibili-en.png) · [タブレット表示](assets/tablet.png) · [テスト動画][sample]
+
+[apk]: https://github.com/shio-end/MaleMake/releases/download/v0.2.6/MaleMake-0.2.6.apk
+[releases]: https://github.com/shio-end/MaleMake/releases/tag/v0.2.6
+[checksum]: https://github.com/shio-end/MaleMake/releases/download/v0.2.6/MaleMake-0.2.6.apk.sha256
+[sample]: https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4
 
 ## Build
 
@@ -118,4 +221,4 @@ The workflow receives the public APK signature, offset and SHA-256. It verifies 
 
 Review component licenses and corresponding source obligations before redistribution.
 
-CI first installs a lower-version debug fixture on an Android 13 emulator. A synthetic local page exercises opening, closing, storage isolation, playback and selection without accessing any adult website. The test page is excluded from release APKs. The instrumentation test rejects an APK signed with another key, verifies a cached APK, and confirms the matching upgrade in Android's package installer. CI checks the new version code and exercises the share-to-download flow. Before the upgrade, the test APK checks the phone and tablet layouts on the same WebView, including keeping the URL and the selected 720p quality while rotating. Set the optional `update_from` workflow input (for example, `0.2.2`) to test an older official release against the latest GitHub release on a disposable emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
+CI first installs a lower-version debug fixture on an Android 13 emulator. A synthetic local page exercises opening, closing, storage isolation, playback and selection without accessing any adult website. The test page is excluded from release APKs. The instrumentation test rejects an APK signed with another key, verifies a cached APK, and confirms the matching upgrade in Android's package installer. CI checks the new version code and exercises the share-to-download flow. Before the upgrade, the test APK checks the phone and tablet layouts on the same WebView, including keeping the URL and the selected 720p quality while rotating. It switches the interface to English and back to Thai and verifies both the download button and the native notification strings. Set the optional `update_from` workflow input (for example, `0.2.2`) to test an older official release against the latest GitHub release on a disposable emulator. The smoke test needs network access to MDN and verifies the saved CC0 clip against a known SHA-256 digest. If the sample changes, inspect it before updating the expected digest.
