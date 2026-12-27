@@ -67,7 +67,7 @@ public final class MainActivity extends Activity {
                             case "thai.ttf","fredoka.ttf" -> "font/ttf";
                             case "ocean.svg","prawn.svg" -> "image/svg+xml";
                             case "index.html" -> "text/html";
-                            case "app.js" -> "application/javascript";
+                            case "app.js","strings.js" -> "application/javascript";
                             case "style.css" -> "text/css";
                             default -> null;
                         };
@@ -108,6 +108,11 @@ public final class MainActivity extends Activity {
             if (browser != null) browser.evaluateJavascript("receive("+JSONObject.quote(event)+","
                 +JSONObject.quote(payload).replace("\u2028","\\u2028").replace("\u2029","\\u2029")+")",null);
         });
+    }
+
+    private void sendError(int id) {
+        send("localizedError",new JSONArray().put(Lang.localized(this,false,id))
+                .put(Lang.localized(this,true,id)).toString());
     }
 
     private void reset() {
@@ -213,7 +218,7 @@ public final class MainActivity extends Activity {
         if (request!=SITE_REQUEST || sitePage==null || !loaded) return;
         if (code!=RESULT_OK || data==null) {
             if (data!=null && data.getBooleanExtra("interrupted",false))
-                send("error","หน้าต่างเว็บไซต์หยุดทำงาน กรุณาเปิดอีกครั้ง");
+                sendError(R.string.site_stopped);
             else send("siteClosed","");
             return;
         }
@@ -229,7 +234,7 @@ public final class MainActivity extends Activity {
                 });
             }
         } catch (Exception e) {
-            send("error","ตรวจคลิปนี้ไม่ได้ กรุณาเปิดหน้าเว็บอีกครั้ง");
+            sendError(R.string.site_check_failed);
         }
     }
 
@@ -251,7 +256,7 @@ public final class MainActivity extends Activity {
                     startActivity(new Intent(Intent.ACTION_VIEW,
                             android.net.Uri.parse("https://github.com/"+Release.REPO+"/releases/latest")));
                 } catch (ActivityNotFoundException e) {
-                    Toast.makeText(MainActivity.this,"ไม่พบเบราว์เซอร์สำหรับเปิด GitHub",Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this,Lang.text(MainActivity.this,R.string.no_browser),Toast.LENGTH_SHORT).show();
                 }
             });
         }
@@ -283,9 +288,9 @@ public final class MainActivity extends Activity {
                 if (!resumed || SiteVideo.id(sitePage)==null) return;
                 try {
                     startActivityForResult(new Intent(MainActivity.this,SiteActivity.class)
-                            .putExtra("link",sitePage),SITE_REQUEST);
+                            .putExtra("link",sitePage).putExtra("english",english()),SITE_REQUEST);
                 } catch (ActivityNotFoundException e) {
-                    send("error","เปิดเบราว์เซอร์ในแอปไม่ได้");
+                    sendError(R.string.no_webview);
                 }
             });
         }
@@ -293,7 +298,7 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> {
                 reset();
                 String link = Clip.firstLink(input);
-                if (link.isEmpty()) { send("error","กรุณาวางลิงก์ https:// ของคลิป"); return; }
+                if (link.isEmpty()) { sendError(R.string.missing_url); return; }
                 if (SiteVideo.id(link)!=null) {
                     sitePage=link;
                     send("site",android.net.Uri.parse(link).getHost());
@@ -302,14 +307,20 @@ public final class MainActivity extends Activity {
                 int token = attempt;
                 pending = work.submit(() -> {
                     try {
-                        Clip result = Engine.inspect(getApplicationContext(),link);
+                        String address=Bili.resolve(link,Bili::redirect);
+                        if (Bili.series(address)) {
+                            String list=Bili.episodes(address,Aki.read(address)).toString();
+                            runOnUiThread(() -> { if (attempt==token) send("episodes",list); });
+                            return;
+                        }
+                        Clip result = Engine.inspect(getApplicationContext(),address);
                         runOnUiThread(() -> {
                             if (attempt != token) return;
                             current=result;
                             send("clip",result.view.toString());
                         });
                     } catch (Exception e) {
-                        runOnUiThread(() -> { if (attempt==token) send("error",Engine.problem(e)); });
+                        runOnUiThread(() -> { if (attempt==token) sendError(Engine.problem(e)); });
                     }
                 });
             });
@@ -325,7 +336,7 @@ public final class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public String status() { return Transfer.status(); }
+        @JavascriptInterface public String status() { return Transfer.status(MainActivity.this); }
         @JavascriptInterface public void cancel() { Transfer.cancel(); }
         @JavascriptInterface public void files() {
             work.submit(() -> {
@@ -334,7 +345,7 @@ public final class MainActivity extends Activity {
                     visibleFiles.clear();
                     for (int i=0;i<list.length();i++) visibleFiles.add(list.getJSONObject(i).getLong("id"));
                     send("files",list.toString());
-                } catch (Exception error) { send("fileError","อ่านรายการไฟล์ไม่ได้"); }
+                } catch (Exception error) { send("fileError",Lang.text(MainActivity.this,R.string.no_files)); }
             });
         }
         @JavascriptInterface public void magnify(long id) {
@@ -346,10 +357,14 @@ public final class MainActivity extends Activity {
             if (!visibleFiles.contains(id)) return;
             runOnUiThread(() -> {
                 try { startActivity(Library.open(id)); }
-                catch (RuntimeException e) { Toast.makeText(MainActivity.this,"เปิดไฟล์ไม่ได้",Toast.LENGTH_SHORT).show(); }
+                catch (RuntimeException e) { Toast.makeText(MainActivity.this,Lang.text(MainActivity.this,R.string.open_failed),Toast.LENGTH_SHORT).show(); }
             });
         }
         private SharedPreferences prefs() { return getSharedPreferences("settings",MODE_PRIVATE); }
+        @JavascriptInterface public boolean english() { return Lang.english(MainActivity.this); }
+        @JavascriptInterface public void setEnglish(boolean enabled) {
+            prefs().edit().putBoolean("english",enabled).apply();
+        }
         @JavascriptInterface public boolean hidden() { return prefs().getBoolean("hide",false); }
         @JavascriptInterface public void hide(boolean hide) { prefs().edit().putBoolean("hide",hide).apply(); }
     }

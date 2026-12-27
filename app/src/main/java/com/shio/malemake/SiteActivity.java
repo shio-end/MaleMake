@@ -63,7 +63,7 @@ public final class SiteActivity extends Activity {
         page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         page.setWebChromeClient(new WebChromeClient());
         page.setDownloadListener((url,agent,disposition,mime,size) ->
-                hint("แตะตรวจคลิปนี้เพื่อกลับไปเลือกความละเอียดใน MaleMake"));
+                hint(Lang.text(SiteActivity.this,R.string.site_choose)));
         page.setWebViewClient(new SiteClient());
         CookieManager cookies=CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -99,9 +99,9 @@ public final class SiteActivity extends Activity {
         });
         LinearLayout bar=new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        Button close=button("ปิด",0xffffffff);
+        Button close=button(Lang.text(SiteActivity.this,R.string.close),0xffffffff);
         close.setOnClickListener(v -> finish());
-        bar.addView(close,dp(56),dp(52));
+        bar.addView(close,dp(72),dp(52));
         domain=new TextView(this);
         domain.setTextSize(15);
         domain.setGravity(Gravity.CENTER);
@@ -109,7 +109,7 @@ public final class SiteActivity extends Activity {
         domain.setTextColor(0xffffffff);
         domain.setText(Uri.parse(link).getHost());
         bar.addView(domain,new LinearLayout.LayoutParams(0,-2,1));
-        Button refresh=button("โหลดใหม่",0xffffffff);
+        Button refresh=button(Lang.text(SiteActivity.this,R.string.reload),0xffffffff);
         refresh.setOnClickListener(v -> { if (page!=null) page.loadUrl(link); });
         bar.addView(refresh,-2,dp(52));
         root.addView(bar,-1,-2);
@@ -128,7 +128,7 @@ public final class SiteActivity extends Activity {
         message.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         message.setPadding(0,0,0,dp(8));
         panel.addView(message,-1,-2);
-        check=button("ตรวจคลิปนี้",0xffffffff);
+        check=button(Lang.text(SiteActivity.this,R.string.check_video),0xffffffff);
         check.setTypeface(Typeface.DEFAULT_BOLD);
         check.setTextSize(17);
         GradientDrawable bg=new GradientDrawable();
@@ -140,7 +140,7 @@ public final class SiteActivity extends Activity {
         panel.addView(check,-1,dp(50));
         root.addView(panel,-1,-2);
         setContentView(root);
-        hint("กำลังเปิดหน้าเว็บ…");
+        hint(Lang.text(SiteActivity.this,R.string.site_loading));
     }
 
     private void enable(boolean active) {
@@ -154,7 +154,7 @@ public final class SiteActivity extends Activity {
             String url=r.getUrl().toString();
             if (!r.isForMainFrame()) return !SiteVideo.resource(url);
             if (SiteVideo.sameClip(link,url)) return false;
-            hint("เปิดได้เฉพาะคลิปเดิม หากต้องการเปลี่ยนคลิป ให้ปิดแล้ววางลิงก์ใหม่");
+            hint(Lang.text(SiteActivity.this,R.string.site_changed));
             return true;
         }
         @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r) {
@@ -176,18 +176,18 @@ public final class SiteActivity extends Activity {
             enable(false);
             if (!SiteVideo.sameClip(link,url)) {
                 v.stopLoading();
-                fail("เว็บไซต์เปลี่ยนไปหน้าอื่น จึงตรวจคลิปเดิมไม่ได้");
+                fail(Lang.text(SiteActivity.this,R.string.site_redirect));
                 return;
             }
             domain.setText(Uri.parse(url).getHost());
             progress.setVisibility(View.VISIBLE);
-            hint("กำลังเปิดหน้าเว็บ…");
+            hint(Lang.text(SiteActivity.this,R.string.site_loading));
         }
         @Override public void onPageFinished(WebView v,String url) {
             if (failed || !SiteVideo.sameClip(link,url) || !SiteVideo.sameClip(link,v.getUrl())) return;
             progress.setVisibility(View.INVISIBLE);
             enable(true);
-            hint("ยืนยันอายุบนเว็บด้วยตนเอง แล้วกดเล่นคลิปหลักก่อนแตะตรวจคลิปนี้");
+            hint(Lang.text(SiteActivity.this,R.string.site_instructions));
         }
         private void fail(String text) {
             failed=true;
@@ -208,10 +208,10 @@ public final class SiteActivity extends Activity {
             return true;
         }
         @Override public void onReceivedError(WebView v,WebResourceRequest r,WebResourceError e) {
-            if (r.isForMainFrame()) fail("เปิดหน้าเว็บไม่ได้ ลองโหลดใหม่หรือปิดเพื่อกลับไปที่แอป");
+            if (r.isForMainFrame()) fail(Lang.text(SiteActivity.this,R.string.site_open_failed));
         }
         @Override public void onReceivedHttpError(WebView v,WebResourceRequest r,WebResourceResponse response) {
-            if (r.isForMainFrame()) fail("เว็บไซต์ไม่เปิดหน้านี้ (HTTP "+response.getStatusCode()+")");
+            if (r.isForMainFrame()) fail(Lang.text(SiteActivity.this,R.string.site_http,response.getStatusCode()));
         }
     }
 
@@ -226,15 +226,15 @@ public final class SiteActivity extends Activity {
             try {
                 if (raw==null || raw.length()>SiteVideo.MAX_RESULT) throw new IllegalArgumentException();
                 switch (new JSONObject(raw).optString("error")) {
-                    case "gate" -> { hint("ยังมีหน้าต่างยืนยันอายุอยู่ โปรดดำเนินการบนเว็บไซต์เองก่อน"); return; }
-                    case "play" -> { hint("ยังไม่พบการเล่นคลิปหลัก รอให้คลิปเริ่มเล่นแล้วลองอีกครั้ง"); return; }
-                    case "protected" -> { hint("ไม่รองรับวิดีโอที่มี DRM"); return; }
+                    case "gate" -> { hint(Lang.text(SiteActivity.this,R.string.site_gate)); return; }
+                    case "play" -> { hint(Lang.text(SiteActivity.this,R.string.site_play)); return; }
+                    case "protected" -> { hint(Lang.text(SiteActivity.this,R.string.drm)); return; }
                 }
                 SiteVideo.parse(link,raw);
                 setResult(RESULT_OK,new Intent().putExtra("result",raw));
                 finish();
             } catch (Exception invalid) {
-                hint("ไม่พบไฟล์ MP4 ที่รองรับของคลิปนี้ ลองอีกครั้งเมื่อวิดีโอหลักเริ่มเล่น");
+                hint(Lang.text(SiteActivity.this,R.string.site_no_mp4));
             }
         });
     }

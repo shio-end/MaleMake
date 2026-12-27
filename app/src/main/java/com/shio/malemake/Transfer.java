@@ -11,42 +11,57 @@ public final class Transfer extends Service {
     private static final String CHANNEL = "transfer";
     private static final int ID = 41;
     private static volatile Thread worker;
-    private static volatile String state = "{}";
+    private static volatile Snapshot state;
+    private static final class Snapshot {
+        final String phase,speed;
+        final int message,progress;
+        Snapshot(String phase,int message,int progress,String speed) {
+            this.phase=phase;
+            this.message=message;
+            this.progress=progress;
+            this.speed=speed;
+        }
+    }
     private static volatile boolean busy;
     private NotificationManager notifications() { return getSystemService(NotificationManager.class); }
 
     static boolean active() { return busy; }
-    static String status() { return state; }
+    static String status(Context ctx) {
+        Snapshot s=state;
+        if (s==null) return "{}";
+        return "{\"phase\":"+JSONObject.quote(s.phase)+",\"message\":"+JSONObject.quote(Lang.text(ctx,s.message))
+                +",\"progress\":"+s.progress+",\"speed\":"+JSONObject.quote(s.speed)+"}";
+    }
     static void cancel() {
         Thread thread = worker;
         if (thread != null) thread.interrupt();
     }
 
-    private static void update(String phase, String message, int progress) {
+    private static void update(String phase, int message, int progress) {
         update(phase,message,progress,"");
     }
-    private static void update(String phase, String message, int progress, String speed) {
-        state = "{\"phase\":\""+phase+"\",\"message\":"+JSONObject.quote(message)+",\"progress\":"+progress+",\"speed\":"+JSONObject.quote(speed)+"}";
+    private static void update(String phase, int message, int progress, String speed) {
+        state = new Snapshot(phase,message,progress,speed);
     }
 
     static synchronized void start(Context ctx, Clip clip, int index) {
         if (busy || index < 0 || index >= clip.selectors.size()) return;
         busy = true;
-        update("active","กำลังเริ่มดาวน์โหลด",-1);
+        update("active",R.string.starting,-1);
         try {
             ctx.startForegroundService(new Intent(ctx,Transfer.class).putExtra("link",clip.link)
                     .putExtra("direct",clip.direct.get(index))
                     .putExtra("title",clip.title).putExtra("selector",clip.selectors.get(index)));
         } catch (RuntimeException e) {
-            update("error","เริ่มดาวน์โหลดไม่ได้ กรุณาเปิดแอปแล้วลองใหม่",-1);
+            update("error",R.string.start_error,-1);
             busy = false;
         }
     }
 
-    private Notification notification(String message,int progress,String speed,boolean active) {
+    private Notification notification(int message,int progress,String speed,boolean active) {
         PendingIntent view = PendingIntent.getActivity(this,0,new Intent(this,MainActivity.class).setAction("com.shio.malemake.TRANSFER"),
                 PendingIntent.FLAG_IMMUTABLE);
-        String details = message+(progress>=0 ? " "+progress+"%" : "")+(speed.isEmpty() ? "" : "  ·  "+speed);
+        String details = Lang.text(this,message)+(progress>=0 ? " "+progress+"%" : "")+(speed.isEmpty() ? "" : "  ·  "+speed);
         Notification.Builder b = new Notification.Builder(this,CHANNEL)
             .setSmallIcon(active ? android.R.drawable.stat_sys_download : android.R.drawable.stat_sys_download_done)
             .setContentTitle("MaleMake").setContentText(details).setOnlyAlertOnce(true)
@@ -60,16 +75,16 @@ public final class Transfer extends Service {
     }
 
     @android.annotation.SuppressLint("MissingPermission")
-    private void post(int id,String text,int progress,String speed,boolean active) {
+    private void post(int id,int text,int progress,String speed,boolean active) {
         NotificationManager nm=notifications();
         if (nm.areNotificationsEnabled()) nm.notify(id,notification(text,progress,speed,active));
     }
 
     @Override public int onStartCommand(Intent intent,int flags,int id) {
-        notifications().createNotificationChannel(new NotificationChannel(CHANNEL,"ดาวน์โหลด",NotificationManager.IMPORTANCE_LOW));
+        notifications().createNotificationChannel(new NotificationChannel(CHANNEL,Lang.text(Transfer.this,R.string.downloads),NotificationManager.IMPORTANCE_LOW));
         notifications().cancel(ID+1);
         sentSpeed=false; lastNotify=0;
-        startForeground(ID,notification("กำลังเตรียมไฟล์",-1,"",true));
+        startForeground(ID,notification(R.string.preparing,-1,"",true));
         worker = new Thread(() -> {
             File root = new File(getCacheDir(),"transfers");
             File dir = new File(root, UUID.randomUUID().toString());
@@ -78,21 +93,21 @@ public final class Transfer extends Service {
                 if (!dir.mkdirs()) throw new IOException();
                 File result = Engine.save(this,intent.getStringExtra("link"),intent.getStringExtra("selector"),
                         intent.getStringExtra("direct"),dir,(p,speed) -> {
-                    update("active","กำลังดาวน์โหลด",p,speed);
+                    update("active",R.string.downloading,p,speed);
                     if (android.os.SystemClock.elapsedRealtime()-lastNotify>850 || (!sentSpeed && !speed.isEmpty())) {
-                        post(ID,"กำลังดาวน์โหลด",p,speed,true);
+                        post(ID,R.string.downloading,p,speed,true);
                         sentSpeed |= !speed.isEmpty();
                         lastNotify = android.os.SystemClock.elapsedRealtime();
                     }
                 });
                 if (Thread.interrupted()) throw new InterruptedException();
-                update("active","กำลังบันทึกไฟล์",99);
-                post(ID,"กำลังบันทึกไฟล์",99,"",true);
+                update("active",R.string.saving,99);
+                post(ID,R.string.saving,99,"",true);
                 Library.publish(this,result,intent.getStringExtra("title"));
-                update("done","บันทึกใน Download/MalaMake แล้ว",100);
-                post(ID+1,"บันทึกใน Download/MalaMake แล้ว",100,"",false);
+                update("done",R.string.saved,100);
+                post(ID+1,R.string.saved,100,"",false);
             } catch (InterruptedException e) {
-                update("cancelled","ยกเลิกแล้ว",-1);
+                update("cancelled",R.string.cancelled,-1);
             } catch (Exception e) {
                 update("error",Engine.problem(e),-1);
                 post(ID+1,Engine.problem(e),-1,"",false);

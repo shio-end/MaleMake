@@ -23,6 +23,7 @@ final class Clip {
     }
 
     static boolean web(String value) {
+        if (value==null) return false;
         try {
             URI uri = URI.create(value);
             return value.length() <= 8192 && "https".equalsIgnoreCase(uri.getScheme())
@@ -96,6 +97,7 @@ final class Clip {
             boolean muted = "none".equals(f.optString("acodec"));
             if (muted && !audio.isEmpty()) {
                 JSONObject track = audio.get(ext.equals("mp4") ? "m4a" : ext);
+                if (track==null && ext.equals("mp4")) track=audio.get("mp4");
                 if (track == null) {
                     track = audio.values().iterator().next();
                     ext = "mkv";

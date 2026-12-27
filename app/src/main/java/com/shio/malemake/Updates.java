@@ -45,13 +45,13 @@ final class Updates {
         NotificationManager nm=ctx.getSystemService(NotificationManager.class);
         if (r==null || !auto(ctx) || !nm.areNotificationsEnabled()
                 || prefs(ctx).getString("notified","").equals(r.version)) return;
-        nm.createNotificationChannel(new NotificationChannel("updates","อัปเดตแอป",NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel("updates",Lang.text(ctx,R.string.app_updates),NotificationManager.IMPORTANCE_DEFAULT));
         PendingIntent tap=PendingIntent.getActivity(ctx,ID,new Intent(ctx,MainActivity.class)
                 .setAction(ACTION),PendingIntent.FLAG_IMMUTABLE);
         nm.notify(ID,new Notification.Builder(ctx,"updates")
                 .setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("MaleMake "+r.version+" พร้อมให้อัปเดต")
-                .setContentText("แตะเพื่อดูและติดตั้งรุ่นใหม่จาก GitHub").setContentIntent(tap).setAutoCancel(true).build());
+                .setContentTitle(Lang.text(ctx,R.string.update_available,r.version))
+                .setContentText(Lang.text(ctx,R.string.update_prompt)).setContentIntent(tap).setAutoCancel(true).build());
         prefs(ctx).edit().putString("notified",r.version).apply();
     }
 

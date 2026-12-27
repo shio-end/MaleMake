@@ -78,7 +78,7 @@ final class SiteVideo {
         Clip clip=new Clip(page,new JSONObject().put("title",name).put("formats",formats)
                 .put("duration",duration>=0 && duration<86400 ? duration : 0));
         // Keep signed media URLs in native memory, away from the app's JS bridge.
-        clip.view.put("preview","").put("host","SpankBang · ตรวจจากหน้าเว็บ");
+        clip.view.put("preview","").put("host","SpankBang").put("source","site");
         return clip;
     }
 }

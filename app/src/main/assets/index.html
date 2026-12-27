@@ -7,6 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>MaleMake</title>
 <link rel="stylesheet" href="style.css">
+<script src="strings.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -110,41 +111,44 @@
 </svg></div>
 <header>
  <strong>Male<span>Make</span></strong>
- <button id="alerts" data-icon="bell" aria-label="การแจ้งเตือนและอัปเดต"></button>
+ <button id="alerts" data-icon="bell" data-aria="bell"></button>
 </header>
 </div>
  <div class="visual" id="visual" hidden>
   <img id="cover" alt="">
   <video id="player" playsinline controls hidden></video>
-  <button id="play" aria-label="เล่นตัวอย่าง" data-icon="play" hidden></button>
+  <button id="play" data-aria="preview" data-icon="play" hidden></button>
   <span id="duration" hidden></span>
  </div>
-<nav aria-label="เมนูหลัก">
- <button data-icon="home">หน้าแรก</button>
- <button data-icon="down">ดาวน์โหลด</button>
- <button data-icon="folder">ไฟล์</button>
- <button data-icon="gear" id="settings">ตั้งค่า</button>
+<nav data-aria="menu">
+ <button data-icon="home"><span data-t="home"></span></button>
+ <button data-icon="down"><span data-t="download"></span></button>
+ <button data-icon="folder"><span data-t="files"></span></button>
+ <button data-icon="gear" id="settings"><span data-t="settings"></span></button>
 </nav>
 </aside>
 <main>
 <button id="available" hidden data-icon="refresh"><span></span><i data-icon="arrow"></i></button>
 <section id="settingsPanel" hidden>
- <h1>ตั้งค่า</h1>
+ <h1><span data-t="settings"></span></h1>
  <div class="card">
-  <label><i data-icon="gauge"></i>โหลดพร้อมกัน<select id="parallel" aria-label="จำนวนส่วนที่โหลดพร้อมกัน"><option value="1">1 ส่วน</option><option value="4">สูงสุด 4 ส่วน</option><option value="8">สูงสุด 8 ส่วน</option></select></label>
-  <label><i data-icon="waves"></i>พื้นหลังเคลื่อนไหว<input id="motion" type="checkbox"></label>
-  <label><i data-icon="eye"></i>ซ่อนภาพตัวอย่าง<input id="hide" type="checkbox"></label>
-  <button class="line" id="alertsSetting" data-icon="bell">การแจ้งเตือน<span></span><i data-icon="right"></i></button>
-  <div class="line"><i data-icon="folder"></i>โฟลเดอร์บันทึก<span>Download/MalaMake</span></div>
+  <label><i data-icon="globe"></i><span data-t="language"></span>
+   <select id="language" data-aria="language"><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select>
+  </label>
+  <label><i data-icon="gauge"></i><span data-t="connections"></span><select id="parallel" data-aria="parts"><option value="1" data-t="single"></option><option value="4" data-t="four"></option><option value="8" data-t="eight"></option></select></label>
+  <label><i data-icon="waves"></i><span data-t="motion"></span><input id="motion" type="checkbox"></label>
+  <label><i data-icon="eye"></i><span data-t="hide"></span><input id="hide" type="checkbox"></label>
+  <button class="line" id="alertsSetting" data-icon="bell"><span data-t="alerts"></span><span id="alertsStatus"></span><i data-icon="right"></i></button>
+  <div class="line"><i data-icon="folder"></i><span data-t="folder"></span><span>Download/MalaMake</span></div>
  </div>
  <div class="card" id="updates">
-  <h2 data-icon="refresh">อัปเดตแอป</h2>
+  <h2 data-icon="refresh"><span data-t="updates"></span></h2>
   <p id="version"></p>
-  <label>ตรวจอัปเดตอัตโนมัติ<input id="auto" type="checkbox"></label>
+  <label><span data-t="auto"></span><input id="auto" type="checkbox"></label>
   <p id="checkState" role="status"></p>
-  <button id="upgrade" class="primary" data-icon="down" hidden><span>ดาวน์โหลดอัปเดต</span></button>
-  <button id="check" class="secondary">ตรวจสอบตอนนี้</button>
-  <button id="releases" data-icon="link">เปิดหน้าอัปเดตบน GitHub</button>
+  <button id="upgrade" class="primary" data-icon="down" hidden><span data-t="downloadUpdate"></span></button>
+  <button id="check" class="secondary"><span data-t="checkNow"></span></button>
+  <button id="releases" data-icon="link"><span data-t="github"></span></button>
  </div>
  <p class="foot">MaleMake · yt-dlp · FFmpeg</p>
 </section>
@@ -152,10 +156,10 @@
  <div class="between"><h2 id="message"></h2><b id="percent"></b></div>
  <progress max="100"></progress>
  <div class="between"><span id="speed" data-icon="gauge"><b></b></span>
- <button id="cancel">ยกเลิก</button><button id="viewFiles">ดูไฟล์</button></div>
+ <button id="cancel"><span data-t="cancel"></span></button><button id="viewFiles"><span data-t="viewFiles"></span></button></div>
 </section>
 <section id="editor" class="card">
- <h1 id="intro">ดาวน์โหลดวิดีโอ
+ <h1 id="intro"><span data-t="intro"></span>
   <svg class="shell" viewBox="0 0 68 42" aria-hidden="true">
    <g fill="#ffb42f" stroke="none"><path d="M9 10Q10 19 16 20Q10 21 9 30Q8 21 2 20Q8 19 9 10M54 2Q55 9 60 10Q55 11 54 18Q53 11 48 10Q53 9 54 2"/><circle cx="19" cy="8" r="2"/></g>
    <g transform="rotate(16 36 24)" stroke="#d9543f" stroke-width="1.6">
@@ -168,32 +172,37 @@
  </h1>
  <form id="form" novalidate>
   <i data-icon="link"></i>
-  <input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="วางลิงก์วิดีโอที่นี่" aria-label="ลิงก์วิดีโอ">
-  <button id="clear" aria-label="ล้าง" type="button" data-icon="x" hidden></button>
-  <button id="paste" aria-label="วางลิงก์" type="button" data-icon="paste">วาง</button>
+  <input type="url" id="url" autocomplete="off" spellcheck="false" data-placeholder="placeholder" data-aria="url">
+  <button id="clear" data-aria="clear" type="button" data-icon="x" hidden></button>
+  <button id="paste" data-aria="pasteLabel" type="button" data-icon="paste"><span data-t="paste"></span></button>
  </form>
+ <div id="series" hidden>
+  <div class="seriesTitle"><span>BiliBili</span><b id="seriesTitle"></b></div>
+  <label for="episode" data-t="selectEpisode"></label>
+  <select id="episode"></select>
+ </div>
  <div id="details" hidden>
   <h2 id="title"></h2>
   <p id="host"></p>
-  <div id="quality"><span>คุณภาพ</span><div id="choices"></div></div>
+  <div id="quality"><span data-t="quality"></span><div id="choices"></div></div>
   <div id="facts"><i data-icon="movie"></i><b id="type"></b><i data-icon="storage"></i><b id="size"></b></div>
  </div>
  <div id="sitePanel" hidden>
-  <div class="siteTitle" data-icon="shield"><strong>ยืนยันอายุบนเว็บไซต์</strong><span>18+</span></div>
+  <div class="siteTitle" data-icon="shield"><strong data-t="siteTitle"></strong><span>18+</span></div>
   <b id="siteDomain"></b>
-  <p>หากอายุถึงเกณฑ์ ให้ยืนยันบนเว็บและกดเล่นคลิปหลัก แล้วแตะ <strong>ตรวจคลิปนี้</strong> เพื่อเลือกความละเอียด</p>
-  <small>หน้าถัดไปอาจมีเนื้อหาสำหรับผู้ใหญ่ ใช้คุกกี้ชั่วคราวแยกจาก Chrome</small>
+  <p data-t="siteHelp"></p>
+  <small><span data-t="siteNote"></span></small>
  </div>
  <p id="error" role="alert" hidden></p>
  <button id="action" class="primary"></button>
- <button id="reopen" class="secondary" data-icon="refresh" hidden>เปิดเว็บไซต์อีกครั้ง</button>
- <p class="hint" id="note" data-icon="shield">ใช้กับวิดีโอที่คุณมีสิทธิ์ดาวน์โหลด</p>
+ <button id="reopen" class="secondary" data-icon="refresh" hidden><span data-t="reopen"></span></button>
+ <p class="hint" id="note" data-icon="shield"><span data-t="note"></span></p>
 </section>
 <section id="files" hidden>
- <div class="between"><h2 id="listTitle"></h2><button id="all">ดูทั้งหมด<i data-icon="right"></i></button><button id="refresh" aria-label="รีเฟรช" data-icon="refresh"></button></div>
+ <div class="between"><h2 id="listTitle"></h2><button id="all"><span data-t="all"></span><i data-icon="right"></i></button><button id="refresh" data-aria="refresh" data-icon="refresh"></button></div>
  <p id="location" data-icon="folder">Download/MalaMake</p>
  <div class="card" id="list"></div>
- <div id="empty" hidden><img src="prawn.svg" width="85" height="72" alt=""><div><b>ยังไม่มีวิดีโอ</b><small>คลิปที่บันทึกแล้วจะแสดงที่นี่</small></div></div>
+ <div id="empty" hidden><img src="prawn.svg" width="85" height="72" alt=""><div><b><span data-t="empty"></span></b><small><span data-t="emptyHint"></span></small></div></div>
 </section>
 </main>
 </div>

@@ -46,6 +46,13 @@ public class ClipTest {
                 format("2","m4a",0).put("vcodec","none"),format("3","mhtml",0),
                 format("bad/selector","mp4",720),format("4","mp4",720).put("url","file:///private")));
     }
+    @Test public void mergeBiliMp4AudioAndVideo() throws Exception {
+        Clip c=parse(format("v","mp4",720).put("acodec","none"),format("a","mp4",0).put("vcodec","none"));
+        assertEquals("v+a",c.selectors.get(0));
+        assertEquals("mp4",c.view.getJSONArray("quality").getJSONObject(0).getString("ext"));
+        assertFalse(c.view.getJSONArray("quality").getJSONObject(0).getBoolean("muted"));
+        assertNull(c.direct.get(0));
+    }
     @Test public void rejectBroadcastAndList() {
         assertThrows(IllegalArgumentException.class,()->new Clip(LINK,new JSONObject().put("is_live",true)));
         assertThrows(IllegalArgumentException.class,()->new Clip(LINK,new JSONObject().put("entries",new JSONArray())));

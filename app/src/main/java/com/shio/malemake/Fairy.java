@@ -76,7 +76,7 @@ final class Fairy {
         info.put("title",name.isEmpty() ? page.title() : name);
         if (poster.startsWith(SITE+"/uploads/")) info.put("thumbnail",poster);
         Clip clip = new Clip(master,info);
-        clip.view.put("host","FairyAnime · วิดีโอหลัก");
+        clip.view.put("host","FairyAnime").put("source","fairy");
         return clip;
     }
 

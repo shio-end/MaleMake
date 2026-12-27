@@ -94,22 +94,28 @@ final class Engine {
         return files[0];
     }
 
-    static String problem(Exception error) {
-        if (error instanceof RangeDownload.RateLimited) return "ต้นทางขอให้พักการดาวน์โหลด ลองใหม่ภายหลัง";
+    static int problem(Exception error) {
+        if (error instanceof RangeDownload.RateLimited) return R.string.rate_limited;
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
-        if (msg.equals("sitedenied")) return "เว็บปฏิเสธไฟล์หรือลิงก์หมดอายุ แตะเปิดเว็บไซต์อีกครั้งเพื่อตรวจใหม่";
-        if (msg.equals("sitemedia")) return "ไม่ได้รับไฟล์ MP4 ที่สมบูรณ์ ลองเปิดเว็บไซต์อีกครั้ง";
-        if (msg.equals("fairy")) return "ไม่พบสตรีมหลักของ FairyAnime หรือรูปแบบไม่รองรับ จึงไม่เลือกคลิปโฆษณา";
-        if (msg.equals("aki")) return "ไม่พบไฟล์ MP4 ต้นฉบับที่เปิดให้ดาวน์โหลดจากตอนนี้";
-        if (msg.equals("single")) return "กรุณาใช้ลิงก์ของวิดีโอหนึ่งคลิป แทนหน้าเว็บรวม เพลย์ลิสต์ หรือไลฟ์";
+        if (msg.equals("bili")) return R.string.bili_link;
+        if (msg.equals("biliepisode")) return R.string.bili_episode;
+        if (msg.contains("geo restriction") || msg.contains("geo-restricted")
+                || msg.contains("not available from your location") || msg.contains("not available in your country"))
+            return R.string.region;
+        if (msg.contains("premium") || msg.contains("members-only")) return R.string.premium;
+        if (msg.equals("sitedenied")) return R.string.site_denied;
+        if (msg.equals("sitemedia")) return R.string.site_incomplete;
+        if (msg.equals("fairy")) return R.string.fairy_missing;
+        if (msg.equals("aki")) return R.string.aki_missing;
+        if (msg.equals("single")) return R.string.one_video;
         if (msg.contains("403") || msg.contains("sign in") || msg.contains("login") || msg.contains("captcha") || msg.contains("bot"))
-            return "เว็บไซต์จำกัดการเข้าถึงหรือขอให้เข้าสู่ระบบ";
-        if (msg.contains("drm")) return "ไม่รองรับวิดีโอที่มี DRM";
-        if (msg.contains("no space") || msg.contains("enospc")) return "พื้นที่จัดเก็บไม่เพียงพอ";
+            return R.string.restricted;
+        if (msg.contains("drm")) return R.string.drm;
+        if (msg.contains("no space") || msg.contains("enospc")) return R.string.no_space;
         if (msg.contains("timed out") || msg.contains("network") || msg.contains("resolve"))
-            return "เชื่อมต่อไม่ได้ ลองตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง";
-        if (msg.contains("initialize")) return "เตรียมระบบดาวน์โหลดไม่สำเร็จ ตรวจสอบพื้นที่ว่าง";
-        if (error instanceof IOException) return "บันทึกไฟล์ไม่ได้ หรือข้อมูลที่ได้รับไม่ใช่วิดีโอที่รองรับ";
-        return "ไม่พบวิดีโอที่ดาวน์โหลดได้ ลองลิงก์ของคลิปอื่นหรือลิงก์ไฟล์โดยตรง";
+            return R.string.network;
+        if (msg.contains("initialize")) return R.string.initialize;
+        if (error instanceof IOException) return R.string.invalid_video;
+        return R.string.no_video;
     }
 }

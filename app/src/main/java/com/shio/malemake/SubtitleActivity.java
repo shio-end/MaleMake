@@ -81,9 +81,9 @@ public final class SubtitleActivity extends Activity {
             return i.consumeSystemWindowInsets();
         });
         header=strip();
-        add(header,control("‹  กลับ","กลับไปที่ไฟล์",v->finish()),dp(75),dp(44),0);
-        add(header,label("ขยายซับในภาพ",18),0,WRAP_CONTENT,1);
-        add(header,control("รีเซ็ต","รีเซ็ตกรอบขยาย",v->{
+        add(header,control(Lang.text(SubtitleActivity.this,R.string.back),Lang.text(SubtitleActivity.this,R.string.back_files),v->finish()),dp(75),dp(44),0);
+        add(header,label(Lang.text(SubtitleActivity.this,R.string.zoom_title),18),0,WRAP_CONTENT,1);
+        add(header,control(Lang.text(SubtitleActivity.this,R.string.reset),Lang.text(SubtitleActivity.this,R.string.reset_zoom),v->{
             area.set(.1875f,.365f); area.zoom=3; mark();
         }),dp(75),dp(44),0);
         add(root,header,MATCH_PARENT,WRAP_CONTENT,0);
@@ -113,40 +113,40 @@ public final class SubtitleActivity extends Activity {
         marker.setBackground(border);
         marker.setVisibility(View.INVISIBLE);
         stage.addView(marker,new FrameLayout.LayoutParams(1,1));
-        video.setContentDescription("แตะตำแหน่งซับในภาพ");
+        video.setContentDescription(Lang.text(SubtitleActivity.this,R.string.zoom_position));
         video.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->mark());
         add(root,stage,MATCH_PARENT,0,1);
         enlarged=new ImageView(this);
         enlarged.setBackgroundColor(Color.BLACK);
         enlarged.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        enlarged.setContentDescription("กำลังเตรียมภาพขยาย");
+        enlarged.setContentDescription(Lang.text(SubtitleActivity.this,R.string.zoom_preparing));
         add(root,enlarged,MATCH_PARENT,dp(100),0);
-        hint=label("แตะหรือลากบนวิดีโอเพื่อเลือกบริเวณซับ",14);
+        hint=label(Lang.text(SubtitleActivity.this,R.string.zoom_help),14);
         hint.setTextColor(0xffadf5ef);
         add(root,hint,MATCH_PARENT,dp(30),0);
 
         LinearLayout timeline=strip();
         seek=new SeekBar(this);
-        seek.setContentDescription("ตำแหน่งเล่น");
+        seek.setContentDescription(Lang.text(SubtitleActivity.this,R.string.seek));
         clock=label("0:00",12);
         add(timeline,seek,0,dp(36),1);
         add(timeline,clock,WRAP_CONTENT,WRAP_CONTENT,0);
         add(root,timeline,MATCH_PARENT,WRAP_CONTENT,0);
         LinearLayout row=strip();
-        play=control("เล่น","เล่น",v->{
+        play=control(Lang.text(SubtitleActivity.this,R.string.play),Lang.text(SubtitleActivity.this,R.string.play),v->{
             if (!prepared) return;
             if (video.isPlaying()) video.pause();
             else { if (video.getCurrentPosition()>=video.getDuration()-150) video.seekTo(0); video.start(); }
             sync();
         });
         play.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffd94431));
-        add(row,control("−10","ย้อน 10 วินาที",v->skip(-10000)),0,dp(46),1);
+        add(row,control("−10",Lang.text(SubtitleActivity.this,R.string.rewind),v->skip(-10000)),0,dp(46),1);
         add(row,play,0,dp(46),1.45f);
-        add(row,control("+10","เดินหน้า 10 วินาที",v->skip(10000)),0,dp(46),1);
-        add(row,control("−","ลดการขยาย",v->{ area.zoom=Math.max(2,area.zoom-1); mark(); }),0,dp(46),1);
+        add(row,control("+10",Lang.text(SubtitleActivity.this,R.string.forward),v->skip(10000)),0,dp(46),1);
+        add(row,control("−",Lang.text(SubtitleActivity.this,R.string.zoom_out),v->{ area.zoom=Math.max(2,area.zoom-1); mark(); }),0,dp(46),1);
         scale=label(area.zoom+"×",15);
         add(row,scale,dp(30),WRAP_CONTENT,0);
-        add(row,control("+","เพิ่มการขยาย",v->{ area.zoom=Math.min(5,area.zoom+1); mark(); }),0,dp(46),1);
+        add(row,control("+",Lang.text(SubtitleActivity.this,R.string.zoom_in),v->{ area.zoom=Math.min(5,area.zoom+1); mark(); }),0,dp(46),1);
         add(root,row,MATCH_PARENT,WRAP_CONTENT,0);
         seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onStartTrackingTouch(SeekBar s) { dragging=true; }
@@ -172,7 +172,7 @@ public final class SubtitleActivity extends Activity {
         });
         video.setOnErrorListener((mp,what,extra)->{
             prepared=false;
-            hint.setText("เปิดไฟล์ไม่ได้ ลองใช้ปุ่มเล่นปกติในแท็บไฟล์");
+            hint.setText(Lang.text(SubtitleActivity.this,R.string.player_error));
             hint.setVisibility(View.VISIBLE);
             return true;
         });
@@ -219,7 +219,7 @@ public final class SubtitleActivity extends Activity {
         if (!prepared) return;
         boolean playing=video.isPlaying();
         video.setKeepScreenOn(playing);
-        String action=playing?"หยุด":"เล่น";
+        String action=playing?Lang.text(SubtitleActivity.this,R.string.pause):Lang.text(SubtitleActivity.this,R.string.play);
         if (!action.contentEquals(play.getText())) {
             play.setText(action); play.setContentDescription(action);
         }
@@ -248,12 +248,12 @@ public final class SubtitleActivity extends Activity {
                     displayed=writing;
                     writing=previous;
                     enlarged.setImageBitmap(displayed);
-                    if (misses>10) hint.setText("แตะหรือลากบนวิดีโอเพื่อเลือกบริเวณซับ");
+                    if (misses>10) hint.setText(Lang.text(SubtitleActivity.this,R.string.zoom_help));
                     misses=0;
-                    if (previous==null) enlarged.setContentDescription("ภาพขยายพร้อมแล้ว");
+                    if (previous==null) enlarged.setContentDescription(Lang.text(SubtitleActivity.this,R.string.zoom_ready));
                 } else if (++misses==11) {
                     hint.setVisibility(View.VISIBLE);
-                    hint.setText("อุปกรณ์อ่านภาพส่วนนี้ไม่ได้");
+                    hint.setText(Lang.text(SubtitleActivity.this,R.string.zoom_unavailable));
                 }
             },ui);
         } catch (IllegalArgumentException unavailable) { copying=false; }

@@ -100,5 +100,17 @@ final class LayoutProbe {
         }
         expect("return to portrait",selected+"return kept && selected && fits && innerHeight>innerWidth"
                 +" && nav.width>innerWidth/2;");
+        for (String locale:new String[]{"en","th"}) {
+            boolean english=locale.equals("en");
+            String download=english?"Download":"ดาวน์โหลด";
+            expect("switch language "+locale,
+                    "show(4);const menu=document.querySelector('#language');menu.value='"+locale+"';"
+                    +"menu.dispatchEvent(new Event('change'));show(1);"+selected
+                    +"return kept && selected && document.documentElement.lang==='"+locale+"'"
+                    +" && document.querySelector('#action').textContent==='"+download+"';");
+            if (!Lang.text(test.getTargetContext(),R.string.downloading)
+                    .equals(english?"Downloading":"กำลังดาวน์โหลด"))
+                throw new AssertionError("Notification language did not follow "+locale);
+        }
     }
 }
