@@ -1,5 +1,6 @@
 """Drive a real, signed GitHub release through an in-app update on a fresh AVD."""
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -7,6 +8,33 @@ import time
 from device_smoke import shell, screen, visible, wait_for_system_ui
 
 PACKAGE = "com.shio.malemake"
+
+
+def rendered_update(frame):
+    """Find the upgrade button above Check now on this workflow's portrait emulator."""
+    width, height, fmt = struct.unpack_from("<III", frame)
+    size = width * height * 4
+    if (width, height, fmt) != (720, 1440, 1) or len(frame) - size not in (12, 16):
+        return None
+    pixels = frame[-size:]
+
+    def pixel(x, y):
+        i = (y * width + x) * 4
+        return pixels[i:i+4]
+
+    def coral(r, g, b, a):
+        return r >= 245 and 64 <= g <= 118 and 48 <= b <= 88 and a == 255
+
+    # Match both ends of the gradient and the separate full-width light button
+    # underneath. Avoid similarly colored navigation icons and download controls.
+    rows = [y for y in range(420, 1160)
+            if coral(*pixel(112, y)) and coral(*pixel(608, y))]
+    if not 85 <= len(rows) <= 98 or rows[-1] - rows[0] + 1 != len(rows):
+        return None
+    y = (rows[0] + rows[-1]) // 2
+    if all(pixel(x, y + 108) == bytes.fromhex("ddf5f6ff") for x in (112, 608)):
+        return str(width // 2), str(y)
+    return None
 
 
 def update(target):
@@ -51,6 +79,18 @@ def update(target):
             shell("input", "tap", str((x + right) // 2), str((y + bottom) // 2))
             break
         else:
+            # On Android 13 UiAutomator sometimes sees only the WebView root after
+            # opening settings. Keep the installer confirmation strictly label-based.
+            if not requested and any(
+                    n.get("package") == PACKAGE and n.get("class") == "android.webkit.WebView"
+                    and n.get("text") == "MaleMake" and not len(n) for n in tree.iter("node")):
+                frame = subprocess.check_output(["adb", "exec-out", "screencap"], timeout=20)
+                center = rendered_update(frame)
+                if center:
+                    print("Tapped rendered update button", center, flush=True)
+                    shell("input", "tap", *center)
+                    requested = True
+                    continue
             if not requested and not scrolled and any(
                     "อัปเดตแอป" in n.get("text", "") for n in tree.iter("node")):
                 shell("input", "swipe", "360", "1100", "360", "360", "400")
