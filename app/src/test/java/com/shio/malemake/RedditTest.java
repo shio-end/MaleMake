@@ -76,4 +76,90 @@ public class RedditTest {
         assertThrows(IllegalArgumentException.class,()->Reddit.parse(PAGE,"x".repeat(8193)));
         assertEquals(R.string.restricted,Engine.problem(new Exception("Account authentication is required.")));
     }
+
+    private static final String PROFILE="https://www.reddit.com/u/Sample-Name_12/s/xyZab089Dc";
+    private static final String VIDEO="https://v.redd.it/example123456";
+
+    @Test public void profileShareRedirectsStayOnTheSelectedProfile() {
+        for (String prefix:List.of("u/Sample-Name_12","user/sample-name_12","r/u_Sample-name_12")) {
+            String share="https://m.reddit.com/"+prefix+"/s/xyZab089Dc?share=1";
+            String page="https://www.reddit.com/"+prefix+"/comments/ab1234/story/xyz0987/?context=1";
+            assertTrue(Reddit.supported(share));
+            assertTrue(Reddit.same(PROFILE,share));
+            assertTrue(Reddit.same(share,page));
+            assertEquals("ab1234",Reddit.postId(page));
+            assertTrue(Reddit.same(page,PAGE));
+            assertFalse(Reddit.same(share,page.replace("_12/","_123/")));
+        }
+        assertFalse(Reddit.same(PROFILE,PROFILE.toLowerCase()));
+        assertFalse(Reddit.same(PROFILE,PAGE));
+        assertFalse(Reddit.same(PROFILE,"https://www.reddit.com/r/Sample-Name_12/comments/ab1234/"));
+        assertFalse(Reddit.same(PROFILE,"https://www.reddit.com/user/example/comments/ab1234/"));
+        assertFalse(Reddit.supported("https://www.reddit.com/u/sample/"));
+        assertTrue(Reddit.same("https://www.reddit.com/s/aBcD012345",PAGE));
+    }
+
+    @Test public void normalizeOnlySpecificRedditWrappers() {
+        assertEquals("https://www.reddit.com/comments/ab1234/",Reddit.normalize("https://redd.it/ab1234?shareId=1"));
+        assertEquals("https://www.reddit.com/comments/ab1234/",Reddit.normalize("https://www.reddit.com/gallery/ab1234/"));
+        assertEquals(PAGE,Reddit.normalize(PAGE.replace("reddit.com","redditmedia.com")));
+        assertEquals(PAGE.replace("/r/","/user/"),Reddit.normalize(PAGE.replace("/r/","/u/")));
+        assertEquals(PROFILE,Reddit.normalize(PROFILE));
+        String viewer="https://www.reddit.com/media?ref=share&url=";
+        assertEquals(VIDEO,Reddit.normalize(viewer+"https%3A%2F%2Fv.redd.it%2Fexample123456%2FDASH_720.mp4"));
+        assertEquals(WATCH,Reddit.normalize(viewer+"https%3A%2F%2Fredgifs.com%2Fifr%2Fexampleclip"));
+        String bad=viewer+"https%3A%2F%2Fexample.net%2Fvideo.mp4";
+        assertEquals(bad,Reddit.normalize(bad));
+    }
+
+    @Test public void canonicalVideoIdOnlyForTrustedMedia() {
+        for (String path:List.of("","/","/DASHPlaylist.mpd","/HLSPlaylist.m3u8","/DASH_720.mp4?source=fallback","/HLS_720.m3u8"))
+            assertEquals(VIDEO,Reddit.video(VIDEO+path));
+        assertEquals(VIDEO,Reddit.video("https://www.reddit.com/link/ab1234/video/example123456/player"));
+        for (String invalid:List.of(VIDEO+"/DASH_AUDIO_128.mp4",VIDEO+"/../../other",VIDEO+"%2Fbad",
+                VIDEO.replace("v.redd.it","v.redd.it.example"),VIDEO.replace("v.","user@v."),
+                VIDEO.replace("https","http"),VIDEO.replace("v.","preview."),VIDEO+"/other.mp4"))
+            assertNull(Reddit.video(invalid));
+    }
+
+    @Test public void nativePlayerScopedToPost() throws Exception {
+        String player="<shreddit-player-2 src='"+VIDEO+"/HLSPlaylist.m3u8?ref=1'></shreddit-player-2>";
+        String video="<video><source src='"+VIDEO+"/DASH_720.mp4'></video>";
+        String post="<shreddit-post id='t3_ab1234'>";
+        String embed="<iframe src='https://www.reddit.com/link/ab1234/video/example123456/player'></iframe>";
+        assertNull(media(post+embed.replace("ab1234","xyz123")+"</shreddit-post>"));
+        assertEquals(VIDEO,media(post+embed+"</shreddit-post>"));
+        assertEquals(VIDEO,media(post+player+video+"</shreddit-post>"));
+        assertEquals(VIDEO,media(post+video+"</shreddit-post>"));
+        assertEquals(VIDEO,media(post+player+"</shreddit-post>"));
+        assertNull(media(post+"<shreddit-comment>"+video+"</shreddit-comment></shreddit-post>"));
+        assertNull(media(post+player+video.replace("example123456","other9876")+"</shreddit-post>"));
+        String page="https://www.reddit.com/user/sample-name_12/comments/ab1234/story/";
+        JSONObject result=new JSONObject().put("page",page).put("id","ab1234").put("url",VIDEO+"/DASH_720.mp4");
+        assertEquals(VIDEO,Reddit.parse(PROFILE,result.toString()));
+        assertThrows(IllegalArgumentException.class,()->Reddit.parse(PROFILE,result.put("page",PAGE).toString()));
+    }
+
+    @Test public void pairNativeAudioAndUseTheSamePlaylistForSaving() throws Exception {
+        JSONObject video=new JSONObject().put("url",VIDEO+"/DASH_720.mp4").put("protocol","https")
+                .put("format_id","4").put("acodec","none").put("ext","mp4").put("height",720);
+        JSONObject audio=new JSONObject().put("url",VIDEO+"/DASH_AUDIO_128.mp4").put("protocol","https")
+                .put("format_id","7").put("vcodec","none").put("ext","m4a");
+        Clip clip=Engine.redditVideo(VIDEO,url->new JSONObject().put("formats",new org.json.JSONArray().put(audio).put(video)));
+        assertEquals(VIDEO+"/DASHPlaylist.mpd",clip.link);
+        assertEquals(List.of("4+7"),clip.selectors);
+        assertNull(clip.direct.get(0));
+        assertFalse(clip.view.getJSONArray("quality").getJSONObject(0).getBoolean("muted"));
+        Clip fallback=Engine.redditVideo(VIDEO,url->{
+            if (url.endsWith(".mpd")) throw new java.io.IOException("not found");
+            return video.put("protocol","m3u8_native").put("format_id","hls-720");
+        });
+        assertEquals(VIDEO+"/HLSPlaylist.m3u8",fallback.link);
+        assertEquals(List.of("hls-720"),fallback.selectors);
+        assertTrue(fallback.view.getJSONArray("quality").getJSONObject(0).getBoolean("muted"));
+        assertThrows(IllegalArgumentException.class,()->Engine.redditVideo(VIDEO,url->{
+            assertTrue(url.endsWith(".mpd"));
+            return new JSONObject().put("has_drm",true);
+        }));
+    }
 }

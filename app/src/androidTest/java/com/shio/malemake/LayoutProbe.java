@@ -89,8 +89,8 @@ final class LayoutProbe {
                 test.getTargetContext().getAssets().open("reddit-post.js"),"UTF-8")) {
             script=source.useDelimiter("\\A").next();
         }
-        expect("Reddit post, consent and embedded RedGIFs", """
-                const location=new URL('https://www.reddit.com/r/demo/comments/ab1234/example/?ref=share');
+        expect("Reddit profile, consent, RedGIFs and native video", """
+                const location=new URL('https://www.reddit.com/user/Sample-Name_12/comments/ab1234/example/?ref=share');
                 const fixture=document.createElement('div');
                 fixture.innerHTML=`
                   <shreddit-post id="t3_other" content-href="https://redgifs.com/watch/related">Other</shreddit-post>
@@ -111,8 +111,12 @@ final class LayoutProbe {
                   fixture.querySelector('.player').attachShadow({mode:'open'}).innerHTML=
                     '<shreddit-embed src="https://redgifs.com/ifr/ExampleClip?embed=1">Example</shreddit-embed>';
                   const result=parse();
-                  return result.id==='ab1234' && result.url==='https://www.redgifs.com/watch/exampleclip'
-                    && result.page===location.origin+location.pathname;
+                  if (result.id!=='ab1234' || result.url!=='https://www.redgifs.com/watch/exampleclip'
+                      || result.page!==location.origin+location.pathname) return false;
+                  fixture.querySelector('.player').shadowRoot.innerHTML=
+                    '<shreddit-player src="https://v.redd.it/example123456/HLSPlaylist.m3u8?share=1">Native</shreddit-player>';
+                  const native=parse();
+                  return native.id==='ab1234' && native.url==='https://v.redd.it/example123456';
                 } finally { fixture.remove(); }
                 """);
     }

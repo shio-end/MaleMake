@@ -7,6 +7,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLDecoder;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -15,10 +16,13 @@ import java.util.regex.Pattern;
 
 /** Resolve only the media attached to the requested post, never the feed or replies. */
 final class Reddit {
-    private static final Pattern HOST=Pattern.compile("(?:(?:www|m|old|new|np|sh)\\.)?reddit\\.com");
-    private static final Pattern POST=Pattern.compile(
-            "/(?:(?:r|user)/[A-Za-z0-9_-]{1,32}/)?comments/([a-zA-Z0-9]{3,14})(?:/[^/]*){0,2}/?");
-    private static final Pattern SHARE=Pattern.compile("/(?:r/([a-zA-Z0-9_]{1,32})/)?s/([a-zA-Z0-9_-]{4,64})/?");
+    private static final Pattern HOST=Pattern.compile("(?:(?:www|m|old|new|np|sh|i|nm)\\.)?reddit\\.com");
+    private static final String OWNER="(?:((?:r|user|u)/[A-Za-z0-9_-]{1,32})/)?";
+    private static final Pattern POST=Pattern.compile("/"+OWNER+"comments/([a-zA-Z0-9]{3,14})(?:/[^/]*){0,2}/?");
+    private static final Pattern SHARE=Pattern.compile("/"+OWNER+"s/([a-zA-Z0-9_-]{4,64})/?");
+    private static final Pattern VIDEO=Pattern.compile(
+            "/([a-zA-Z0-9]{6,32})(?:/(?:DASHPlaylist\\.mpd|HLSPlaylist\\.m3u8|DASH_[0-9]+\\.mp4|HLS_[0-9]+\\.m3u8))?/?");
+    private static final Pattern PLAYER=Pattern.compile("/link/([a-zA-Z0-9]{3,14})/video/([a-zA-Z0-9]{6,32})/player/?");
     private static final Pattern GIF=Pattern.compile("/(?:watch|ifr)/([A-Za-z0-9]{3,100})/?");
 
     private static URI https(String url) {
@@ -36,7 +40,7 @@ final class Reddit {
             return uri.getRawPath().replace("/","").toLowerCase(Locale.ROOT);
         if (!HOST.matcher(uri.getHost().toLowerCase(Locale.ROOT)).matches()) return null;
         Matcher m=POST.matcher(uri.getRawPath());
-        return m.matches()?m.group(1).toLowerCase(Locale.ROOT):null;
+        return m.matches()?m.group(2).toLowerCase(Locale.ROOT):null;
     }
 
     private static Matcher share(String url) {
@@ -48,17 +52,51 @@ final class Reddit {
 
     static boolean supported(String url) { return postId(url)!=null || share(url)!=null; }
 
+    private static String owner(Matcher path) {
+        String scope=path.group(1);
+        if (scope==null) return "";
+        // Reddit serves profile posts under /u/name, /user/name and /r/u_name.
+        return scope.toLowerCase(Locale.ROOT).replaceFirst("^(?:user/|r/u_)", "u/");
+    }
+
     static boolean same(String original,String actual) {
         String id=postId(original);
         if (id!=null) return id.equals(postId(actual));
         Matcher source=share(original);
         if (source==null) return false;
         Matcher other=share(actual);
-        if (other!=null) return source.group(2).equals(other.group(2))
-                && (source.group(1)==null ? other.group(1)==null : source.group(1).equalsIgnoreCase(other.group(1)));
-        return postId(actual)!=null && (source.group(1)==null ||
-                URI.create(actual).getRawPath().toLowerCase(Locale.ROOT)
-                        .startsWith("/r/"+source.group(1).toLowerCase(Locale.ROOT)+"/comments/"));
+        if (other!=null) return source.group(2).equals(other.group(2)) && owner(source).equals(owner(other));
+        if (postId(actual)==null) return false;
+        if (owner(source).isEmpty()) return true;
+        Matcher post=POST.matcher(URI.create(actual).getRawPath());
+        return post.matches() && owner(source).equals(owner(post));
+    }
+
+    // Only unwrap Reddit media viewers for known video hosts. Do not turn this
+    // into an arbitrary redirect or pass a viewer's share parameters on.
+    static String normalize(String link) {
+        URI uri=https(link);
+        if (uri==null) return link;
+        String path=uri.getRawPath(), host=uri.getHost().toLowerCase(Locale.ROOT);
+        if (host.equals("redd.it") && postId(link)!=null)
+            return "https://www.reddit.com/comments/"+postId(link)+"/";
+        if (host.matches("(?:www\\.)?redditmedia\\.com") && POST.matcher(path).matches())
+            return "https://www.reddit.com"+path;
+        if (!HOST.matcher(host).matches()) return link;
+        if (path.startsWith("/u/") && postId(link)!=null)
+            return "https://www.reddit.com/user/"+path.substring(3);
+        if (path.matches("/gallery/[a-zA-Z0-9]{3,14}/?"))
+            return "https://www.reddit.com/comments/"+path.substring(9);
+        if (path.matches("/media/?") && uri.getRawQuery()!=null) {
+            for (String param:uri.getRawQuery().split("&")) {
+                if (!param.startsWith("url=")) continue;
+                try {
+                    String media=source(URLDecoder.decode(param.substring(4),"UTF-8"),null);
+                    if (media!=null) return media;
+                } catch (IOException | IllegalArgumentException invalid) { return link; }
+            }
+        }
+        return link;
     }
 
     static boolean login(String url) {
@@ -85,11 +123,34 @@ final class Reddit {
         return m.matches()?"https://www.redgifs.com/watch/"+m.group(1).toLowerCase(Locale.ROOT):null;
     }
 
+    // All bitrate variants of a Reddit video share the same media ID. Use
+    // the master playlist so a video-only MP4 can be paired with its audio.
+    static String video(String url) { return video(url,null); }
+
+    private static String video(String url,String post) {
+        URI uri=https(url);
+        if (uri==null) return null;
+        String host=uri.getHost().toLowerCase(Locale.ROOT);
+        if (host.equals("v.redd.it")) {
+            Matcher path=VIDEO.matcher(uri.getRawPath());
+            return path.matches()?"https://v.redd.it/"+path.group(1):null;
+        }
+        if (!HOST.matcher(host).matches()) return null;
+        Matcher player=PLAYER.matcher(uri.getRawPath());
+        if (!player.matches() || (post!=null && !post.equalsIgnoreCase(player.group(1)))) return null;
+        return "https://v.redd.it/"+player.group(2);
+    }
+
+    private static String source(String url,String post) {
+        String watch=watch(url);
+        return watch!=null ? watch : video(url,post);
+    }
+
     static String parse(String original,String raw) throws Exception {
         if (raw==null || raw.length()>8192) throw new IllegalArgumentException("reddit");
         JSONObject response=new JSONObject(raw);
         String page=response.getString("page");
-        String link=watch(response.getString("url"));
+        String link=source(response.getString("url"),postId(page));
         if (!same(original,page) || postId(page)==null || !postId(page).equals(response.getString("id"))
                 || link==null) throw new IllegalArgumentException("reddit");
         return link;
@@ -105,17 +166,18 @@ final class Reddit {
             if (!fullname.equalsIgnoreCase(post.id()) && !fullname.equalsIgnoreCase(post.attr("data-fullname"))
                     && !fullname.equalsIgnoreCase(post.attr("post-id"))
                     && !id.equals(postId(post.absUrl("permalink")))) continue;
-            if (post.hasAttr("hidden") || post.hasAttr("blurred") || post.hasAttr("nsfw")
+            if (post.hasAttr("hidden") || post.hasAttr("blurred") || post.hasAttr("nsfw") || post.hasClass("over18")
                     || post.hasAttr("spoiler") || post.hasAttr("promoted") || post.hasClass("promoted")) return null;
             for (String key:new String[]{"content-href","data-url","outbound-link"}) {
-                String link=watch(post.absUrl(key));
+                String link=source(post.absUrl(key),id);
                 if (link!=null) urls.add(link);
             }
-            for (Element frame:post.select("iframe[src], shreddit-embed[src]")) {
+            for (Element frame:post.select("iframe[src], shreddit-embed[src], video[src], "
+                    +"video source[src], shreddit-player[src], shreddit-player-2[src]")) {
                 if (frame.closest("shreddit-post, .thing.link")!=post ||
                         frame.closest("shreddit-comment, [slot=comments], .comment, [hidden], "
                         +"shreddit-ad-post, .promoted, [promoted], [aria-hidden=true]")!=null) continue;
-                String link=watch(frame.absUrl("src"));
+                String link=source(frame.absUrl("src"),id);
                 if (link!=null) urls.add(link);
             }
         }
@@ -123,8 +185,8 @@ final class Reddit {
     }
 
     static final class Target {
-        final String page, watch;
-        Target(String page,String watch) { this.page=page; this.watch=watch; }
+        final String page, media;
+        Target(String page,String media) { this.page=page; this.media=media; }
     }
 
     interface Fetch { Connection.Response get(String url) throws IOException; }

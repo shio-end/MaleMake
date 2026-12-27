@@ -39,18 +39,49 @@ final class Engine {
                 .addOption("--no-warnings").addOption("--no-colors");
     }
 
+    private static JSONObject metadata(Context ctx,String url) throws Exception {
+        YoutubeDLRequest req=request(ctx,url).addOption("--simulate").addOption("--dump-single-json");
+        return new JSONObject(YoutubeDL.getInstance().execute(req).getOut());
+    }
+
+    interface Metadata { JSONObject read(String link) throws Exception; }
+
+    static Clip redditVideo(String video, Metadata metadata) throws Exception {
+        String root=Reddit.video(video);
+        if (root==null) throw new IllegalArgumentException("url");
+        // Keep the master used to enumerate the formats. DASH and HLS use
+        // different selectors, and a bare v.redd.it URL redirects to a post.
+        for (String playlist:new String[]{"/DASHPlaylist.mpd","/HLSPlaylist.m3u8"}) {
+            if (Thread.interrupted()) throw new InterruptedException();
+            try {
+                String manifest=root+playlist;
+                JSONObject data=metadata.read(manifest);
+                data.put("title","Reddit "+root.substring(root.lastIndexOf('/')+1));
+                Clip clip=new Clip(manifest,data);
+                clip.view.put("host","Reddit");
+                return clip;
+            } catch (Exception error) {
+                int why=problem(error);
+                if (error instanceof InterruptedException || playlist.endsWith(".m3u8")
+                        || (why!=R.string.no_video && why!=R.string.invalid_video && why!=R.string.network))
+                    throw error;
+            }
+        }
+        throw new IllegalArgumentException("unavailable");
+    }
+
     static Clip inspect(Context ctx, String link) throws Exception {
         if (!Clip.web(link)) throw new IllegalArgumentException("url");
         if (Clip.landing(link)) throw new IllegalArgumentException("single");
+        String video=Reddit.video(link);
+        if (video!=null) return redditVideo(video,url -> metadata(ctx,url));
         String redgifs=Reddit.watch(link);
         if (redgifs!=null) link=redgifs;
         String fairy = Fairy.episode(link);
         if (fairy != null) return Fairy.inspect(fairy, Fairy::read);
         String episode = Aki.episode(link);
         if (episode != null) link = Aki.resolve(episode, Aki::read);
-        YoutubeDLRequest req = request(ctx,link).addOption("--simulate").addOption("--dump-single-json");
-        String json = YoutubeDL.getInstance().execute(req).getOut();
-        JSONObject data = new JSONObject(json);
+        JSONObject data=metadata(ctx,link);
         // A Reddit extractor can delegate to RedGIFs. Use the returned watch URL
         // for the download too, so saving never requires another Reddit lookup.
         if (Reddit.supported(link) && "RedGifs".equalsIgnoreCase(data.optString("extractor_key"))) {

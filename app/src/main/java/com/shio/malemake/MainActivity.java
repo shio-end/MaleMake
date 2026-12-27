@@ -262,12 +262,9 @@ public final class MainActivity extends Activity {
 
     private void inspectPost(String link,int token) throws Exception {
         Reddit.Target target=Reddit.resolve(link,Reddit::read);
-        if (target.watch!=null) {
-            deliver(token,Engine.inspect(getApplicationContext(),target.watch));
-            return;
-        }
         try {
-            deliver(token,Engine.inspect(getApplicationContext(),target.page));
+            String source=target.media!=null ? target.media : target.page;
+            deliver(token,Engine.inspect(getApplicationContext(),source));
         } catch (Exception error) {
             int reason=Engine.problem(error);
             if (reason!=R.string.restricted && reason!=R.string.no_video &&
@@ -340,7 +337,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void inspect(String input) {
             runOnUiThread(() -> {
                 reset();
-                String link = Clip.firstLink(input);
+                String link = Reddit.normalize(Clip.firstLink(input));
                 if (link.isEmpty()) { sendError(R.string.missing_url); return; }
                 if (SiteVideo.id(link)!=null) {
                     sitePage=link;

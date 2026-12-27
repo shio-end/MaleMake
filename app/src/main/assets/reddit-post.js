@@ -1,5 +1,5 @@
 // Runs only when the user taps Check post on the original Reddit permalink.
-// Return one RedGIFs watch address. Never inspect form fields, cookies or comments.
+// Return one canonical Reddit or RedGIFs media URL. Never inspect form fields, cookies or comments.
 (() => {
   const match=location.pathname.match(/\/comments\/([a-z0-9]+)(?:\/|$)/i);
   if (!match) return {error:'missing'};
@@ -22,8 +22,19 @@
     if (!value) return;
     try {
       const url=new URL(value,location.href);
+      if (url.protocol!=='https:' || url.username || url.password || url.port) return;
+      if (url.hostname==='v.redd.it') {
+        const media=url.pathname.match(/^\/([a-z0-9]{6,32})(?:\/(?:DASHPlaylist\.mpd|HLSPlaylist\.m3u8|DASH_[0-9]+\.mp4|HLS_[0-9]+\.m3u8))?\/?$/i);
+        if (media) found.add('https://v.redd.it/'+media[1]);
+        return;
+      }
+      if (/^(?:www\.)?reddit\.com$/.test(url.hostname)) {
+        const media=url.pathname.match(/^\/link\/[a-z0-9]{3,14}\/video\/([a-z0-9]{6,32})\/player\/?$/i);
+        if (media && url.pathname.split('/')[2].toLowerCase()===id) found.add('https://v.redd.it/'+media[1]);
+        return;
+      }
       const slug=url.pathname.match(/^\/(?:ifr|watch)\/([a-z0-9]{3,100})\/?$/i);
-      if (slug && /^https:\/\/(www\.)?redgifs\.com$/.test(url.origin) && !url.username && !url.password)
+      if (slug && /^(www\.)?redgifs\.com$/.test(url.hostname))
         found.add('https://www.redgifs.com/watch/'+slug[1].toLowerCase());
     } catch {}
   };
@@ -36,9 +47,15 @@
       const owner=el.closest(roots);
       if (owner && owner!==post) continue;
       if (el.matches(gate) && visible(el)) blocked=true;
-      if (el.matches('shreddit-embed,video') && visible(el) && !el.closest('shreddit-blurred-container,[blurred]'))
-        playerVisible=true;
-      if (el.matches('iframe[src],shreddit-embed[src]') && visible(el)) add(el.src||el.getAttribute('src'));
+      if (el.matches('iframe[src],shreddit-embed,shreddit-player,shreddit-player-2,video') && visible(el)
+          && !el.closest('shreddit-blurred-container,[blurred]')) {
+        if (!el.matches('iframe')) playerVisible=true;
+        add(el.getAttribute('src'));
+        if (el.matches('video')) {
+          add(el.currentSrc);
+          for (const src of el.querySelectorAll('source[src]')) add(src.src);
+        }
+      }
       if (el.matches('a[slot=outbound-link],a[data-testid=outbound-link],a.title') && visible(el)) add(el.href);
       if (el.shadowRoot && visible(el)) visit(el.shadowRoot);
     }
@@ -47,7 +64,7 @@
   if (post.shadowRoot) visit(post.shadowRoot);
   if (blocked || post.hasAttribute('blurred') || Array.from(post.querySelectorAll('shreddit-blurred-container')).some(visible))
     return {error:'gate'};
-  if (!found.size && !playerVisible && post.matches('[nsfw],[spoiler]')) return {error:'gate'};
+  if (!found.size && !playerVisible && post.matches('[nsfw],[spoiler],.over18')) return {error:'gate'};
   for (const attr of ['content-href','data-url','outbound-link']) add(post.getAttribute(attr));
   if (found.size!==1) return {error:'missing'};
   return {page:location.origin+location.pathname,id,url:Array.from(found)[0]};

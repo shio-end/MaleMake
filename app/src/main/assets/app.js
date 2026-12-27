@@ -257,7 +257,7 @@ function receive(event,payload) {
         node.dataset.t=event+part;
         node.textContent=t(node.dataset.t);
       }
-      $('siteBadge').textContent=site==='reddit'?'RedGIFs':'18+';
+      $('siteBadge').textContent=site==='reddit'?'Reddit':'18+';
       reading=false;
       $('siteDomain').textContent=payload;
       controls();

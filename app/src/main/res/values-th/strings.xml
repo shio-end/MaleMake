@@ -66,9 +66,9 @@
     <string name="region">เว็บไซต์ไม่เปิดให้รับชมคลิปนี้ในภูมิภาคของคุณ</string>
     <string name="premium">เว็บไซต์กำหนดสิทธิ์สมาชิกสำหรับคลิปนี้</string>
     <string name="reddit_check">ตรวจโพสต์นี้</string>
-    <string name="reddit_instructions">เมื่อเห็นคลิป RedGIFs ในโพสต์เดิม ให้แตะ “ตรวจโพสต์นี้”</string>
+    <string name="reddit_instructions">เมื่อเห็นวิดีโอในโพสต์เดิม ให้แตะ “ตรวจโพสต์นี้”</string>
     <string name="reddit_gate">ทำตามขั้นตอนบน Reddit ด้วยตนเองก่อน เมื่อเห็นคลิปแล้วให้ลองอีกครั้ง</string>
     <string name="reddit_return">เมื่อดำเนินการเสร็จแล้ว แตะโหลดใหม่เพื่อกลับไปที่โพสต์เดิม</string>
-    <string name="reddit_missing">ไม่พบลิงก์ RedGIFs ในโพสต์นี้ รอให้คลิปแสดงแล้วลองอีกครั้ง หรือแชร์ลิงก์จาก RedGIFs โดยตรง</string>
-    <string name="reddit_denied">Reddit ไม่อนุญาตให้เปิดโพสต์นี้ในหน้าต่างนี้ หากเข้าถึงได้ในแอป Reddit ให้แชร์ลิงก์วิดีโอจาก RedGIFs โดยตรง</string>
+    <string name="reddit_missing">ยังระบุคลิปไม่ได้ ลองกดเล่นวิดีโอ Reddit หรือ RedGIFs ในโพสต์นี้ แล้วแตะตรวจโพสต์อีกครั้ง</string>
+    <string name="reddit_denied">Reddit ไม่อนุญาตให้เปิดโพสต์นี้ในหน้าต่างนี้ หากเปิดได้ในแอป Reddit ให้ลองแชร์ลิงก์จากตัวเล่นวิดีโอ</string>
 </resources>
