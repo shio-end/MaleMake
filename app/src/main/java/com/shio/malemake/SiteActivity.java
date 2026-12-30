@@ -9,7 +9,12 @@ import android.os.Bundle;
 import android.view.*;
 import android.webkit.*;
 import android.widget.*;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import org.json.JSONObject;
+import java.util.Collections;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -19,12 +24,25 @@ public final class SiteActivity extends Activity {
     private static boolean configured;
     private String link, script;
     private WebView page;
-    private TextView domain, message;
+    private TextView domain, message, protection;
+    private String adScript;
+    private boolean earlyFilter;
+    private final AtomicInteger blocked=new AtomicInteger();
+    private final AtomicBoolean updatingCount=new AtomicBoolean();
     private Button check;
     private ProgressBar progress;
     private int navigation;
     private boolean failed,reddit,bili,web;
     private volatile String post;
+
+    private String asset(String filename) throws IOException {
+        try (InputStream input=getAssets().open(filename);
+             BufferedReader reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))) {
+            StringBuilder source=new StringBuilder();
+            for (String line; (line=reader.readLine())!=null;) source.append(line).append('\n');
+            return source.toString();
+        }
+    }
 
     @android.annotation.SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state) {
@@ -43,11 +61,9 @@ public final class SiteActivity extends Activity {
             configured=true;
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        try (InputStream input=getAssets().open(web?"web-player.js":bili?"bili-player.js":reddit?"reddit-post.js":"verify-player.js");
-             BufferedReader reader=new BufferedReader(new InputStreamReader(input,StandardCharsets.UTF_8))) {
-            StringBuilder source=new StringBuilder();
-            for (String line; (line=reader.readLine())!=null;) source.append(line).append('\n');
-            script=source.toString();
+        try {
+            script=asset(web?"web-player.js":bili?"bili-player.js":reddit?"reddit-post.js":"verify-player.js");
+            if (getIntent().getBooleanExtra("adBlock",true)) adScript=asset("ad-block.js");
         } catch (IOException e) {
             finish();
             return;
@@ -66,7 +82,17 @@ public final class SiteActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setSaveFormData(false);
         page.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
-        page.setWebChromeClient(new WebChromeClient());
+        // Never create a second browser for an unsolicited window.open or target=_blank.
+        page.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onCreateWindow(WebView view,boolean dialog,boolean gesture,android.os.Message result) {
+                return false;
+            }
+        });
+        if (adScript!=null && WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            // This local script runs independently in each frame. No bridge, cookies or page data are returned.
+            WebViewCompat.addDocumentStartJavaScript(page,adScript,Collections.singleton("*"));
+            earlyFilter=true;
+        }
         page.setDownloadListener((url,agent,disposition,mime,size) ->
                 hint(Lang.text(SiteActivity.this,web?R.string.web_instructions:bili?R.string.bili_instructions:reddit?R.string.reddit_instructions:R.string.site_choose)));
         page.setWebViewClient(new SiteClient());
@@ -113,7 +139,21 @@ public final class SiteActivity extends Activity {
         domain.setTypeface(Typeface.DEFAULT_BOLD);
         domain.setTextColor(0xffffffff);
         domain.setText(Uri.parse(link).getHost());
-        bar.addView(domain,new LinearLayout.LayoutParams(0,-2,1));
+        domain.setSingleLine(true);
+        domain.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        LinearLayout heading=new LinearLayout(this);
+        heading.setOrientation(LinearLayout.VERTICAL);
+        heading.addView(domain,-1,-2);
+        if (adScript!=null) {
+            protection=new TextView(this);
+            protection.setGravity(Gravity.CENTER);
+            protection.setTextColor(0xffb8fbec);
+            protection.setTextSize(12);
+            protection.setSingleLine(true);
+            protection.setText(Lang.text(this,R.string.ad_active));
+            heading.addView(protection,-1,-2);
+        }
+        bar.addView(heading,new LinearLayout.LayoutParams(0,-2,1));
         Button refresh=button(Lang.text(SiteActivity.this,R.string.reload),0xffffffff);
         refresh.setOnClickListener(v -> { if (page!=null) page.loadUrl(post); });
         bar.addView(refresh,-2,dp(52));
@@ -174,6 +214,18 @@ public final class SiteActivity extends Activity {
         }
         @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r) {
             String url=r.getUrl().toString();
+            if (!r.isForMainFrame() && adScript!=null && AdBlock.blockResource(url)) {
+                blocked.incrementAndGet();
+                if (updatingCount.compareAndSet(false,true)) v.postDelayed(() -> {
+                    updatingCount.set(false);
+                    if (page==v) protection.setText(Lang.text(SiteActivity.this,R.string.ad_blocked,blocked.get()));
+                },200);
+                return new WebResourceResponse("text/plain","UTF-8",204,"No Content",
+                        Collections.singletonMap("Cache-Control","no-store"),new ByteArrayInputStream(new byte[0]));
+            }
+            // Compiled out of release builds. Never let a failed test filter reach the network.
+            if (BuildConfig.SITE_FIXTURE && url.equals("https://th.spankbang.com/vast/fixture.xml"))
+                return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
             // Compiled out of release builds. The emulator uses a fully offline test page.
             if (BuildConfig.SITE_FIXTURE && url.equals("https://th.spankbang.com/z/video/malemake-fixture")) {
                 try {
@@ -203,6 +255,7 @@ public final class SiteActivity extends Activity {
         }
         @Override public void onPageFinished(WebView v,String url) {
             if (failed || !navigationAllowed(url) || !navigationAllowed(v.getUrl())) return;
+            if (adScript!=null && !earlyFilter && same(url)) v.evaluateJavascript(adScript,null);
             if ((reddit && Reddit.postId(v.getUrl())==null) || (bili && !same(v.getUrl()))) {
                 progress.setVisibility(View.INVISIBLE);
                 enable(false);
@@ -281,13 +334,19 @@ public final class SiteActivity extends Activity {
                 int problem=switch (error) {
                     case "protected" -> R.string.drm;
                     case "play" -> R.string.web_instructions;
+                    case "ad" -> R.string.ad_playing;
                     case "multiple" -> R.string.web_multiple;
                     case "live" -> R.string.one_video;
                     case "" -> 0;
                     default -> R.string.web_missing;
                 };
                 if (problem!=0) { hint(Lang.text(this,problem)); return; }
-                if (new JSONObject(raw).has("frame")) {
+                JSONObject selected=new JSONObject(raw);
+                if (AdBlock.ad(selected.optString("url")) || AdBlock.ad(selected.optString("frame"))) {
+                    hint(Lang.text(this,R.string.ad_playing));
+                    return;
+                }
+                if (selected.has("frame")) {
                     try { WebVideo.fromFrame(link,raw); }
                     catch (IllegalArgumentException invalid) { hint(Lang.text(this,R.string.web_missing)); return; }
                 } else WebVideo.fromPlayer(link,raw);

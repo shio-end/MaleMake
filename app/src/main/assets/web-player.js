@@ -2,6 +2,8 @@
 // cookies, form fields, storage, scripts or network requests.
 (() => {
   const videos=[], frames=[];
+  let adPlaying=false;
+  const advert='.vjs-ad-playing,.vjs-ad-loading,.vjs-ad-waiting,.jw-flag-ads,.ad-showing,.ima-ad-container,.video-ads,.ad-overlay,.ads-overlay,.ad-banner,.ads-banner,.banner-ads,.ad-container,.ad-slot,.ad-wrapper,.ad-box,.ad-unit,[data-ad-slot],.midroll,.postroll,[data-ad-playing=true],[data-advertisement]';
   if (document.querySelector('dialog[open],[aria-modal=true],form input[type=password]')) return {error:'missing'};
   const visible=el=>{
     const view=el.ownerDocument.defaultView;
@@ -13,11 +15,16 @@
   const visit=(root,depth)=>{
     if (!root || depth>4) return;
     for (const video of root.querySelectorAll('video')) {
+      if (video.closest(advert)) {
+        if (visible(video)) adPlaying=true;
+        continue;
+      }
       if (visible(video) && video.readyState>=1 && video.videoHeight>0 && video.currentTime>0
           && video.played.length>0 && !video.ended) videos.push(video);
     }
     for (const frame of root.querySelectorAll('iframe')) {
       if (!visible(frame)) continue;
+      if (frame.closest(advert)) { adPlaying=true; continue; }
       if (frame.contentDocument) {
         visit(frame.contentDocument,depth+1);
       } else if (frame===document.activeElement && frame.src && frame.clientWidth>=160 && frame.clientHeight>=90
@@ -34,6 +41,7 @@
   visit(document,0);
   const playing=videos.filter(video=>!video.paused);
   const choices=playing.length?playing:videos;
+  if (!choices.length && adPlaying) return {error:'ad'};
   if (!choices.length && frames.length===1) {
     const frame=new URL(frames[0]);
     if (frame.protocol==='https:' && !frame.port && !frame.username && !frame.password)

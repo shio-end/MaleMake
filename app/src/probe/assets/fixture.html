@@ -2,7 +2,11 @@
 <style>body{margin:20px;font:16px sans-serif}button{padding:14px}video{display:block;width:160px;height:90px}</style>
 <h1>Browser fixture</h1>
 <button id="start">Start test player</button>
+<div class="ad-banner" id="banner">Fixture banner</div>
+<div id="player">
 <video id="main_video_player" muted playsinline loop></video>
+<button class="vjs-skip-ad" disabled hidden>Skip ad</button>
+</div>
 <p id="status"></p>
 <script>
 const player = document.querySelector("video");
@@ -17,6 +21,19 @@ if (typeof window.Mobile !== 'undefined' || document.cookie || localStorage.leng
   document.cookie="fixture=one; Secure; Path=/";
   localStorage.setItem('fixture','one');
   document.querySelector("#start").onclick=()=>player.play();
-  player.onplaying=()=>statusText.textContent="Fixture is playing";
+  const skip=document.querySelector(".vjs-skip-ad");
+  const filtered=fetch("/vast/fixture.xml").then(r=>r.status===204);
+  player.onplaying=()=>{
+    player.onplaying=null;
+    skip.hidden=false;
+    let enabled=false;
+    skip.onclick=async ()=>{
+      if (!enabled || getComputedStyle(document.querySelector("#banner")).display!=="none" || !(await filtered))
+        return;
+      skip.hidden=true;
+      statusText.textContent="Fixture is playing";
+    };
+    setTimeout(()=>{ enabled=true; skip.disabled=false; },600);
+  };
 }
 </script>

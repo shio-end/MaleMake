@@ -86,7 +86,7 @@ final class Engine {
             try { return DirectMedia.probe(link,null,false).clip; }
             catch (RangeDownload.RateLimited e) { throw e; }
             catch (IOException unsupported) {
-                if ("restricted".equals(unsupported.getMessage())) throw unsupported;
+                if ("restricted".equals(unsupported.getMessage()) || "ad".equals(unsupported.getMessage())) throw unsupported;
                 // Servers without range support may still work with the regular extractor.
             }
         }
@@ -117,14 +117,14 @@ final class Engine {
     }
 
     static Clip embedded(Context ctx,String page,String url) throws Exception {
-        if (!WebVideo.pageAllowed(page) || !WebVideo.publicHost(url) || WebVideo.same(page,url))
+        if (!WebVideo.pageAllowed(page) || AdBlock.ad(url) || !WebVideo.publicHost(url) || WebVideo.same(page,url))
             throw new IllegalArgumentException("web");
         String referer=DirectMedia.origin(page);
         if (!WebVideo.stream(url)) {
             try { return DirectMedia.probe(url,referer,false).clip; }
             catch (RangeDownload.RateLimited e) { throw e; }
             catch (IOException failure) {
-                if ("restricted".equals(failure.getMessage())) throw failure;
+                if ("restricted".equals(failure.getMessage()) || "ad".equals(failure.getMessage())) throw failure;
             }
         }
         JSONObject data=metadata(ctx,url,referer);
@@ -185,6 +185,7 @@ final class Engine {
     static int problem(Exception error) {
         if (error instanceof RangeDownload.RateLimited) return R.string.rate_limited;
         String msg = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
+        if (msg.equals("ad")) return R.string.ad_playing;
         if (msg.equals("web")) return R.string.web_missing;
         if (msg.equals("biliquality")) return R.string.bili_quality_missing;
         if (msg.equals("bilichanged")) return R.string.bili_changed;

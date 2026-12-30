@@ -137,6 +137,10 @@ small{font-size:13px;display:block;font-weight:500;color:#d1fbff}
 #settingsPanel .card:first-of-type{padding-block:6px}
 label,.line{width:100%;font-weight:600;min-height:55px;flex-wrap:wrap;padding:8px 0}
 label svg,.line>svg,.line>i:first-child,#updates svg{color:var(--teal)}
+#settingsPanel .adSetting{flex-wrap:nowrap;padding:13px 0}
+.adSetting>span{flex:1;min-width:0}
+.adSetting small{display:block;line-height:1.4;font-size:12px;font-weight:500;color:var(--muted);margin-top:3px}
+.adSetting>input,.adSetting>svg{flex-shrink:0}
 label input,.line span:not([data-t]){margin-left:auto}
 .line span:not([data-t]){font-size:13px;color:var(--muted)}
 input[type=checkbox]{appearance:none;background:#aac5ce;border-radius:20px;width:45px;height:26px;position:relative;margin-right:0}

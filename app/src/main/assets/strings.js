@@ -1,6 +1,8 @@
 'use strict';
 // Thai is the original default. Website titles and file names keep their source language.
 const messages={
+  adBlock:["บล็อกโฆษณา","Block ads"],
+  adBlockHint:["กรองโฆษณาในเว็บที่เปิดในแอป และกดข้ามเมื่อปุ่มพร้อม","Filter in-app ads and skip when the player allows it."],
   pairedTracks:["รวมภาพและเสียง","Merge video and audio"],
   embeddedPlayer:["จากตัวเล่นในหน้าเว็บ","Embedded player"],
   webTitle:["เลือกคลิปจากหน้าเว็บ","Choose a video on the page"],

@@ -427,6 +427,8 @@ $('upgrade').onclick=()=>Mobile.upgrade();
 $('alertsSetting').onclick=()=>Mobile.notifications();
 $('parallel').value=String(Mobile.parallel());
 $('parallel').onchange=()=>Mobile.setParallel(Number($('parallel').value));
+$('adBlock').checked=Mobile.adBlock();
+$('adBlock').onchange=()=>Mobile.setAdBlock($('adBlock').checked);
 $('motion').checked=Mobile.motion();
 function motion() {
   document.body.classList.toggle('still',!$('motion').checked || document.hidden);

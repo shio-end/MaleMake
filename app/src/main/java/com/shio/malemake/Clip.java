@@ -59,7 +59,7 @@ final class Clip {
     private static boolean usable(JSONObject f) {
         return !f.optBoolean("has_drm") && !"maybe".equals(f.optString("has_drm"))
             && f.optString("format_id").matches("[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,99}")
-            && web(f.optString("url"))
+            && web(f.optString("url")) && !AdBlock.ad(f.optString("url"))
             && f.optString("protocol").matches("https|m3u8(_native)?|http_dash_segments|dash");
     }
 

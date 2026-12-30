@@ -65,6 +65,7 @@ final class DirectMedia {
     static Probe probe(String url,String referer,boolean readPage) throws Exception {
         for (int hop=0;hop<5;hop++) {
             if (Thread.interrupted()) throw new InterruptedException();
+            if (AdBlock.ad(url)) throw new IOException("ad");
             if (!WebVideo.publicHost(url)) throw new IOException("invalid media");
             HttpURLConnection connection=connect(url,referer);
             try {

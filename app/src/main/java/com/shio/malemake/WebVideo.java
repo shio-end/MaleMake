@@ -68,12 +68,22 @@ final class WebVideo {
                 && !Fairy.master(url);
     }
 
+    static boolean alphaWatch(String url) {
+        if (!remote(url)) return false;
+        URI uri=URI.create(url);
+        return uri.getHost().matches("(?i)(www\\.)?alpha-hen\\.com")
+                && uri.getPath().matches("/watch/[^/]+/?");
+    }
+
     static boolean same(String page,String value) {
         if (!remote(page) || !remote(value)) return false;
         URI a=URI.create(page), b=URI.create(value);
+        if (!Objects.equals(a.getRawQuery(),b.getRawQuery())) return false;
+        // Android may re-encode a Thai slug with uppercase percent escapes.
+        if (alphaWatch(page) && alphaWatch(value))
+            return a.getPath().replaceFirst("/$","").equals(b.getPath().replaceFirst("/$",""));
         return a.getHost().equalsIgnoreCase(b.getHost())
-                && a.getRawPath().replaceFirst("/$","").equals(b.getRawPath().replaceFirst("/$",""))
-                && Objects.equals(a.getRawQuery(),b.getRawQuery());
+                && a.getRawPath().replaceFirst("/$","").equals(b.getRawPath().replaceFirst("/$",""));
     }
 
     private static String label(String value) {
@@ -87,14 +97,14 @@ final class WebVideo {
         if (hash>=0) url=url.substring(0,hash);
         String path=URI.create(url).getRawPath();
         if (path.matches("(?i).*\\.(?:srt|vtt|png|jpe?g|gif|svg|webp|ogg|ogv|mp3|m4a|aac|wav|ts|m4s)")) return;
-        if (path.matches("(?i).*/(?:ads?|advert|preroll|midroll|postroll|trailer-ad)(?:[._/-].*)?")) return;
+        if (AdBlock.ad(url)) return;
         String text=label(name);
         if (text.isEmpty()) text=label(path.substring(path.lastIndexOf('/')+1));
         include(new Source(page,url,text,null));
     }
 
     void include(Source item) {
-        if (count()<MAX_CHOICES && !sources.containsKey(item.url)) sources.put(item.url,item);
+        if (count()<MAX_CHOICES && !AdBlock.ad(item.url) && !sources.containsKey(item.url)) sources.put(item.url,item);
     }
 
     int count() { return sources.size(); }
@@ -118,7 +128,10 @@ final class WebVideo {
         }
         return e.closest("[hidden],[inert],[aria-hidden=true],template,noscript,aside,[data-ad],"
                 +".ad,.ads,.advertisement,.preroll,.preview,.related,.recommendations,[data-drm],"
-                +".ad-container,.ad-slot,.sponsor,.trailer,.comments,nav,footer,[data-ad-slot]")!=null;
+                +".ad-container,.ad-slot,.sponsor,.trailer,.comments,nav,footer,[data-ad-slot],"
+                +".ad-banner,.ads-banner,.ad-wrapper,.ad-box,.ads-overlay,.ad-unit,.banner-ads,"
+                +".ad-overlay,.video-ads,.adsbox,.ima-ad-container,.vjs-ad-playing,.jw-flag-ads,"
+                +".ad-showing,.midroll,.postroll,[data-ad-playing=true],[data-advertisement]")!=null;
     }
 
     // Only explicit video players. Arbitrary frames may be ads, forms or other pages.
@@ -148,7 +161,7 @@ final class WebVideo {
 
     // Discover only player embeddings, not arbitrary outgoing links or unlabelled frames.
     private void player(String url,String name,boolean marked) {
-        if (!remote(url) || same(page,url) || frames.size()>=PlayerPages.LIMIT) return;
+        if (!remote(url) || same(page,url) || AdBlock.ad(url) || frames.size()>=PlayerPages.LIMIT) return;
         URI uri=URI.create(url);
         String path=uri.getPath().toLowerCase(Locale.ROOT);
         if (path.matches(".*(?:^|[/._-])(?:ad[s]?|advert|preroll|login|auth|tracking|pixel|banner|widget|chat|share|comments?)(?:[/._-].*)?")
@@ -210,6 +223,7 @@ final class WebVideo {
             String marker=(frame.id()+" "+frame.className()+" "+frame.attr("title")).toLowerCase(Locale.ROOT);
             if (marker.matches(".*\\b(?:ads?|advertisement|banner|sponsor|tracking|preroll|trailer)\\b.*")) continue;
             boolean marked=frame.closest("#player,#video_player,#video-player,.player,.video-player,.embed-responsive,"
+                    +"#player_embed,#dooplay_player_response,.player-embed,.videoWrapper,.wp-video,.embed-container,"
                     +".video-container,.player-wrapper,.video-embed,[data-player-url],[data-embed-url]")!=null
                     || marker.matches(".*\\b(?:video|player|playback|embed)\\b.*");
             for (String key:new String[]{"data-player-url","data-embed-url","data-src","data-lazy-src","data-original","src"}) {
@@ -288,7 +302,7 @@ final class WebVideo {
         JSONObject data=new JSONObject(raw);
         String media=data.optString("url");
         if (!pageAllowed(page) || !same(page,data.optString("page")) || !remote(media) || same(page,media)
-                || !data.optBoolean("played") || data.optBoolean("protected",true))
+                || AdBlock.ad(media) || !data.optBoolean("played") || data.optBoolean("protected",true))
             throw new IllegalArgumentException("web");
         return media;
     }

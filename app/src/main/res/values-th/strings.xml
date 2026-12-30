@@ -83,4 +83,7 @@
     <string name="web_check">ใช้วิดีโอนี้</string>
     <string name="web_multiple">มีหลายคลิปกำลังเล่นอยู่ ให้เล่นเฉพาะคลิปที่ต้องการแล้วลองอีกครั้ง</string>
     <string name="web_missing">ตัวเล่นนี้ไม่มีลิงก์ไฟล์ที่รองรับ ลองแชร์ลิงก์วิดีโอโดยตรงจากเว็บไซต์</string>
+    <string name="ad_playing">กำลังเล่นโฆษณา รอให้คลิปหลักเริ่มแล้วลองอีกครั้ง</string>
+    <string name="ad_blocked">บล็อกแล้ว %1$d คำขอ</string>
+    <string name="ad_active">เปิดตัวบล็อกโฆษณา</string>
 </resources>

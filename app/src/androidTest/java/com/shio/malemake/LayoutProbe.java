@@ -209,6 +209,14 @@ final class LayoutProbe {
                     return check().error==='play';
                 } finally { fixture.remove(); }
                 """);
+        expect("ad protection default and preference round trip", """
+                const toggle=document.querySelector('#adBlock');
+                if (!toggle.checked || !Mobile.adBlock()) return false;
+                toggle.click();
+                const disabled=!Mobile.adBlock();
+                toggle.click();
+                return disabled && toggle.checked && Mobile.adBlock();
+                """);
         expect("public web video list and player fallback", """
                 reset();
                 receive('webChoices',JSON.stringify([{name:'Forest',host:'example.org'},{name:'Sea',host:'example.org'}]));

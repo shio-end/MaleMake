@@ -83,4 +83,7 @@
     <string name="web_check">Use this video</string>
     <string name="web_multiple">Multiple videos are playing. Leave only the desired video playing and try again.</string>
     <string name="web_missing">This player did not provide a supported file link. Try sharing the direct video link from the site.</string>
+    <string name="ad_playing">An ad is playing. Try again when the main video starts.</string>
+    <string name="ad_blocked">Requests blocked · %1$d</string>
+    <string name="ad_active">Ad blocking on</string>
 </resources>

@@ -30,4 +30,4 @@ for _ in range(15):
         break
 else:
     raise RuntimeError("Missing returned 720p choice")
-print("Verified isolated page, no early selection, close, fresh session, playback and 720p return",flush=True)
+print("Verified isolated page, network ad filter, hidden banner, enabled skip control, playback and 720p return",flush=True)

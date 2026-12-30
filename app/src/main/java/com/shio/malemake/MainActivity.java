@@ -419,6 +419,8 @@ public final class MainActivity extends Activity {
             if (value==1 || value==4 || value==RangeDownload.MAX_WORKERS)
                 prefs().edit().putInt("parallel",value).apply();
         }
+        @JavascriptInterface public boolean adBlock() { return prefs().getBoolean("adBlock",true); }
+        @JavascriptInterface public void setAdBlock(boolean enabled) { prefs().edit().putBoolean("adBlock",enabled).apply(); }
         @JavascriptInterface public boolean motion() { return prefs().getBoolean("motion",true); }
         @JavascriptInterface public void animate(boolean enabled) { prefs().edit().putBoolean("motion",enabled).apply(); }
         @JavascriptInterface public boolean alerts() {
@@ -449,7 +451,7 @@ public final class MainActivity extends Activity {
                 if (!resumed || (SiteVideo.id(sitePage)==null && !Reddit.supported(sitePage) && Bili.videoKey(sitePage)==null && !WebVideo.pageAllowed(sitePage))) return;
                 try {
                     startActivityForResult(new Intent(MainActivity.this,SiteActivity.class)
-                            .putExtra("link",sitePage).putExtra("english",english()),SITE_REQUEST);
+                            .putExtra("link",sitePage).putExtra("english",english()).putExtra("adBlock",adBlock()),SITE_REQUEST);
                 } catch (ActivityNotFoundException e) {
                     sendError(R.string.no_webview);
                 }
@@ -480,8 +482,16 @@ public final class MainActivity extends Activity {
                         }
                         DirectMedia.Probe probe=null;
                         if (PlayerPages.first(address)) {
-                            probe=readPage(address);
-                            if (probe.page==null || probe.page.count()>0) {
+                            try {
+                                probe=readPage(address);
+                            } catch (IOException failure) {
+                                if (!"restricted".equals(failure.getMessage())) throw failure;
+                                // Only the user can open the site. Never retry a denied request with credentials.
+                                showPage(new DirectMedia.Probe(null,new WebVideo(address)),token);
+                                return;
+                            }
+                            // Generic extractors can select a pre-roll if the real player loads on a tap.
+                            if (probe.page==null || probe.page.count()>0 || WebVideo.alphaWatch(address)) {
                                 showPage(probe,token);
                                 return;
                             }
@@ -490,6 +500,10 @@ public final class MainActivity extends Activity {
                             deliver(token,Engine.inspect(getApplicationContext(),address));
                         } catch (Exception error) {
                             int reason=Engine.problem(error);
+                            if (WebVideo.pageAllowed(address) && reason==R.string.restricted) {
+                                showPage(new DirectMedia.Probe(null,new WebVideo(address)),token);
+                                return;
+                            }
                             if (WebVideo.pageAllowed(address) && (reason==R.string.no_video
                                     || reason==R.string.invalid_video || reason==R.string.one_video)) {
                                 showPage(probe!=null?probe:readPage(address),token);
