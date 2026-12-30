@@ -4,7 +4,7 @@ android {
     namespace 'com.shio.malemake'
     compileSdk 35
     defaultConfig {
-        applicationId 'com.shio.malemake'
+        applicationId "com.shio.malemake.preview"
         testInstrumentationRunner 'com.shio.malemake.UpdateProbe'
         minSdk 29
         targetSdk 35

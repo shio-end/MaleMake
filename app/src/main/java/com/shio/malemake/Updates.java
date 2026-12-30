@@ -20,7 +20,7 @@ final class Updates {
     static SharedPreferences prefs(Context ctx) {
         return ctx.getSharedPreferences("updates",Context.MODE_PRIVATE);
     }
-    static boolean auto(Context ctx) { return prefs(ctx).getBoolean("auto",true); }
+    static boolean auto(Context ctx) { return prefs(ctx).getBoolean("auto",false); }
     static Release cached(Context ctx) {
         try {
             Release r=Release.parse(prefs(ctx).getString("release",""));

@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false"
         android:icon="@mipmap/launcher" android:dataExtractionRules="@xml/backup"
-        android:label="MaleMake" android:theme="@style/Reef">
+        android:label="MaleMake Preview" android:theme="@style/Reef">
         <activity android:name=".SiteActivity" android:exported="false" android:process=":site"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
         <activity android:name=".SubtitleActivity" android:exported="false"

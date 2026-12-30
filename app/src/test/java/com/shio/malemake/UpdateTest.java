@@ -66,7 +66,7 @@ public class UpdateTest {
 
     @Test public void requiresSamePackageNewCodeAndAnnouncedVersion() throws Exception {
         Release r=Release.parse(metadata().toString());
-        String pkg="com.shio.malemake";
+        String pkg="com.shio.malemake.preview";
         UpdateFile.verifyIdentity(r,pkg,"0.10.0",7,6);
         assertEquals("package",assertThrows(UpdateFile.Rejected.class,() ->
             UpdateFile.verifyIdentity(r,"other.package","0.10.0",7,6)).getMessage());
